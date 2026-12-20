@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QToolButton, QWidget
 
 from ..core.snaps import SNAP_TYPES
 from .ctrl_tap import key_names
+from . import theme
 
 _LABELS = {
     "end": "End", "point": "Point", "mid": "Mid", "center": "Cen", "quad": "Quad",
@@ -35,7 +36,7 @@ class OsnapBar(QWidget):
         layout.setSpacing(2)
 
         title = QLabel("Osnap:")
-        title.setStyleSheet("color: #85868a; font-size: 11px;")
+        title.setStyleSheet(theme.css("color: #85868a; font-size: 11px;"))
         layout.addWidget(title)
 
         self._master = self._button("On", "Master object-snap toggle")
@@ -81,9 +82,9 @@ class OsnapBar(QWidget):
         # A type left set while snaps are off keeps its setting for when
         # they come back on, but must not look on: lit up as usual, the bar
         # with snaps off looked just like the bar with them on.
-        self.setStyleSheet(
+        self.setStyleSheet(theme.css(
             'QToolButton[dormant="true"]:checked { background: transparent;'
-            ' color: #8a8272; border: 1px dashed #5d5646; }')
+            ' color: #8a8272; border: 1px dashed #5d5646; }'))
         self._show_master(viewport.snaps.enabled)
 
     def _show_master(self, on: bool):
@@ -103,8 +104,8 @@ class OsnapBar(QWidget):
         btn.setText(text)
         btn.setToolTip(tip)
         btn.setCheckable(True)
-        btn.setStyleSheet(
-            "QToolButton { font-size: 11px; padding: 1px 7px; }")
+        btn.setStyleSheet(theme.css(
+            "QToolButton { font-size: 11px; padding: 1px 7px; }"))
         return btn
 
     def _master_toggled(self, on: bool):

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 )
 
 from .workspace_icons import workspace_icon
+from . import theme
 
 
 class CommandWorkspace(QWidget):
@@ -29,7 +30,7 @@ class CommandWorkspace(QWidget):
         self.setObjectName("commandWorkspace")
         self.setSizePolicy(QSizePolicy.Policy.Expanding,
                            QSizePolicy.Policy.Preferred)
-        self.setStyleSheet("""
+        self.setStyleSheet(theme.css("""
             QWidget#commandWorkspace { background: #202226; color: #d4d6d5; }
             QFrame#workspaceComposer { background: #242529;
                 border-top: 1px solid #383a3c; }
@@ -53,7 +54,7 @@ class CommandWorkspace(QWidget):
             QSplitter::handle { background: #303236; width: 3px; }
             QSplitter::handle:hover { background: #867352; }
             QToolButton::menu-indicator { image: none; width: 0px; }
-        """)
+        """))
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
@@ -104,7 +105,7 @@ class CommandWorkspace(QWidget):
         toolbar.addWidget(self.collapse_button)
         for button in (arrange, self.expand_button, self.collapse_button):
             button.setIconSize(QSize(16, 16))
-            button.setStyleSheet("padding: 3px 5px;")
+            button.setStyleSheet(theme.css("padding: 3px 5px;"))
 
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.splitter.setChildrenCollapsible(False)
@@ -197,9 +198,9 @@ class CommandWorkspace(QWidget):
             field = self.assistant.use_external_composer()
             field.setAccessibleName("AI assistant input")
             field.setFixedHeight(48)
-            field.setStyleSheet(
+            field.setStyleSheet(theme.css(
                 "QPlainTextEdit { background: #202b28; color: #d0e5dc;"
-                " border: 1px solid #50766b; border-radius: 4px; padding: 4px; }")
+                " border: 1px solid #50766b; border-radius: 4px; padding: 4px; }"))
             self.ai_input_host.layout().addWidget(field)
             field.textChanged.connect(self._update_draft_hint)
             field.submitted.connect(self.show_assistant)

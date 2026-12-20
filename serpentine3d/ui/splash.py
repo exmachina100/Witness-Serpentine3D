@@ -6,7 +6,7 @@ blocking init" case and reliably paints its first frame on show — a custom
 QWidget does not, because the ~2s kernel import is a pure C dlopen that
 pumps no Qt events, so a custom splash would map but never paint.
 
-The static art (dark drafting-sheet panel, gold serpentine mark, wordmark,
+The static art (graphite panel, Witness W tile, wordmark,
 footer stamp, corner registration ticks) is baked into a pixmap once; the
 status line and progress hairline are drawn live in drawContents().
 """
@@ -21,30 +21,54 @@ from PySide6.QtGui import (
 )
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QApplication, QSplashScreen
+from . import theme
 
-# Brand mark, kept in sync with assets/logo-mark.svg. Embedded so it works
+# Brand mark, kept in sync with assets/logo-mark.svg: the Witness W, the
+# Tiny5 glyph Witness 3D sets its logo in (Tiny5 (c) The Tiny5 Project
+# Authors, SIL Open Font License 1.1, see assets/fonts/Tiny5-OFL.txt), in
+# Witness orange on a graphite tile, as on Witness 3D's own app icon. The
+# glyph is a 5 x 5 grid of square pixels, copied here from the font's
+# outline, so no font has to be loaded to draw it. Embedded so it works
 # identically in source and packaged builds with no packaging changes.
-_MARK_SVG = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 46 176 164">
-  <defs><linearGradient id="gold" x1="0" y1="0" x2="0.4" y2="1">
-    <stop offset="0" stop-color="#e8ca62"/><stop offset="0.55" stop-color="#d8b44a"/>
-    <stop offset="1" stop-color="#c49b39"/></linearGradient></defs>
-  <path d="M 74,192 C 148,204 154,150 124,128 C 94,108 106,56 178,66"
-        fill="none" stroke="url(#gold)" stroke-width="27"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <g stroke="#7fb4e6" stroke-width="2.5">
-    <line x1="178" y1="66" x2="208" y2="94"/>
-    <rect x="67" y="185" width="12" height="12" fill="#7fb4e6" stroke="#3f6f9f" stroke-width="1.4"/>
-    <rect x="172" y="60" width="12" height="12" fill="#7fb4e6" stroke="#3f6f9f" stroke-width="1.4"/>
-    <rect x="202" y="88" width="12" height="12" fill="none"/>
-  </g></svg>"""
+_W_GLYPH = ("X.X.X", "X.X.X", "X.X.X", ".X.X.", ".X.X.")
 
-_BG_TOP = QColor("#232428")
-_BG_BOT = QColor("#161719")
-_BORDER = QColor("#3a3b40")
-_TICK = QColor("#4a4b50")
-_GOLD = QColor("#d8b44a")
-_WORDMARK = QColor("#ececee")
-_MUTED = QColor("#85868a")
+
+def _mark_svg(tile: bool = True) -> bytes:
+    """The W on its tile (the app icon), or the W alone (`tile=False`)."""
+    cell, x0, y0 = 30.4, 52.0, 51.0
+    # Each column's run of pixels as one bar: separate squares leave hairline
+    # seams between them once the mark is drawn small.
+    bars = []
+    for x in range(len(_W_GLYPH[0])):
+        y = 0
+        while y < len(_W_GLYPH):
+            if _W_GLYPH[y][x] != "X":
+                y += 1
+                continue
+            top = y
+            while y < len(_W_GLYPH) and _W_GLYPH[y][x] == "X":
+                y += 1
+            bars.append((x, top, y - top))
+    cells = "".join(
+        f'<rect x="{x0 + cell * x:.1f}" y="{y0 + cell * top:.1f}" '
+        f'width="{cell:.1f}" height="{cell * n:.1f}"/>'
+        for x, top, n in bars)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">'
+            + ('<rect width="256" height="256" rx="40" fill="#0f0f11"/>'
+               if tile else '')
+            + f'<g fill="#ff4d00">{cells}</g></svg>').encode()
+
+
+_MARK_SVG = _mark_svg()
+_GLYPH_SVG = _mark_svg(tile=False)
+
+_BG_TOP = QColor("#141417")
+_BG_BOT = QColor("#0b0b0d")
+_BORDER = QColor("#26262c")
+_TICK = QColor("#3a3a42")
+_GOLD = QColor("#ff4d00")            # Witness orange (the name is Serpentine's)
+_WORDMARK = QColor("#ededef")
+_MUTED = QColor("#a1a1aa")
 
 _W, _H = 480, 320
 
@@ -74,26 +98,36 @@ def _base_pixmap(version: str) -> QPixmap:
         p.drawLine(cx, cy, cx + dx * t, cy)
         p.drawLine(cx, cy, cx, cy + dy * t)
 
-    # mark, nudged left so the S body reads centred (the handle pulls right)
-    mw, mh = 130, 121
-    QSvgRenderer(QByteArray(_MARK_SVG)).render(
-        p, QRectF((_W - mw) / 2 - 7, 40, mw, mh))
+    # mark: the pixel W tile
+    mw = mh = 120
+    QSvgRenderer(QByteArray(_GLYPH_SVG)).render(
+        p, QRectF((_W - mw) / 2, 34, mw, mh))
 
     # wordmark
     wf = QFont()
     wf.setStyleHint(QFont.StyleHint.SansSerif)
-    wf.setPointSizeF(25)
-    wf.setWeight(QFont.Weight.DemiBold)
-    wf.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 100.5)
+    wf.setPointSizeF(24)
+    wf.setWeight(QFont.Weight.Bold)
+    wf.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 128)
     p.setFont(wf)
     p.setPen(_WORDMARK)
-    p.drawText(QRectF(0, 168, _W, 42),
+    p.drawText(QRectF(0, 152, _W, 42),
                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
-               "Serpentine3D")
+               "WITNESS")
 
-    # short gold rule under the wordmark
+    # the product line, quiet and spaced, the way Witness labels read
+    lf = QFont("monospace")
+    lf.setStyleHint(QFont.StyleHint.Monospace)
+    lf.setPointSizeF(9)
+    lf.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 140)
+    p.setFont(lf)
+    p.setPen(_MUTED)
+    p.drawText(QRectF(0, 200, _W, 14), Qt.AlignmentFlag.AlignHCenter,
+               "CLASSIC 3D  //  NURBS")
+
+    # short orange rule under the wordmark
     p.setPen(QPen(_GOLD, 2))
-    p.drawLine(int(_W / 2 - 22), 214, int(_W / 2 + 22), 214)
+    p.drawLine(int(_W / 2 - 22), 222, int(_W / 2 + 22), 222)
 
     # footer stamp
     ff = QFont("monospace")
@@ -103,7 +137,7 @@ def _base_pixmap(version: str) -> QPixmap:
     p.setFont(ff)
     p.setPen(_MUTED)
     p.drawText(QRectF(0, _H - 40, _W, 18), Qt.AlignmentFlag.AlignHCenter,
-               f"v{version}  ·  MIT  ·  OPEN SOURCE")
+               f"REF. W-CLASSIC-3D  ·  v{version}  ·  MIT")
     p.end()
     return pm
 
@@ -129,20 +163,20 @@ class SplashScreen(QSplashScreen):
         sf.setPointSizeF(10.5)
         painter.setFont(sf)
         painter.setPen(_MUTED)
-        painter.drawText(QRectF(0, 236, _W, 20),
+        painter.drawText(QRectF(0, 240, _W, 20),
                          Qt.AlignmentFlag.AlignHCenter, self._status)
         if self._progress > 0:
             y, x0, x1 = _H - 4, 20, _W - 20
-            painter.setPen(QPen(QColor(216, 180, 74, 90), 2))
+            painter.setPen(QPen(QColor(255, 77, 0, 90), 2))
             painter.drawLine(x0, y, x1, y)
             painter.setPen(QPen(_GOLD, 2))
             painter.drawLine(x0, y, int(x0 + (x1 - x0) * self._progress), y)
 
 
 def mark_pixmap(width: int) -> QPixmap:
-    """The gold serpentine mark as a transparent QPixmap (shared with the
-    welcome screen)."""
-    h = round(width * 164 / 176)
+    """The Witness W tile as a transparent QPixmap (shared with the welcome
+    screen and About)."""
+    h = width
     pm = QPixmap(width, h)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)

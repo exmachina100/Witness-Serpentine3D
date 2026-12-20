@@ -15,7 +15,7 @@ from ..commands.help_cmd import command_reference
 class HelpBrowser(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Serpentine3D — command reference")
+        self.setWindowTitle("Witness Classic 3D — command reference")
         self.resize(560, 640)
         self.setWindowFlag(Qt.WindowType.Tool)
 

@@ -43,7 +43,7 @@ def desktop_entry(exec_cmd: str) -> str:
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=Serpentine3D\n"
+        "Name=Witness Classic 3D\n"
         "GenericName=NURBS Modeller\n"
         "Comment=NURBS surface modeller\n"
         f"Exec={exec_cmd}\n"
@@ -62,7 +62,7 @@ def mime_xml() -> str:
         '<mime-info xmlns="http://www.freedesktop.org/standards/'
         'shared-mime-info">\n'
         f'  <mime-type type="{MIME}">\n'
-        "    <comment>Serpentine3D 3D model</comment>\n"
+        "    <comment>Witness Classic 3D model</comment>\n"
         '    <glob pattern="*.serp"/>\n'
         '    <icon name="serpentine3d"/>\n'
         "  </mime-type>\n"
@@ -208,14 +208,14 @@ def make_default() -> tuple[bool, str]:
     if sys.platform == "win32":
         try:
             os.startfile("ms-settings:defaultapps")
-            return True, ("Settings opened — pick Serpentine3D under "
+            return True, ("Settings opened — pick Witness Classic 3D under "
                           ".serp to finish.")
         except Exception:                                  # noqa: BLE001
             return False, ("Open Settings > Apps > Default apps and pick "
-                           "Serpentine3D for .serp files.")
+                           "Witness Classic 3D for .serp files.")
     if sys.platform == "darwin":
         return False, ("In Finder: Get Info on a .serp file, choose "
-                       "Serpentine3D under 'Open with', then Change All.")
+                       "Witness Classic 3D under 'Open with', then Change All.")
     return False, "No file association support on this platform."
 
 
@@ -243,7 +243,7 @@ def _make_default_linux() -> tuple[bool, str]:
     if not _run(["xdg-mime", "default", DESKTOP_ID, MIME]):
         return False, ("Could not run xdg-mime — set the default from "
                        "your file manager's 'Open With' menu instead.")
-    return True, "Serpentine3D is now the default app for .serp files."
+    return True, "Witness Classic 3D is now the default app for .serp files."
 
 
 def _run(cmd) -> bool:

@@ -28,6 +28,7 @@ print("Volume:", doc.volume("Block"))
 
 RIBS_EXAMPLE = '''# Select one guide curve in the viewport before Run.
 import numpy as np
+from . import theme
 
 if len(selected) != 1 or selected[0].kind != "curve":
     raise ValueError("Select one guide curve before Run.")
@@ -104,8 +105,8 @@ class LineNumbers(QWidget):
     def paintEvent(self, event):
         editor = self.editor
         painter = QPainter(self)
-        painter.fillRect(event.rect(), QColor("#24272a"))
-        painter.setPen(QColor("#788180"))
+        painter.fillRect(event.rect(), QColor(theme.col("#24272a")))
+        painter.setPen(QColor(theme.col("#788180")))
         block = editor.firstVisibleBlock()
         top = round(editor.blockBoundingGeometry(block).translated(editor.contentOffset()).top())
         while block.isValid() and top <= event.rect().bottom():
@@ -125,8 +126,8 @@ class PythonEditor(QPlainTextEdit):
         self.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * 4)
-        self.setStyleSheet("QPlainTextEdit { background: #202326; color: #d4dbd7;"
-                           " border: 1px solid #39413e; selection-background-color: #426257; }")
+        self.setStyleSheet(theme.css("QPlainTextEdit { background: #202326; color: #d4dbd7;"
+                           " border: 1px solid #39413e; selection-background-color: #426257; }"))
         self.numbers = LineNumbers(self)
         self.highlight = PythonHighlight(self.document())
         self.blockCountChanged.connect(self.update_gutter)
@@ -181,7 +182,7 @@ class ScriptEditor(QWidget):
         self.tabs.setIconSize(QSize(16, 16))
         self.tabs.setElideMode(Qt.TextElideMode.ElideRight)
         self.tabs.tabCloseRequested.connect(self.close_tab)
-        self.tabs.setStyleSheet("""
+        self.tabs.setStyleSheet(theme.css("""
             QTabWidget::pane { border: none; }
             QTabBar::tab { background: transparent; color: #929a9e;
                 border: none; padding: 4px 7px; }
@@ -192,10 +193,10 @@ class ScriptEditor(QWidget):
             QToolButton#scriptTabClose:hover { background: #3b4046; }
             QToolButton#scriptTabClose:pressed { background: #484e55; }
             QToolButton#scriptTabClose:focus { border: 1px solid #657d98; }
-        """)
+        """))
         layout.addWidget(self.tabs, 1)
         actions = self.tab_actions = QWidget()
-        actions.setStyleSheet("QPushButton, QToolButton { padding: 3px 6px; }")
+        actions.setStyleSheet(theme.css("QPushButton, QToolButton { padding: 3px 6px; }"))
         files = QHBoxLayout(actions)
         files.setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
         files.setContentsMargins(4, 0, 1, 0)
@@ -219,7 +220,7 @@ class ScriptEditor(QWidget):
             button.setIconSize(QSize(14, 14))
         for button in (self.run_button, self.stop_button, self.keep_button, self.discard_button):
             files.addWidget(button)
-        self.run_button.setStyleSheet("background: #2b4038; color: #b6d5c7;")
+        self.run_button.setStyleSheet(theme.css("background: #2b4038; color: #b6d5c7;"))
         self.run_button.setToolTip("Run Python to preview document changes")
         more = QToolButton()
         more.setIcon(workspace_icon("more"))
@@ -242,7 +243,7 @@ class ScriptEditor(QWidget):
         self.status = QLabel()
         self.status.setMinimumWidth(0)
         self.status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.status.setStyleSheet("color: #9eaaa4; font-size: 11px;")
+        self.status.setStyleSheet(theme.css("color: #9eaaa4; font-size: 11px;"))
         self.status.hide()
         layout.addWidget(self.status)
         self.completed.connect(self._completed)

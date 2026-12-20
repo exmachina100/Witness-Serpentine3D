@@ -171,7 +171,7 @@ def test_loading_a_file_with_version_99_raises_the_needs_a_newer_serpentine_erro
     scene = Scene()
     with pytest.raises(ValueError) as err:
         native.load_scene(scene, str(path))
-    assert str(err.value) == "This file needs Serpentine3D 12.4.0 or newer"
+    assert str(err.value) == "This file needs Witness Classic 3D 12.4.0 or newer"
 
 
 def _spec_file(path, points: int = 200) -> tuple:

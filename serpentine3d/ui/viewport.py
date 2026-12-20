@@ -50,6 +50,7 @@ from .camera import (
     pose_between,
     projection_for,
 )
+from . import theme
 
 PICK_RADIUS_PX = 7.0
 # How nearly a face's plane must run along the sight line before a click
@@ -566,7 +567,7 @@ def opengl_shortfall(version, has_shaders: bool) -> str | None:
         got = f"this system only provides {named}"
     else:
         got = "no capable OpenGL driver was found"
-    return (f"Serpentine3D needs OpenGL 3.3, but {got}.\n\n"
+    return (f"Witness Classic 3D needs OpenGL 3.3, but {got}.\n\n"
             "Update your GPU drivers. In a virtual machine, enable 3D "
             "acceleration. Over remote desktop, or in an Android Linux "
             "container with Virgl, switch to Mesa's software renderer "
@@ -1600,18 +1601,18 @@ class Viewport(QOpenGLWidget):
         self.gumball = Gumball(self)
         from PySide6.QtWidgets import QLabel
         self._gumball_readout = QLabel(self)
-        self._gumball_readout.setStyleSheet(
+        self._gumball_readout.setStyleSheet(theme.css(
             "QLabel { background: rgba(20,21,24,225); color: #e6d896;"
             " border: 1px solid #4a4b52; border-radius: 4px;"
-            " padding: 2px 7px; font-family: monospace; }")
+            " padding: 2px 7px; font-family: monospace; }"))
         self._gumball_readout.setVisible(False)
         self._gumball_readout.setAttribute(
             Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self._draw_readout = QLabel(self)   # length of the rubber-band leg
-        self._draw_readout.setStyleSheet(
+        self._draw_readout.setStyleSheet(theme.css(
             "QLabel { background: rgba(20,21,24,225); color: #e6d896;"
             " border: 1px solid #4a4b52; border-radius: 4px;"
-            " padding: 2px 7px; font-family: monospace; }")
+            " padding: 2px 7px; font-family: monospace; }"))
         self._draw_readout.setVisible(False)
         self._draw_readout.setAttribute(
             Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -1619,10 +1620,10 @@ class Viewport(QOpenGLWidget):
         # own label above the leg's, so the number keeps its place and its
         # text, and a first point with no leg still says what it caught.
         self._pick_label = QLabel(self)
-        self._pick_label.setStyleSheet(
+        self._pick_label.setStyleSheet(theme.css(
             "QLabel { background: rgba(20,21,24,225); color: #e6e7ea;"
             " border: 1px solid #4a4b52; border-radius: 4px;"
-            " padding: 2px 7px; font-family: monospace; }")
+            " padding: 2px 7px; font-family: monospace; }"))
         self._pick_label.setVisible(False)
         self._pick_label.setAttribute(
             Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -1829,7 +1830,7 @@ class Viewport(QOpenGLWidget):
             self._cannot_draw(
                 opengl_shortfall(ver, has_shaders=True)
                 or f"The graphics driver (OpenGL {named}) could not compile "
-                   f"Serpentine3D's shaders:\n\n{str(exc).strip()}\n\n"
+                   f"Witness Classic 3D's shaders:\n\n{str(exc).strip()}\n\n"
                    "Update your GPU drivers.")
         self._cap_quad = _CapQuad()
         self._tex_vao = GL.glGenVertexArrays(1)
@@ -6691,10 +6692,10 @@ class Viewport(QOpenGLWidget):
         editor.setObjectName("model_text_content")
         editor.setPlaceholderText("Type text…  Esc to finish")
         editor.setPlainText(text)
-        editor.setStyleSheet(
+        editor.setStyleSheet(theme.css(
             "QPlainTextEdit { background: rgba(27,28,32,238); color: #f2f2f2;"
             " border: 1px solid #d0a85c; border-radius: 4px; padding: 7px; }"
-        )
+        ))
         editor.textChanged.connect(lambda: changed(editor.toPlainText()))
         editor.finished.connect(finished)
         self._inline_text_editor = editor

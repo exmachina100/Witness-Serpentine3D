@@ -78,8 +78,10 @@ def test_the_view_menu_offers_four_ways_and_the_strip(windows):
     assert [a.text() for a in actions if a.isChecked()] == ["Always open"]
     strip, = [a for a in _view_menu(window).actions()
               if a.text() == "Tools Toolbar"]
-    assert not strip.isChecked() and window._tools_toolbar.isHidden(), (
-        "a first launch starts without the strip, which View brings back")
+    assert strip.isChecked() and window._tools_toolbar.isVisible(), (
+        "a first launch starts with the rail, which View can hide")
+    strip.trigger()
+    assert window._tools_toolbar.isHidden()
     strip.trigger()
     assert window._tools_toolbar.isVisible()
     assert window.capsule.widget.isVisible(), "beside the capsule"
@@ -277,10 +279,10 @@ def test_right_click_offers_the_same_choices_and_the_strip(windows):
     strip, = [a for a in menu.actions() if a.text() == "Tools Toolbar"]
     strip.trigger()
     QApplication.processEvents()
-    assert window._tools_toolbar.isVisible(), "the strip, from the capsule"
+    assert not window._tools_toolbar.isVisible(), "hidden, from the capsule"
     strip.trigger()
     QApplication.processEvents()
-    assert not window._tools_toolbar.isVisible()
+    assert window._tools_toolbar.isVisible(), "the strip, from the capsule"
     assert window.capsule.widget.isVisible(), "the capsule is not the strip"
     mode, = [a for a in menu.actions() if a.text() == MINIMISED]
     mode.trigger()

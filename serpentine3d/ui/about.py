@@ -24,6 +24,7 @@ from . import theme
 from .dialogs import untether
 from .splash import mark_pixmap
 from .welcome import _DOCS, _GITHUB
+from . import theme
 
 # The panel the website's own Support button opens, rather than the bare
 # profile page GitHub's sponsor button lands on.
@@ -73,7 +74,7 @@ def build_rows() -> list[tuple[str, str]]:
     host = (f"{platform.system()} {platform.release()} "
             f"({platform.machine()})")
     return [
-        ("Serpentine3D", __version__),
+        ("Witness Classic 3D", __version__),
         ("Python", platform.python_version()),
         ("Qt", f"{qVersion()} (PySide6 {pyside_version})"),
         ("OpenCASCADE", _kernel_version()),
@@ -88,8 +89,8 @@ class AboutDialog(QDialog):
         self._version = __version__
         self._rows = build_rows()
         self.setObjectName("about")
-        self.setWindowTitle("About Serpentine3D")
-        self.setStyleSheet(_QSS)
+        self.setWindowTitle("About Witness Classic 3D")
+        self.setStyleSheet(theme.css(_QSS))
         self.setFixedWidth(460)
         self._build()
         untether(self, over=window)
@@ -97,7 +98,7 @@ class AboutDialog(QDialog):
     # ---------------------------------------------------------------- text
     def summary_text(self) -> str:
         """What the box says in prose, as one string."""
-        return "\n".join([f"Serpentine3D v{self._version} · MIT licence",
+        return "\n".join([f"Witness Classic 3D v{self._version} · MIT licence",
                           _BLURB, _NAME_STORY])
 
     def details_text(self) -> str:
@@ -142,7 +143,7 @@ class AboutDialog(QDialog):
         head.addWidget(logo)
         titles = QVBoxLayout()
         titles.setSpacing(0)
-        word = QLabel("Serpentine3D")
+        word = QLabel("Witness Classic 3D")
         word.setObjectName("word")
         wf = QFont()
         wf.setPointSizeF(21)

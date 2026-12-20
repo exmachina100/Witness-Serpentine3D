@@ -11,7 +11,7 @@ from .progress import (Cancelled, Progress,  # noqa: F401  (re-exported)
 # the chooser silently stops offering it (GitHub #2: .3dm imported fine but was
 # never listed, so Rhino files looked unsupported).
 IMPORT_FORMATS = [
-    ("Serpentine3D", (".serp",)),
+    ("Witness Classic 3D", (".serp",)),
     ("STEP", (".step", ".stp")),
     ("Rhino", (".3dm",)),
     ("Wavefront OBJ", (".obj",)),
@@ -25,7 +25,7 @@ IMPORT_FORMATS = [
 ]
 
 EXPORT_FORMATS = [
-    ("Serpentine3D", (".serp",)),
+    ("Witness Classic 3D", (".serp",)),
     ("STEP", (".step", ".stp")),
     # One entry per Rhino version: the version is picked where the format is,
     # because a file for a colleague on Rhino 6 must not need 8 to open (#5).

@@ -12,6 +12,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDockWidget, QHBoxLayout, QLabel, QToolButton, QWidget
 
 from . import theme
+from . import theme
 
 _QSS = (
     "#dockTitle { background: #2e2f34; border-bottom: 1px solid #1b1c1f; }"
@@ -40,7 +41,7 @@ class DockTitleBar(QWidget):
         self._dock = dock
         self.setObjectName("dockTitle")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.setStyleSheet(_QSS)
+        self.setStyleSheet(theme.css(_QSS))
         self.row = QHBoxLayout(self)
         self.row.setContentsMargins(8, 0, 4, 0)
         self.row.setSpacing(6)

@@ -39,6 +39,14 @@ from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel,
 from ..commands.base import resolve
 from . import capsule_model as cm
 from .icons import command_icon
+from . import theme
+
+
+def _accent_alpha(alpha: int):
+    """The theme's accent with `alpha`, for a busy tint."""
+    c = QColor(theme.ACCENT)
+    c.setAlpha(alpha)
+    return c
 
 GAP = 14              # between the pill and the panes' edge
 SHADOW = 10           # room around the pill for its shadow
@@ -202,7 +210,7 @@ class _Dot(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor("#D9A441"))
+        p.setBrush(QColor(theme.col("#D9A441")))
         p.drawEllipse(QRectF(4, BUTTON / 2 - 3.5, 7, 7))
 
 
@@ -216,7 +224,7 @@ class CapsuleWidget(QWidget):
         self.capsule = capsule
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.setStyleSheet(_STYLE)
+        self.setStyleSheet(theme.css(_STYLE))
         self.row: QWidget | None = None
         self._press: QPoint | None = None
         self._grab = QPoint()            # where on the pill the drag took it
@@ -255,7 +263,7 @@ class CapsuleWidget(QWidget):
         if t < 0.5:
             # nearly closed it reads as a handle, light on the model, and
             # gold while a command waits behind it
-            body = (QColor(217, 164, 65, 230) if self.capsule.busy_tint
+            body = (_accent_alpha(230) if self.capsule.busy_tint
                     else QColor(226, 227, 230, 220) if self.capsule.near
                     else QColor(200, 201, 205, 160))
         path = QPainterPath()
@@ -665,7 +673,7 @@ class Capsule(QObject):
     def _new_row(self, upright=None):
         row = QWidget()
         row.setObjectName("capsuleRow")
-        row.setStyleSheet(_STYLE)
+        row.setStyleSheet(theme.css(_STYLE))
         upright = self.upright if upright is None else upright
         layout = QVBoxLayout(row) if upright else QHBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)

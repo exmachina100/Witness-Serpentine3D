@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from ..core.layout import sheet_label, sheet_tree
 from . import theme
+from . import theme
 
 _ID_ROLE = Qt.ItemDataRole.UserRole
 
@@ -73,7 +74,7 @@ class PrintDialog(QDialog):
         self._form = form
 
         self.summary = QLabel()
-        self.summary.setStyleSheet(f"color: {theme.TEXT_MUTED};")
+        self.summary.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED};"))
         self.buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok
             | QDialogButtonBox.StandardButton.Cancel)

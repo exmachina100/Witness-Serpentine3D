@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QFont, QImage, QPainter
 
 _BAND = QColor(16, 17, 19, 216)
-_CMD = QColor(216, 180, 74)             # the typed command, in the gold
+_CMD = QColor("#ff4d00")               # the typed command, in Witness orange
 _ECHO = QColor(180, 182, 186)
 
 

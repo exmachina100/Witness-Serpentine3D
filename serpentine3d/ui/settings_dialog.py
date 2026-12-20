@@ -28,6 +28,7 @@ from .. import launcher
 from . import theme
 from .ctrl_tap import key_names
 from .dialogs import untether
+from . import theme
 
 # the slider's range, which launcher._apply_ui_scale also holds to
 SCALE_MIN, SCALE_MAX = 100, 150
@@ -89,10 +90,10 @@ def _page(title: str, subtitle: str) -> tuple[QWidget, QVBoxLayout]:
     layout.setContentsMargins(18, 14, 18, 14)
     layout.setSpacing(10)
     t = QLabel(title)
-    t.setStyleSheet("font-size: 16px; font-weight: bold; color: #e8e9ea;")
+    t.setStyleSheet(theme.css("font-size: 16px; font-weight: bold; color: #e8e9ea;"))
     s = QLabel(subtitle)
     s.setWordWrap(True)
-    s.setStyleSheet("color: #85868a;")
+    s.setStyleSheet(theme.css("color: #85868a;"))
     layout.addWidget(t)
     layout.addWidget(s)
     return w, layout
@@ -106,10 +107,10 @@ def _section(title: str, subtitle: str) -> QWidget:
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(2)
     t = QLabel(title)
-    t.setStyleSheet("font-weight: bold; color: #e8e9ea;")
+    t.setStyleSheet(theme.css("font-weight: bold; color: #e8e9ea;"))
     s = QLabel(subtitle)
     s.setWordWrap(True)
-    s.setStyleSheet("color: #85868a; font-size: 11px;")
+    s.setStyleSheet(theme.css("color: #85868a; font-size: 11px;"))
     layout.addWidget(t)
     layout.addWidget(s)
     return w
@@ -120,7 +121,7 @@ class SettingsDialog(QDialog):
         super().__init__(window)
         self.window = window
         self.cfg = window.cfg
-        self.setWindowTitle("Serpentine3D Settings")
+        self.setWindowTitle("Witness Classic 3D Settings")
         self.resize(760, 620)
         untether(self, over=window)   # a panel you read beside the drawing
 
@@ -331,7 +332,7 @@ class SettingsDialog(QDialog):
         layout.addLayout(keyboard_buttons)
         self.shortcut_feedback = QLabel()
         self.shortcut_feedback.setWordWrap(True)
-        self.shortcut_feedback.setStyleSheet("color: #e5ae60;")
+        self.shortcut_feedback.setStyleSheet(theme.css("color: #e5ae60;"))
         layout.addWidget(self.shortcut_feedback)
         self._shortcuts_changed()
 
@@ -489,7 +490,7 @@ class SettingsDialog(QDialog):
         msg = f"Imported {len(aliases)} alias(es)."
         if unmapped:
             unknown = ", ".join(sorted(set(unmapped))[:8])
-            msg += (f"\n\n{len(unmapped)} target(s) have no Serpentine3D "
+            msg += (f"\n\n{len(unmapped)} target(s) have no Witness Classic 3D "
                     f"equivalent yet (kept as-is): {unknown}")
         QMessageBox.information(self, "Imported", msg)
 
@@ -672,7 +673,7 @@ class SettingsDialog(QDialog):
 
         self.ai_note = QLabel()
         self.ai_note.setWordWrap(True)
-        self.ai_note.setStyleSheet("color: #85868a; font-size: 11px;")
+        self.ai_note.setStyleSheet(theme.css("color: #85868a; font-size: 11px;"))
         layout.addWidget(self.ai_note)
         self.ai_discovery_status = QLabel()
         self.ai_discovery_status.setWordWrap(True)
@@ -768,7 +769,7 @@ class SettingsDialog(QDialog):
                 "ai", "openai_api_key" if openai else "api_key", default="") or ""))
             self.ai_note.setText(f"API usage is billed to your {provider_label} account, "
                                  "separately from subscriptions.")
-            details = ("The key is stored in your Serpentine3D config. "
+            details = ("The key is stored in your Witness Classic 3D config. "
                        f"{'OPENAI' if openai else 'ANTHROPIC'}_API_KEY takes precedence and is never saved.")
             self.ai_note.setToolTip(details)
             self.ed_ai_key.setToolTip(details)
@@ -816,6 +817,18 @@ class SettingsDialog(QDialog):
         w, layout = _page("Display",
                           "Viewport appearance. The grid sits on the "
                           "construction plane; one unit per minor square.")
+        row_theme = QHBoxLayout()
+        row_theme.addWidget(QLabel("Theme"))
+        self.cb_theme = QComboBox()
+        self.cb_theme.addItem("Dark", "dark")
+        self.cb_theme.addItem("Light", "light")
+        index = self.cb_theme.findData(theme.saved_theme())
+        self.cb_theme.setCurrentIndex(index if index >= 0 else 0)
+        self.cb_theme.currentIndexChanged.connect(self._theme_changed)
+        row_theme.addWidget(self.cb_theme)
+        row_theme.addStretch(1)
+        layout.addLayout(row_theme)
+
         row = QHBoxLayout()
         row.addWidget(QLabel("Grid extent (units)"))
         self.sp_extent = QSpinBox()
@@ -884,7 +897,7 @@ class SettingsDialog(QDialog):
         self.sl_scale.valueChanged.connect(self._interface_changed)
         self.lbl_scale = QLabel(f"{self.sl_scale.value()}%")
         self.lbl_scale_pending = QLabel("after restart")
-        self.lbl_scale_pending.setStyleSheet(f"color: {theme.ACCENT};")
+        self.lbl_scale_pending.setStyleSheet(theme.css(f"color: {theme.ACCENT};"))
         row5.addWidget(self.sl_scale)
         row5.addWidget(self.lbl_scale)
         row5.addWidget(self.lbl_scale_pending)
@@ -933,13 +946,13 @@ class SettingsDialog(QDialog):
         self.btn_restart_now.setHidden(not waiting)
         if waiting:
             self.footer_note.setText(
-                "Interface scale changes when Serpentine3D restarts")
-            self.footer_note.setStyleSheet(
-                f"color: {theme.ACCENT}; font-size: 11px;")
+                "Interface scale changes when Witness Classic 3D restarts")
+            self.footer_note.setStyleSheet(theme.css(
+                f"color: {theme.ACCENT}; font-size: 11px;"))
         else:
             self.footer_note.setText("Changes apply immediately")
-            self.footer_note.setStyleSheet(
-                "color: #85868a; font-size: 11px;")
+            self.footer_note.setStyleSheet(theme.css(
+                "color: #85868a; font-size: 11px;"))
         self.scale_preview.show_step(
             self.sl_scale.value() / 100 / self._running_scale)
 
@@ -975,7 +988,7 @@ class SettingsDialog(QDialog):
         if waiting is not None:
             self.window.command_line.echo(
                 f"Interface scale {round(waiting * 100)}% applies the next "
-                "time Serpentine3D starts.")
+                "time Witness Classic 3D starts.")
         super().done(result)
 
     def _restart_now(self):
@@ -996,6 +1009,20 @@ class SettingsDialog(QDialog):
         self.scale_preview.regrab()
         QTimer.singleShot(0, self._show_scale_state)
 
+    def _theme_changed(self, *_):
+        name = self.cb_theme.currentData()
+        self.cfg.set("display", "theme", name)
+        app = QApplication.instance()
+        if app is not None:
+            theme.apply_theme(app, name)
+        # The viewports read their colours from the theme when they draw.
+        from .viewport import Viewport
+        for view in self.window.findChildren(Viewport):
+            view.update()
+        self.footer_note.setText(
+            "Some panels change to the new theme when Witness Classic 3D "
+            "restarts")
+
     def _display_changed(self, *_):
         self.cfg.set("display", "grid_extent", self.sp_extent.value())
         self.cfg.set("display", "grid_major", self.sp_major.value())
@@ -1009,7 +1036,7 @@ class SettingsDialog(QDialog):
 
     def _updates_page(self) -> QWidget:
         w, layout = _page("Updates",
-                          "Serpentine3D can ask GitHub for a newer release "
+                          "Witness Classic 3D can ask GitHub for a newer release "
                           "when it starts. Nothing but that one request "
                           "leaves the computer.")
         self.cb_check_updates = QCheckBox("Check for updates on startup")

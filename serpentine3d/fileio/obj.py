@@ -16,7 +16,7 @@ from ..core.tessellate import tessellate
 def export_obj(named_shapes: list, path: str):
     """named_shapes: [(name, TopoDS_Shape)] or [(name, shape, color)]"""
     import os
-    lines = ["# Serpentine3D OBJ export"]
+    lines = ["# Witness Classic 3D OBJ export"]
     mtl_lines = []
     mtl_path = os.path.splitext(path)[0] + ".mtl"
     has_colors = any(len(t) > 2 for t in named_shapes)

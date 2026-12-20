@@ -61,33 +61,37 @@ def _buttons(toolbar):
 
 
 def test_view_can_hide_and_restore_the_existing_tools_toolbar(windows):
-    """A first launch starts without the strip (the capsule is where tools
-    start); View brings it back, and takes it away again."""
+    """A first launch starts with the strip (the Witness tool rail); View
+    takes it away, and brings it back again."""
     window = windows()
     toolbar = _toolbar(window)
     buttons = _buttons(toolbar)
     action = _view_action(window)
-    assert toolbar.isHidden() and not action.isChecked()
+    assert toolbar.isVisible() and action.isChecked()
 
     for _ in range(2):
+        action.trigger()
+        assert not toolbar.isVisible()
+        assert not action.isChecked()
         action.trigger()
         assert toolbar.isVisible()
         assert action.isChecked()
         assert _toolbar(window) is toolbar
         assert _buttons(toolbar) == buttons
-        action.trigger()
-        assert not toolbar.isVisible()
-        assert not action.isChecked()
 
 
 def test_a_strip_brought_back_is_there_next_time(windows):
-    """The saved layout wins over a first launch's default."""
+    """The saved layout wins over a first launch's default, either way."""
     window = windows()
-    _view_action(window).trigger()
+    _view_action(window).trigger()          # hidden
     window.close()
     reopened = windows()
-    assert _toolbar(reopened).isVisible()
-    assert _view_action(reopened).isChecked()
+    assert not _toolbar(reopened).isVisible()
+    _view_action(reopened).trigger()        # brought back
+    reopened.close()
+    again = windows()
+    assert _toolbar(again).isVisible()
+    assert _view_action(again).isChecked()
 
 
 @pytest.mark.parametrize("hide", ["hide", "close"])

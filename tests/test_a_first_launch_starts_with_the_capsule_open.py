@@ -1,5 +1,5 @@
-"""A first launch opens on the capsule, always open, and no tool strip: one
-place to start tools from, which shows what can take what you hold. Anyone
+"""A first launch opens on the capsule, always open, beside the Witness tool
+rail (the strip): the capsule shows what can take what you hold. Anyone
 coming from an earlier version keeps the strip they had, and the capsule
 waits minimised until a command asks something. Either way the choice is
 kept, and the welcome screen says where the strip went."""
@@ -47,10 +47,10 @@ def _close(window):
     window.close()
 
 
-def test_a_first_launch_has_the_capsule_open_and_no_strip(windows, tmp_path):
+def test_a_first_launch_has_the_capsule_open_and_the_rail(windows, tmp_path):
     window = windows()
     assert window.first_launch
-    assert _strip(window).isHidden()
+    assert not _strip(window).isHidden(), "the Witness layout shows the rail"
     assert window.capsule.mode == "open"
     assert _stored(tmp_path)["capsule"]["mode"] == "open", "kept at once"
 
@@ -59,7 +59,7 @@ def test_the_second_launch_keeps_the_first_ones_choice(windows):
     _close(windows())
     again = windows()
     assert not again.first_launch
-    assert _strip(again).isHidden()
+    assert not _strip(again).isHidden()
     assert again.capsule.mode == "open"
 
 
@@ -96,8 +96,8 @@ def _hints(dialog) -> list[str]:
 def test_the_welcome_screen_says_where_the_strip_went(windows):
     from serpentine3d.ui.welcome import WelcomeScreen
     window = windows()
+    assert _hints(WelcomeScreen(window)) == [], "nothing to say with it up"
+    _strip(window).hide()
     hint, = _hints(WelcomeScreen(window))
     assert "View" in hint and "Tools Toolbar" in hint
     assert "+" in hint, "and where every tool is"
-    _strip(window).show()
-    assert _hints(WelcomeScreen(window)) == [], "nothing to say with it up"

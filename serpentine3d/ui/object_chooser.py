@@ -20,6 +20,7 @@ from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QWidget, QWidgetAction
 
 from . import theme
+from . import theme
 
 ROW_HEIGHT = 27
 ROW_MIN_WIDTH = 190
@@ -92,7 +93,7 @@ class _RowWidget(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = self.rect().adjusted(3, 1, -3, -1)
         if self.current:
-            p.setBrush(QColor("#4a3f28"))       # the same warm grey a menu
+            p.setBrush(QColor(theme.col("#4a3f28")))       # the same warm grey a menu
             p.setPen(Qt.PenStyle.NoPen)         # item uses when it is picked
             p.drawRoundedRect(r, 4, 4)
 
@@ -142,7 +143,7 @@ class _HintWidget(QWidget):
     def paintEvent(self, _ev):
         p = QPainter(self)
         top = self.rect().top() + 3
-        p.setPen(QColor("#3d3e44"))
+        p.setPen(QColor(theme.col("#3d3e44")))
         p.drawLine(self.rect().left() + 7, top, self.rect().right() - 7, top)
         p.setPen(QColor(theme.TEXT_MUTED))
         p.drawText(self.rect().adjusted(PAD_X, 3, -PAD_X, 0),
@@ -171,7 +172,7 @@ class ObjectChooser(QMenu):
 
     def __init__(self, rows: list[ChoiceRow], parent=None):
         super().__init__(parent)
-        self.setStyleSheet(self.STYLE)
+        self.setStyleSheet(theme.css(self.STYLE))
         self._widgets: dict = {}
         for row in rows:
             act = QWidgetAction(self)

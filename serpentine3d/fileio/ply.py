@@ -80,7 +80,7 @@ def import_ply(path: str) -> list:
             raise ValueError("PLY has no vertex element")
         faces = next((e for e in elements if e[0] == "face"), None)
         if faces is not None and faces[1] > 0:
-            raise ValueError("This PLY carries faces: Serpentine3D reads "
+            raise ValueError("This PLY carries faces: Witness Classic 3D reads "
                              "PLY as point clouds. Export the mesh as OBJ "
                              "or STL instead.")
         if any(p[0] == "list" for p in vertex[2]):
@@ -175,7 +175,7 @@ def export_ply(items, path: str):
     if level is not None:
         rows["level"] = level
     header = "\n".join(["ply", "format binary_little_endian 1.0",
-                        "comment Serpentine3D point cloud",
+                        "comment Witness Classic 3D point cloud",
                         f"element vertex {n}", *props, "end_header"]) + "\n"
     with open(path, "wb") as f:
         f.write(header.encode("ascii"))

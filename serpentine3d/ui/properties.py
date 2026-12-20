@@ -45,6 +45,7 @@ from .dock_title import DockTitleBar
 from .layout_view import LINE_VISIBLE
 from .view_card import ViewCard
 from .object_chooser import kind_label
+from . import theme
 
 # What the layer page offers for its two widths. Typed values work too; these
 # are the ones worth a click. Screen widths are pixels, print widths the
@@ -143,7 +144,7 @@ def _seam() -> QWidget:
     seam.setObjectName("seam")
     seam.setFixedHeight(1)
     seam.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-    seam.setStyleSheet(f"background: {theme.SEAM};")
+    seam.setStyleSheet(theme.css(f"background: {theme.SEAM};"))
     return seam
 
 
@@ -446,7 +447,7 @@ class _DetailLayers(QWidget):
         self._rows.setContentsMargins(0, 0, 0, 0)
         self._rows.setSpacing(2)
         self.none_label = QLabel("None: it shows what the model shows")
-        self.none_label.setStyleSheet(f"color: {theme.TEXT_MUTED};")
+        self.none_label.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED};"))
         self.none_label.setWordWrap(True)
         self.add = QComboBox()
         self.add.setToolTip("Leave a layer out of this detail only; the "
@@ -579,7 +580,7 @@ class _ClipViews(QWidget):
 
         def heading(text):
             label = QLabel(text)
-            label.setStyleSheet(f"color: {theme.TEXT_MUTED};")
+            label.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED};"))
             self._rows.addWidget(label)
 
         if panes:
@@ -723,7 +724,7 @@ class _UserText(QWidget):
             "Attribute User Text; a .3dm brings them in and takes them "
             "back out")
         self.none_label = QLabel("None")
-        self.none_label.setStyleSheet(f"color: {theme.TEXT_MUTED};")
+        self.none_label.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED};"))
         self.table = _PairTable(0, 2)
         self.table.setHorizontalHeaderLabels(["Key", "Value"])
         header = self.table.horizontalHeader()
@@ -919,8 +920,8 @@ class SubjectHeader(QWidget):
         font.setCapitalization(QFont.Capitalization.AllUppercase)
         font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.5)
         self.kind.setFont(font)
-        self.kind.setStyleSheet(f'color: {theme.ACCENT}; font-family: '
-                                f'"{mono}"; font-size: 11px;')
+        self.kind.setStyleSheet(theme.css(f'color: {theme.ACCENT}; font-family: '
+                                f'"{mono}"; font-size: 11px;'))
         self._kind_row = QWidget()
         row = QHBoxLayout(self._kind_row)
         row.setContentsMargins(_INSET, 8, _INSET, 0)
@@ -932,8 +933,8 @@ class SubjectHeader(QWidget):
         # wraps rather than widening the dock for a long name
         self.title.setWordWrap(True)
         self.detail = QLabel()
-        self.detail.setStyleSheet(
-            f"color: {theme.TEXT_MUTED}; padding: 0 {_INSET}px 4px;")
+        self.detail.setStyleSheet(theme.css(
+            f"color: {theme.TEXT_MUTED}; padding: 0 {_INSET}px 4px;"))
         self.detail.setWordWrap(True)
         # A styled label indents its text half an x past its padding
         # unless told not to, which put the name out of line with the rows.
@@ -952,9 +953,9 @@ class SubjectHeader(QWidget):
         # With no kind line above it, the name keeps that line's gap. Set in
         # the style sheet: setContentsMargins on a styled label replaces its
         # padding, sides and all, and the name slid out of line.
-        self.title.setStyleSheet(
+        self.title.setStyleSheet(theme.css(
             "font-weight: 600; font-size: 14px; padding: %dpx %dpx 0;"
-            % (8 if subject is None else 4, _INSET))
+            % (8 if subject is None else 4, _INSET)))
         if subject is None:
             self._kind_row.hide()
             self.title.setText(self._empty[0])
@@ -1384,10 +1385,10 @@ class PropertiesPanel(QWidget):
         self.split.setObjectName("propertiesSplit")
         self.split.setChildrenCollapsible(False)
         self.split.setHandleWidth(5)
-        self.split.setStyleSheet(
+        self.split.setStyleSheet(theme.css(
             f"#propertiesSplit::handle {{ background: {theme.SEAM}; }}"
             f"#propertiesSplit::handle:hover {{ background: "
-            f"{theme.ACCENT_DIM}; }}")
+            f"{theme.ACCENT_DIM}; }}"))
         self.split.addWidget(self.pages)
         self.split.addWidget(self.view_card)
         self.split.setStretchFactor(0, 1)
@@ -2196,9 +2197,9 @@ class PropertiesPanel(QWidget):
             colors = {la.color for la in layers}
             if len(colors) == 1:
                 (color,) = colors
-                self.layer_color.setStyleSheet(
+                self.layer_color.setStyleSheet(theme.css(
                     "QPushButton { background: rgb(%d,%d,%d); border: 1px "
-                    "solid #55565e; }" % tuple(int(c * 255) for c in color))
+                    "solid #55565e; }" % tuple(int(c * 255) for c in color)))
             else:
                 self.layer_color.setStyleSheet("")
             self._show_common(self.layer_linetype,
@@ -2793,9 +2794,9 @@ class PropertiesPanel(QWidget):
         self.measure_label.setText("—")
 
     def _show_swatch(self, color):
-        self.color_btn.setStyleSheet(
+        self.color_btn.setStyleSheet(theme.css(
             "QPushButton { background: rgb(%d,%d,%d); border: 1px solid"
-            " #55565e; }" % tuple(int(c * 255) for c in color))
+            " #55565e; }" % tuple(int(c * 255) for c in color)))
 
     def _ink_of(self, obj) -> tuple:
         """The colour the swatch should show.

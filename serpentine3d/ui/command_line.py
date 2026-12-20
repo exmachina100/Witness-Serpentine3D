@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..commands.base import completions, resolve
+from . import theme
 
 MAX_SUGGESTIONS = 8
 
@@ -180,9 +181,9 @@ class CommandLine(QWidget):
         self.echo_view.setFont(mono)
         self.echo_view.setVerticalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.echo_view.setStyleSheet(
+        self.echo_view.setStyleSheet(theme.css(
             "QPlainTextEdit { background: #1b1c1f; border: none;"
-            " color: #85868a; padding: 2px 6px; }")
+            " color: #85868a; padding: 2px 6px; }"))
 
         self.prompt_label = QLabel("Command")
         self.prompt_label.setObjectName("commandPrompt")
@@ -201,12 +202,12 @@ class CommandLine(QWidget):
         self.suggestions.setCursor(Qt.CursorShape.PointingHandCursor)
         self.suggestions.setHorizontalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.suggestions.setStyleSheet(
+        self.suggestions.setStyleSheet(theme.css(
             "QListWidget { background: #26272b; color: #c9cacd;"
             " border: 1px solid #3a3b40; outline: none; }"
             "QListWidget::item { padding: 1px 6px; }"
             "QListWidget::item:selected { background: #33343a;"
-            " color: #d8b44a; }")
+            " color: #d8b44a; }"))
         self.suggestions.hide()
         self.suggestions.itemClicked.connect(self._on_suggestion_clicked)
 
@@ -294,11 +295,11 @@ class CommandLine(QWidget):
             chip.setCursor(Qt.CursorShape.PointingHandCursor)
             chip.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             chip.setToolTip(f"Click to change {name} (or type {name}=value)")
-            chip.setStyleSheet(
+            chip.setStyleSheet(theme.css(
                 "QPushButton { color: #d8b44a; background: #26272b;"
                 " border: 1px solid #3a3b40; border-radius: 9px;"
                 " padding: 1px 10px; }"
-                "QPushButton:hover { border-color: #d8b44a; }")
+                "QPushButton:hover { border-color: #d8b44a; }"))
             chip.clicked.connect(
                 lambda _=False, n=name: self.optionClicked.emit(n))
             self._chip_row.addWidget(chip)
@@ -326,12 +327,12 @@ class CommandLine(QWidget):
             chip.setCursor(Qt.CursorShape.PointingHandCursor)
             chip.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             chip.setToolTip(f"Click (or type) {word}")
-            chip.setStyleSheet(
+            chip.setStyleSheet(theme.css(
                 "QPushButton { color: #7fb3d8; background: #26272b;"
                 " border: 1px solid #3a3b40; border-radius: 9px;"
                 " padding: 1px 10px; }"
                 "QPushButton:hover { border-color: #7fb3d8; }"
-                'QPushButton[default="true"] { border-color: #7fb3d8; }')
+                'QPushButton[default="true"] { border-color: #7fb3d8; }'))
             if word == default:
                 chip.setProperty("default", True)
                 chip.setToolTip(f"Click, Enter or right-click for {word}")

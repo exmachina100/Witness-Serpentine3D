@@ -1213,7 +1213,7 @@ class LayoutView:
         self._prune()
         if lay is None or not self.selected:
             return
-        gold = QColor(217, 166, 62)
+        gold = QColor.fromRgbF(*theme.SELECTION_COLOR)
         painter.setPen(QPen(gold, 2, Qt.PenStyle.DashLine))
         painter.setBrush(QColor(0, 0, 0, 0))
         for kind, obj in self.selected:

@@ -8,6 +8,7 @@ import os
 import time
 
 from .base import FileReq, NumberReq, OptionReq, command
+from ..ui import theme
 
 
 def _bounds_of(ctx):
@@ -55,7 +56,7 @@ def _story_frame(image, width: int = 1080, height: int = 1920):
     # dimensions and draw the UI at half size on a HiDPI display.
     fitted.setDevicePixelRatio(1.0)
     frame = QImage(width, height, QImage.Format.Format_RGB888)
-    frame.fill(QColor("#17191d"))
+    frame.fill(QColor(theme.col("#17191d")))
     painter = QPainter(frame)
     try:
         painter.drawImage((width - fitted.width()) // 2,

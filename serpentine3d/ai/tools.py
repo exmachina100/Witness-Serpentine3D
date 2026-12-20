@@ -123,7 +123,7 @@ TOOLS: list[dict] = [
     {
         "name": "run_command",
         "description": (
-            "Run any Serpentine3D command exactly as if typed on its command "
+            "Run any Witness Classic 3D command exactly as if typed on its command "
             "line, supplying interactive inputs in order. Use for anything "
             "the structured tools don't cover — the full command list is in "
             "your instructions.\n"

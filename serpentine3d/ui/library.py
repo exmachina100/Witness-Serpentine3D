@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QLineEdit,
 from . import capsule_model as cm
 from . import library_model as lm
 from .icons import command_icon
+from . import theme
 
 SIZE = QSize(852, 600)
 NAV_W = 188
@@ -58,7 +59,7 @@ def _magnifier() -> QIcon:
     pix.fill(Qt.GlobalColor.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.setPen(QPen(QColor("#9A9B9E"), 1.9, Qt.PenStyle.SolidLine,
+    p.setPen(QPen(QColor(theme.col("#9A9B9E")), 1.9, Qt.PenStyle.SolidLine,
                   Qt.PenCapStyle.RoundCap))
     p.drawEllipse(QRectF(3.5, 3.5, 12, 12))
     p.drawLine(14, 14, 19, 19)
@@ -105,7 +106,7 @@ class _TileDelegate(QStyledItemDelegate):
         p.fillPath(path, QColor("#3F4047" if current else
                                 "#393A40" if hover else "#33343A"))
         if current:
-            p.setPen(QPen(QColor("#55565E"), 1))
+            p.setPen(QPen(QColor(theme.col("#55565E")), 1))
             p.drawPath(path)
         icon = command_icon(entry.command)
         if icon is not None:
@@ -116,7 +117,7 @@ class _TileDelegate(QStyledItemDelegate):
         name.setPixelSize(13)
         name.setWeight(QFont.Weight.DemiBold)
         p.setFont(name)
-        p.setPen(QColor("#E8E9EA"))
+        p.setPen(QColor(theme.col("#E8E9EA")))
         fm = QFontMetrics(name)
         top = int(r.top()) + 10
         label = fm.elidedText(entry.label, Qt.TextElideMode.ElideRight,
@@ -126,17 +127,17 @@ class _TileDelegate(QStyledItemDelegate):
         word.setStyleHint(QFont.StyleHint.Monospace)
         word.setPixelSize(11)
         p.setFont(word)
-        p.setPen(QColor("#85868A"))
+        p.setPen(QColor(theme.col("#85868A")))
         p.drawText(left + fm.horizontalAdvance(label) + 8,
                    top + fm.ascent(), entry.word)
         if index.data(_PINNED):
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor("#D9A441"))
+            p.setBrush(QColor(theme.col("#D9A441")))
             p.drawEllipse(QRectF(r.right() - 16, r.top() + 12, 6, 6))
         small = QFont(option.font)
         small.setPixelSize(12)
         p.setFont(small)
-        p.setPen(QColor("#A4A6AB"))
+        p.setPen(QColor(theme.col("#A4A6AB")))
         sm = QFontMetrics(small)
         y = top + fm.height() + 4
         for line in _two_lines(sm, entry.summary, width):
@@ -158,7 +159,7 @@ class _NavDelegate(QStyledItemDelegate):
         r = QRectF(option.rect)
         if index.data(_KEY) == _RULE:
             p.fillRect(QRectF(r.left() + 10, r.center().y(),
-                              r.width() - 20, 1), QColor("#3D3E44"))
+                              r.width() - 20, 1), QColor(theme.col("#3D3E44")))
             p.restore()
             return
         current = bool(option.state & QStyle.StateFlag.State_Selected)
@@ -171,7 +172,7 @@ class _NavDelegate(QStyledItemDelegate):
         x = r.left() + 10
         if held:
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor("#D9A441"))
+            p.setBrush(QColor(theme.col("#D9A441")))
             p.drawEllipse(QRectF(x, r.center().y() - 3.5, 7, 7))
             x += 15
         font = QFont(option.font)
@@ -186,7 +187,7 @@ class _NavDelegate(QStyledItemDelegate):
         small = QFont(option.font)
         small.setPixelSize(12)
         p.setFont(small)
-        p.setPen(QColor("#85868A"))
+        p.setPen(QColor(theme.col("#85868A")))
         p.drawText(QRectF(r.right() - 40, r.top(), 30, r.height()),
                    int(Qt.AlignmentFlag.AlignVCenter
                        | Qt.AlignmentFlag.AlignRight),
@@ -241,7 +242,7 @@ class Library(QWidget):
         self.setObjectName("library")
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
-        self.setStyleSheet(_STYLE)
+        self.setStyleSheet(theme.css(_STYLE))
         self._run = run
         self._cfg = cfg
         self._held = held or cm.Held("nothing", 0)
@@ -330,7 +331,7 @@ class Library(QWidget):
         line = QWidget()
         line.setObjectName("libraryLine")
         line.setFixedHeight(1)
-        line.setStyleSheet("background: #1B1C1F;")
+        line.setStyleSheet(theme.css("background: #1B1C1F;"))
         return line
 
     def _pins(self) -> list[str]:
@@ -550,8 +551,8 @@ class Library(QWidget):
         path.addRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5,
                                                          -0.5),
                             RADIUS, RADIUS)
-        p.fillPath(path, QColor("#2A2B30"))
-        p.setPen(QPen(QColor("#4A4B52"), 1))
+        p.fillPath(path, QColor(theme.col("#2A2B30")))
+        p.setPen(QPen(QColor(theme.col("#4A4B52")), 1))
         p.drawPath(path)
 
     def open_over(self, window):

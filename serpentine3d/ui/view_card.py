@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox,
 from . import stereo as _stereo
 from . import theme
 from .camera import FRAME_ASPECTS, ISO_CORNERS, SENSORS
+from . import theme
 
 #: The display modes as tiles, in the order you would reach for them; a
 #: mode this build's panes don't have is left out.
@@ -108,7 +109,7 @@ def _mode_icon(mode: str) -> QIcon:
     p = QPainter(pix)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
     cx, cy = w / 2, h / 2
-    ink = QColor("#cfd0d2")
+    ink = QColor(theme.col("#cfd0d2"))
 
     def ball(lit, dark, glint=None, alpha=255):
         g = QRadialGradient(cx - 3, cy - 3, r * 1.4)
@@ -139,8 +140,8 @@ def _mode_icon(mode: str) -> QIcon:
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawEllipse(int(cx - r), int(cy - r), int(2 * r), int(2 * r))
     elif mode == "technical":
-        p.setBrush(QColor("#1e1f22"))
-        p.setPen(QPen(QColor("#e8e9ea"), 1.6))
+        p.setBrush(QColor(theme.col("#1e1f22")))
+        p.setPen(QPen(QColor(theme.col("#e8e9ea")), 1.6))
         p.drawEllipse(int(cx - r), int(cy - r), int(2 * r), int(2 * r))
     else:                                       # wireframe
         p.setBrush(Qt.BrushStyle.NoBrush)
@@ -227,14 +228,14 @@ class _Head(QPushButton):
         self.chevron = QLabel()
         self.kind = QLabel("View")
         self.kind.setFont(_section_font())
-        self.kind.setStyleSheet(f"color: {theme.ACCENT}; background: "
-                                "transparent;")
+        self.kind.setStyleSheet(theme.css(f"color: {theme.ACCENT}; background: "
+                                "transparent;"))
         self.place = QLabel()
-        self.place.setStyleSheet("color: #e8e9ea; background: transparent;")
+        self.place.setStyleSheet(theme.css("color: #e8e9ea; background: transparent;"))
         self.summary = _Elided()
-        self.summary.setStyleSheet(f"color: {theme.TEXT_MUTED}; "
+        self.summary.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED}; "
                                    "font-size: 11px; background: "
-                                   "transparent;")
+                                   "transparent;"))
         self.summary.setAlignment(Qt.AlignmentFlag.AlignRight
                                   | Qt.AlignmentFlag.AlignVCenter)
         for w in (self.chevron, self.kind, self.place):
@@ -244,8 +245,8 @@ class _Head(QPushButton):
 
     def set_open(self, on: bool):
         self.chevron.setText("▾" if on else "▸")
-        self.chevron.setStyleSheet(f"color: {theme.TEXT_MUTED}; "
-                                   "background: transparent;")
+        self.chevron.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED}; "
+                                   "background: transparent;"))
         self.setAccessibleName(
             ("Fold" if on else "Open") + " the pane's view settings")
 
@@ -266,7 +267,7 @@ class ViewCard(QWidget):
         self._watched: set[int] = set()
         self.setObjectName("viewCard")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.setStyleSheet(_QSS)
+        self.setStyleSheet(theme.css(_QSS))
 
         self.head = _Head(self)
         self.head.clicked.connect(self.toggle)
@@ -318,7 +319,7 @@ class ViewCard(QWidget):
         line = QWidget()
         line.setFixedHeight(1)
         line.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        line.setStyleSheet("background: #3d3e44;")
+        line.setStyleSheet(theme.css("background: #3d3e44;"))
         return line
 
     @staticmethod
@@ -360,7 +361,7 @@ class ViewCard(QWidget):
         top = QHBoxLayout()
         name = QLabel("Display")
         name.setFont(_section_font())
-        name.setStyleSheet(f"color: {theme.TEXT_MUTED};")
+        name.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED};"))
         top.addWidget(name)
         top.addStretch(1)
         top.addWidget(_note("this pane"))
@@ -534,8 +535,8 @@ class ViewCard(QWidget):
 
         self.echo_label = QLabel()
         self.echo_label.setTextFormat(Qt.TextFormat.RichText)
-        self.echo_label.setStyleSheet(f"color: {theme.TEXT_MUTED}; "
-                                      "font-size: 11px;")
+        self.echo_label.setStyleSheet(theme.css(f"color: {theme.TEXT_MUTED}; "
+                                      "font-size: 11px;"))
         col.addWidget(self.echo_label)
         return panel
 

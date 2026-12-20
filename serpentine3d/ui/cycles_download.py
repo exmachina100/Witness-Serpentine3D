@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from ..raytrace import download
 from .dialogs import untether
+from . import theme
 
 
 def _time_left(seconds: float) -> str:
@@ -71,7 +72,7 @@ class CyclesDownloadDialog(QDialog):
         source.setWordWrap(True)
         source.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse)
-        source.setStyleSheet("color: #9a9ba0;")
+        source.setStyleSheet(theme.css("color: #9a9ba0;"))
         self.bar = QProgressBar()
         self.bar.setRange(0, 1000)
         self.bar.setTextVisible(False)

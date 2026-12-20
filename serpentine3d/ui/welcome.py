@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 from . import theme
 from .dialogs import untether
 from .splash import mark_pixmap
+from . import theme
 
 _GITHUB = "https://github.com/chisomobanzi/Serpentine3D"
 _DOCS = "https://serpentine3d.com/docs/"
@@ -51,10 +52,10 @@ class WelcomeScreen(QDialog):
         super().__init__(window)
         self.win = window
         self.setObjectName("welcome")
-        self.setWindowTitle("Welcome to Serpentine3D")
+        self.setWindowTitle("Welcome to Witness Classic 3D")
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self.setFixedSize(660, 460)
-        self.setStyleSheet(_QSS)
+        self.setStyleSheet(theme.css(_QSS))
         self._build()
         # Still application-modal through exec(); untether only decides what
         # kind of window it is, and on Linux that has to be a NORMAL one or
@@ -74,7 +75,7 @@ class WelcomeScreen(QDialog):
         header.addWidget(logo)
         titles = QVBoxLayout()
         titles.setSpacing(0)
-        word = QLabel("Serpentine3D")
+        word = QLabel("Witness Classic 3D")
         word.setObjectName("word")
         wf = QFont()
         wf.setPointSizeF(21)
@@ -159,12 +160,12 @@ class WelcomeScreen(QDialog):
         lay.setSpacing(1)
         t = QLabel(title)
         t.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        t.setStyleSheet("color:#ececee; font-size:13px; "
-                        "background:transparent; border:none;")
+        t.setStyleSheet(theme.css("color:#ececee; font-size:13px; "
+                        "background:transparent; border:none;"))
         s = QLabel(subtitle)
         s.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        s.setStyleSheet("color:#85868a; font-size:11px; "
-                        "background:transparent; border:none;")
+        s.setStyleSheet(theme.css("color:#85868a; font-size:11px; "
+                        "background:transparent; border:none;"))
         lay.addWidget(t)
         lay.addWidget(s)
         btn.clicked.connect(slot)
@@ -180,7 +181,7 @@ class WelcomeScreen(QDialog):
         files = self.win.recent_files()
         if not files:
             empty = QLabel("No recent files yet —\nstart a new model to begin.")
-            empty.setStyleSheet("color:#85868a; font-size:12px;")
+            empty.setStyleSheet(theme.css("color:#85868a; font-size:12px;"))
             lay.addWidget(empty)
             lay.addStretch(1)
             return card

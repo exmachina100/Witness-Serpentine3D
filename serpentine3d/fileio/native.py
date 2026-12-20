@@ -526,7 +526,7 @@ def _check_version(doc: dict):
         version = 1
     if version > FORMAT_VERSION:
         needs = doc.get("requires") or f"a newer release (file version {version})"
-        raise ValueError(f"This file needs Serpentine3D {needs} or newer")
+        raise ValueError(f"This file needs Witness Classic 3D {needs} or newer")
 
 
 def _patterns_used(scene) -> list:
@@ -614,7 +614,7 @@ def _restore_widths(layers, layer_id: str, ld: dict):
 def _load_doc(scene, doc: dict, blobs=None):
     # "serpentine" is the pre-rebrand identifier; those files stay valid
     if doc.get("format") not in ("serpentine3d", "serpentine"):
-        raise ValueError("Not a Serpentine3D file")
+        raise ValueError("Not a Witness Classic 3D file")
 
     scene.clear()
     layers = scene.layers

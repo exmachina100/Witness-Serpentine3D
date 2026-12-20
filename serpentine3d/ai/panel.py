@@ -17,6 +17,7 @@ from .connection_setup import ConnectionSetup
 from .local_client import DEFAULT_ENDPOINT, LocalClient
 from .openai_client import DEFAULT_MODEL as OPENAI_DEFAULT_MODEL, OpenAIClient
 from .codex_client import CodexClient
+from ..ui import theme
 
 _CHIP_RUNNING = "color: #8fa3b8; font-family: monospace; font-size: 11px;"
 _CHIP_OK = "color: #7fb069; font-family: monospace; font-size: 11px;"
@@ -76,12 +77,12 @@ class AiPanel(QWidget):
         self.recipient = QLabel()
         self.recipient.setMinimumWidth(0)
         self.recipient.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.recipient.setStyleSheet("color: #88b6a7; font-size: 11px;")
+        self.recipient.setStyleSheet(theme.css("color: #88b6a7; font-size: 11px;"))
         self.usage = QLabel("")
-        self.usage.setStyleSheet("color: #85868a; font-size: 11px;")
+        self.usage.setStyleSheet(theme.css("color: #85868a; font-size: 11px;"))
         self.btn_new = QPushButton()
         self.btn_new.setIcon(workspace_icon("plus"))
-        self.btn_new.setStyleSheet("padding: 0;")
+        self.btn_new.setStyleSheet(theme.css("padding: 0;"))
         self.btn_new.setAccessibleName("New chat")
         self.btn_new.setToolTip("New chat")
         self.btn_new.setFixedSize(26, 28)
@@ -90,7 +91,7 @@ class AiPanel(QWidget):
         self.btn_settings.setIcon(workspace_icon("settings"))
         self.btn_settings.setAccessibleName("Connection options")
         self.btn_settings.setToolTip("Connection options")
-        self.btn_settings.setStyleSheet("padding: 0;")
+        self.btn_settings.setStyleSheet(theme.css("padding: 0;"))
         self.btn_settings.setFixedSize(26, 28)
         self.btn_settings.clicked.connect(self._toggle_connection_setup)
         header.addWidget(self.recipient, 1)
@@ -154,7 +155,7 @@ class AiPanel(QWidget):
         self.btn_send.clicked.connect(self._send_or_stop)
         hint = QLabel(_HINT)
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #6a6b70; font-size: 10px;")
+        hint.setStyleSheet(theme.css("color: #6a6b70; font-size: 10px;"))
         srow = QHBoxLayout()
         srow.addWidget(hint, 1)
         srow.addWidget(self.btn_send)
@@ -398,7 +399,7 @@ class AiPanel(QWidget):
             return
         self._stream_label = None          # next text starts a fresh block
         chip = self._add_label(f"→ {summary} …", wrap=True)
-        chip.setStyleSheet(_CHIP_RUNNING)
+        chip.setStyleSheet(theme.css(_CHIP_RUNNING))
         self._chips.append(chip)
         self._scroll_down()
 
@@ -409,7 +410,7 @@ class AiPanel(QWidget):
         mark = "✓" if ok else "✗"
         base = chip.text().rstrip(" …")
         chip.setText(f"{base}  {mark}" + ("" if ok else f"  {summary}"))
-        chip.setStyleSheet(_CHIP_OK if ok else _CHIP_FAIL)
+        chip.setStyleSheet(theme.css(_CHIP_OK if ok else _CHIP_FAIL))
 
     def _on_finished(self, reason: str):
         if self._resetting:
@@ -424,7 +425,7 @@ class AiPanel(QWidget):
             lbl = self._add_label(
                 "(stopped at the step limit — say “continue” to keep going)",
                 wrap=True)
-            lbl.setStyleSheet("color: #85868a; font-size: 11px;")
+            lbl.setStyleSheet(theme.css("color: #85868a; font-size: 11px;"))
         self._scroll_down()
         self._refresh_mode()
 
@@ -433,7 +434,7 @@ class AiPanel(QWidget):
             return
         self._stream_label = None
         lbl = self._add_label(message, wrap=True)
-        lbl.setStyleSheet(_ERR_STYLE)
+        lbl.setStyleSheet(theme.css(_ERR_STYLE))
         self.btn_send.setText("Send")
         self.input.setEnabled(True)
         self.composerStateChanged.emit()
@@ -453,7 +454,7 @@ class AiPanel(QWidget):
     def _add_user_bubble(self, text: str):
         lbl = QLabel(text)
         lbl.setWordWrap(True)
-        lbl.setStyleSheet(_USER_STYLE)
+        lbl.setStyleSheet(theme.css(_USER_STYLE))
         lbl.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse)
         row = QHBoxLayout()

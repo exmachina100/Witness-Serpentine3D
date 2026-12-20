@@ -134,7 +134,7 @@ def test_quitting_after_copying_objects_does_not_crash(tmp_path):
         "box = w.scene.add(g.make_box((0, 0, 0), 1, 1, 1), name='Box')\n"
         "w.selection.set([box.id])\n"
         "w._copy_selected()\n"
-        "assert 'copied in Serpentine3D' in QApplication.clipboard().text()\n"
+        "assert 'copied in Witness Classic 3D' in QApplication.clipboard().text()\n"
         "w.mark_saved()\n"
         "w.close()\n")
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen",

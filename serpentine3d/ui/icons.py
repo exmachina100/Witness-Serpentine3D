@@ -6,10 +6,18 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QBrush, QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap,
 )
+from . import theme
 
-_STROKE = QColor("#c8c9cc")
+
+def _accent(alpha: int):
+    """The theme's accent with `alpha`, for a filled region."""
+    c = QColor(theme.ACCENT)
+    c.setAlpha(alpha)
+    return c
+
+_STROKE = QColor(theme.col("#c8c9cc"))
 _FILL = QColor(200, 201, 204, 70)
-_ACCENT = QColor("#d9a441")
+_ACCENT = QColor(theme.col("#d9a441"))
 
 SIZE = 22
 _SCALE = 2  # draw at 2x for crisp hidpi
@@ -255,7 +263,7 @@ def _intersection(p):
     path2 = QPainterPath()
     path2.addEllipse(QRectF(8, 5, 11, 11))
     inter = path.intersected(path2)
-    p.fillPath(inter, QBrush(QColor(217, 164, 65, 110)))
+    p.fillPath(inter, QBrush(_accent(110)))
     p.save()
     p.setPen(QPen(_STROKE, 1.1, Qt.PenStyle.DotLine))
     p.drawPath(path)
@@ -287,7 +295,7 @@ def _join(p):
 
 def _delete(p):
     p.save()
-    pen = QPen(QColor("#c95f5f"), 2.0)
+    pen = QPen(QColor(theme.col("#c95f5f")), 2.0)
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     p.setPen(pen)
     p.drawLine(6, 6, 16, 16)
@@ -301,7 +309,7 @@ def _trim(p):
     p.drawPath(path)
     p.drawLine(13, 4, 9, 19)
     p.save()
-    p.setPen(QPen(QColor("#c95f5f"), 1.6, Qt.PenStyle.DotLine))
+    p.setPen(QPen(QColor(theme.col("#c95f5f")), 1.6, Qt.PenStyle.DotLine))
     p.drawLine(15, 8, 19, 7)
     p.restore()
 
@@ -438,7 +446,7 @@ def _sliders(p):
     for y, knob in ((4, 10.5), (8, 5), (12, 9)):
         p.drawLine(QPointF(2, y), QPointF(14, y))
         p.save()
-        p.setBrush(QBrush(QColor("#2e2f34")))
+        p.setBrush(QBrush(QColor(theme.col("#2e2f34"))))
         p.drawEllipse(QPointF(knob, y), 1.9, 1.9)
         p.restore()
 
@@ -472,7 +480,7 @@ def _pointer(p):
     arrow.closeSubpath()
     p.save()
     p.setPen(QPen(QColor(28, 24, 12), 1.0))
-    p.setBrush(QBrush(QColor.fromRgbF(1.0, 0.78, 0.25)))
+    p.setBrush(QBrush(QColor.fromRgbF(*theme.SELECTION_COLOR)))
     p.drawPath(arrow)
     p.restore()
 
@@ -527,8 +535,8 @@ def selection_mark() -> QIcon:
 # usual state (shown, unlocked) is drawn quietly and the unusual one stands
 # out, so a glance down the column finds the hidden and the locked layers.
 
-_SWITCH_INK = {"on": QColor("#b8b9bd"), "off": QColor(150, 151, 156, 110),
-               "locked": QColor("#e8e9ea"), "inherited": QColor("#7a7b80")}
+_SWITCH_INK = {"on": QColor(theme.col("#b8b9bd")), "off": QColor(150, 151, 156, 110),
+               "locked": QColor(theme.col("#e8e9ea")), "inherited": QColor(theme.col("#7a7b80"))}
 _switches: dict = {}
 
 

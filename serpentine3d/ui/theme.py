@@ -1,22 +1,32 @@
-"""Serpentine3D dark theme: muted greys with a warm serpentine3d-gold accent."""
+"""Witness Classic 3D themes: Witness graphite (dark) and Witness paper (light).
 
-# viewport colors (linear-ish RGB floats)
-VIEWPORT_BG_TOP = (0.16, 0.165, 0.18)
-VIEWPORT_BG_BOTTOM = (0.10, 0.105, 0.12)
+Both share the Witness orange accent. The active theme is read from
+Settings > Display > Theme when this module is first imported, so that every
+module-level constant here (and every style sheet other modules build from
+them) already holds the right colours when the first window is made.
+
+Other modules still name some of Serpentine's old colours as hex literals.
+`css()` and `col()` turn each of those into the colour that has the same
+role in the active theme, so those panels follow the theme as well.
+"""
+
+# viewport colors (linear-ish RGB floats); set_theme() replaces them.
+VIEWPORT_BG_TOP = (0.085, 0.085, 0.10)
+VIEWPORT_BG_BOTTOM = (0.045, 0.045, 0.055)
 # A text background is the drawing's own colour, the middle of its gradient,
 # so it reads as a gap cut out of whatever lies behind the lettering.
 TEXT_BACKGROUND = tuple((a + b) / 2 for a, b in zip(VIEWPORT_BG_TOP,
                                                     VIEWPORT_BG_BOTTOM))
-GRID_MINOR = (1.0, 1.0, 1.0, 0.055)
-GRID_MAJOR = (1.0, 1.0, 1.0, 0.11)
-GRID_AXIS_X = (0.75, 0.33, 0.32, 0.85)
-GRID_AXIS_Y = (0.38, 0.65, 0.36, 0.85)
-SELECTION_COLOR = (1.0, 0.78, 0.25)          # warm gold
+GRID_MINOR = (1.0, 1.0, 1.0, 0.045)
+GRID_MAJOR = (1.0, 1.0, 1.0, 0.095)
+GRID_AXIS_X = (0.90, 0.33, 0.29, 0.85)
+GRID_AXIS_Y = (0.42, 0.75, 0.29, 0.85)
+SELECTION_COLOR = (1.0, 0.30, 0.0)            # Witness orange
 # The selection while Properties shows something else, a picked layer say:
-# still selected, still gold, but about half way back towards the background,
-# so full gold keeps meaning "this is what Properties is editing".
-HELD_SELECTION_COLOR = (0.62, 0.50, 0.22)
-ACCENT = "#d9a441"
+# still selected, still orange, but about half way back towards the
+# background, so full orange keeps meaning "this is what Properties edits".
+HELD_SELECTION_COLOR = (0.58, 0.22, 0.06)
+ACCENT = "#ff4d00"
 
 # Control points, when they are on. Cool, because everything else in the
 # viewport is not: curves are white or their layer colour and the selection is
@@ -64,19 +74,19 @@ CHANGE_FLASH_SECONDS = 0.19       # back to gold by then
 CLIP_NORMAL = (0.95, 0.40, 0.85, 0.95)
 CLIP_NORMAL_PAUSED = (0.95, 0.40, 0.85, 0.55)
 
-ACCENT_DIM = "#8a6a2f"
+ACCENT_DIM = "#a8380a"
 # Secondary text: a heading, a hint, a row that is switched off.
 # The same grey QSS spells out below for headers and placeholders,
 # named here because a widget that dims a row has to reach for it in
 # code, and Qt's own disabled grey is not what this window paints.
-TEXT_MUTED = "#9a9b9e"
+TEXT_MUTED = "#a1a1aa"
 
 # Panel spacing, shared so Properties and Layers line up with each other and
 # with the layers mockup they were drawn from: a page stands this far in from
 # its sides, and a list row is this tall.
 PANEL_INSET = 10
 LIST_ROW_HEIGHT = 28
-SEAM = "#1b1c1f"               # the dark line between two parts of a panel
+SEAM = "#0b0b0d"               # the dark line between two parts of a panel
 
 # Shaded-mode lighting. SHADED_AMBIENT mirrors a constant hardcoded in
 # viewport.MESH_FRAG (`uColor * (0.30 + 0.70 * diff)`); a test pins the two
@@ -152,213 +162,328 @@ def mono_family() -> str:
             return family
     return "monospace"
 
-QSS = """
+# ---------------------------------------------------------------- the themes
+#
+# Two palettes with the same roles, taken from Witness 3D's Soft Graphite
+# theme (dark) and Witness AI's light surfaces (light). bg is the window
+# behind everything, sf a panel, sf2 a field or a button, sf3 a raised or
+# hovered one; bd and bd2 are hairlines; tx, tx2 and tx3 are body, secondary
+# and quiet text; acc is the accent, acc_soft its tint behind what is on.
+THEMES = ("dark", "light")
+
+PALETTES = {
+    "dark": {
+        "bg": "#0b0b0d", "sf": "#141417", "sf2": "#1b1b1f", "sf3": "#26262c",
+        "bd": "#1f1f24", "bd2": "#2c2c33", "hover": "#222227",
+        "tx": "#ededef", "tx2": "#a1a1aa", "tx3": "#6b6b74",
+        "acc": "#ff4d00", "acc_hover": "#ff6a2b", "acc_soft": "#3a1a0d",
+        "acc_text": "#ff8a5c", "acc_dim": "#a8380a", "on_acc": "#ffffff",
+    },
+    "light": {
+        "bg": "#e9eaee", "sf": "#f6f6f8", "sf2": "#ffffff", "sf3": "#e4e5ea",
+        "bd": "#dcdde2", "bd2": "#c9cad1", "hover": "#ececf0",
+        "tx": "#17171a", "tx2": "#55555d", "tx3": "#7c7c85",
+        "acc": "#e03c0c", "acc_hover": "#f0521f", "acc_soft": "#fde4da",
+        "acc_text": "#b8320a", "acc_dim": "#f2a184", "on_acc": "#ffffff",
+    },
+}
+
+# What the 3D view and the drawing colours become in each theme. The light
+# theme keeps a mid-grey studio viewport: layer colours default to a pale
+# grey and curves are white until coloured, so a white view would lose them.
+_VIEW = {
+    "dark": dict(
+        VIEWPORT_BG_TOP=(0.085, 0.085, 0.10),
+        VIEWPORT_BG_BOTTOM=(0.045, 0.045, 0.055),
+        GRID_MINOR=(1.0, 1.0, 1.0, 0.045), GRID_MAJOR=(1.0, 1.0, 1.0, 0.095),
+        SELECTION_COLOR=(1.0, 0.30, 0.0),
+        HELD_SELECTION_COLOR=(0.58, 0.22, 0.06)),
+    "light": dict(
+        VIEWPORT_BG_TOP=(0.66, 0.67, 0.70),
+        VIEWPORT_BG_BOTTOM=(0.52, 0.53, 0.56),
+        GRID_MINOR=(0.0, 0.0, 0.0, 0.07), GRID_MAJOR=(0.0, 0.0, 0.0, 0.15),
+        SELECTION_COLOR=(0.95, 0.27, 0.02),
+        HELD_SELECTION_COLOR=(0.72, 0.36, 0.20)),
+}
+
+# Serpentine's own colours, still written as literals in some panels, by the
+# role each one plays. css() and col() look a literal up here.
+_ROLES = {
+    "#1b1c1f": "bg", "#1e1f22": "sf2", "#232427": "sf", "#232428": "sf",
+    "#26272b": "sf", "#2b2c30": "sf", "#2c2d32": "sf2", "#2e2f34": "sf2",
+    "#34353b": "sf3", "#35363c": "sf3", "#3a3b40": "bd2", "#3a3b41": "bd2",
+    "#3d3e44": "bd2", "#3f4047": "hover", "#45464d": "bd2", "#4a4b52": "bd2",
+    "#55565e": "tx3", "#6b6c72": "tx3", "#85868a": "tx2", "#9a9b9e": "tx2",
+    "#a4a6ab": "tx2", "#cfd0d2": "tx", "#cfcfd2": "tx", "#e6e6e8": "tx",
+    "#e6e7e9": "tx", "#e8e8ea": "tx", "#e8e9ea": "tx", "#ececee": "tx",
+    "#d9a441": "acc", "#d8b44a": "acc", "#aa8b49": "acc_dim",
+    "#dbc087": "acc_text", "#e6d896": "acc_text", "#f0d9a8": "acc_text",
+    "#8a6a2f": "acc_dim", "#4a3f28": "acc_soft",
+    # panels: the command workspace, library, capsule, view card, app
+    "#1a1b1f": "bg", "#1d1b16": "sf2", "#202226": "sf", "#212226": "sf",
+    "#242529": "sf", "#2a2b30": "sf2", "#2f3035": "sf2", "#303236": "bd2",
+    "#33343a": "bd2", "#33363a": "bd2", "#383a3c": "bd2", "#393a40": "bd2",
+    "#2b3b4d": "sf3", "#2c343f": "sf3",
+    # the assistant's teal tints, which become the accent's
+    "#202b28": "acc_soft", "#29473f": "acc_soft", "#294b42": "acc_soft",
+    "#39372f": "acc_soft", "#477d73": "acc_dim", "#4c8273": "acc_dim",
+    "#50766b": "acc_dim", "#867352": "acc_dim", "#7d6546": "acc_dim",
+    "#9bd3c3": "acc_text", "#a9dfce": "acc_text", "#d0e5dc": "acc_text",
+    "#efe1c6": "acc_text", "#fbf3e4": "acc_text",
+    "#c9a867": "acc", "#e6b65a": "acc_hover",
+    # greys of text and icon strokes
+    "#5c5f65": "tx3", "#5d5646": "tx3", "#626b70": "tx3", "#62676b": "tx3",
+    "#657d98": "tx3", "#6a6b70": "tx3", "#6a6b72": "tx3", "#74757b": "tx3",
+    "#7a7b80": "tx3", "#8a8272": "tx2", "#8fa3b8": "tx2", "#9ca6ad": "tx2",
+    "#adb3b4": "tx2", "#b8b9bd": "tx2", "#b9b9bd": "tx2", "#bacbdf": "tx2",
+    "#c8c9cc": "tx", "#c9cacd": "tx", "#c9ccd1": "tx", "#d4d6d5": "tx",
+    "#e0e6e5": "tx", "#e7e7de": "tx",
+}
+
+_QSS_TEMPLATE = """
 * { outline: none; }
 
-QMainWindow, QWidget {
-    background-color: #26272b;
-    color: #cfd0d2;
+QMainWindow { background-color: $bg; }
+QWidget {
+    background-color: $sf;
+    color: $tx;
     font-size: 13px;
+    selection-background-color: $acc_soft;
+    selection-color: $tx;
 }
+QMainWindow::separator { background: $bg; width: 6px; height: 6px; }
+QMainWindow::separator:hover { background: $acc; }
 
-QMainWindow::separator {
-    background: #1b1c1f;
-    /* 3px was nearly ungrabbable — the panels read as fixed-width (#5) */
-    width: 6px; height: 6px;
-}
-
-QMainWindow::separator:hover {
-    background: #8a6a2f;
-}
-
-QDockWidget {
-    color: #9a9b9e;
-    titlebar-close-icon: none;
-    font-size: 12px;
-}
+QDockWidget { color: $tx2; titlebar-close-icon: none; font-size: 12px; }
 QDockWidget::title {
-    background: #2e2f34;
-    padding: 5px 8px;
-    border-bottom: 1px solid #1b1c1f;
+    background: $sf; padding: 8px 12px; border-bottom: 1px solid $bd;
 }
 
-QToolBar {
-    background: #2b2c30;
-    border: none;
-    spacing: 2px;
-    padding: 3px;
+QToolBar { background: $bg; border: none; spacing: 2px; padding: 6px; }
+QToolBar::separator { background: $bd2; width: 1px; margin: 6px 4px; }
+/* The tool rail: one rounded panel that floats off the window's edge. */
+QToolBar#toolPalette {
+    background: $sf; border: 1px solid $bd; border-radius: 14px;
+    margin: 8px 4px 8px 8px; padding: 6px;
 }
-QToolBar::separator {
-    background: #3d3e44;
-    width: 1px; margin: 4px 3px;
-}
+QToolBar#toolPalette QWidget { background: transparent; }
+QToolBar#toolPalette QFrame[frameShape="4"] { color: $bd2; background: $bd2; max-height: 1px; }
+QWidget#brandMark, QWidget#brandMark QLabel { background: transparent; }
 
 QToolButton {
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 4px;
-    color: #cfd0d2;
+    background: transparent; border: 1px solid transparent;
+    border-radius: 8px; padding: 5px; color: $tx2;
 }
-QToolButton:hover {
-    background: #3a3b41;
-    border-color: #4a4b52;
-}
+QToolButton:hover { background: $sf3; color: $tx; }
 QToolButton:pressed, QToolButton:checked {
-    background: #4a3f28;
-    border-color: #d9a441;
-    color: #f0d9a8;
+    background: $acc_soft; border-color: transparent; color: $acc_text;
 }
 
-QLineEdit {
-    background: #1e1f22;
-    border: 1px solid #3a3b41;
-    border-radius: 4px;
-    padding: 5px 8px;
-    color: #e8e9ea;
-    selection-background-color: #8a6a2f;
+QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox {
+    background: $sf2; border: 1px solid $bd2; border-radius: 6px;
+    padding: 6px 10px; color: $tx;
 }
-QLineEdit:focus { border-color: #d9a441; }
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus,
+QSpinBox:focus, QDoubleSpinBox:focus { border-color: $acc; }
 
-QListWidget, QTreeWidget, QTableWidget, QTreeView {
-    background: #232427;
-    border: 1px solid #1b1c1f;
-    alternate-background-color: #26272b;
+QListWidget, QTreeWidget, QTableWidget, QTreeView, QListView {
+    background: $sf; border: none; alternate-background-color: $sf;
 }
-QListWidget::item, QTreeWidget::item {
-    padding: 3px;
+QListWidget::item, QTreeWidget::item, QTreeView::item {
+    padding: 5px 6px; border-radius: 6px;
+}
+QListWidget::item:hover, QTreeWidget::item:hover, QTreeView::item:hover {
+    background: $hover;
 }
 QListWidget::item:selected, QTreeWidget::item:selected,
-QTableWidget::item:selected {
-    background: #4a3f28;
-    color: #f0d9a8;
+QTreeView::item:selected, QTableWidget::item:selected {
+    background: $acc_soft; color: $tx;
 }
 QTableWidget QLineEdit { padding: 0 6px; border-radius: 0; }
 QHeaderView::section {
-    background: #2e2f34;
-    border: none;
-    border-right: 1px solid #1b1c1f;
-    border-bottom: 1px solid #1b1c1f;
-    padding: 4px 6px;
-    color: #9a9b9e;
+    background: $sf; border: none; border-bottom: 1px solid $bd;
+    padding: 6px 8px; color: $tx3; font-weight: 600;
 }
 
 QPushButton {
-    background: #35363c;
-    border: 1px solid #45464d;
-    border-radius: 4px;
-    padding: 5px 14px;
+    background: $sf2; border: 1px solid $bd2; border-radius: 8px;
+    padding: 6px 14px; color: $tx; font-weight: 500;
 }
-QPushButton:hover { background: #3f4047; border-color: #55565e; }
-QPushButton:pressed { background: #2b2c30; }
-QPushButton:default { border-color: #d9a441; }
+QPushButton:hover { background: $sf3; }
+QPushButton:pressed { background: $bd2; }
+QPushButton:default { background: $acc; border-color: $acc; color: $on_acc; }
+QPushButton:default:hover { background: $acc_hover; }
+QPushButton:disabled { color: $tx3; }
 
-/* A tool button that reads as a button before the pointer reaches it,
-   like Join and Explode at the top of the middle-click popup. */
 QToolButton[framed="true"] {
-    background: #35363c;
-    border: 1px solid #45464d;
-    padding: 4px 8px;
+    background: $sf2; border: 1px solid $bd2; padding: 5px 10px; color: $tx;
 }
-/* The row Join and Explode sit in is the menu itself, not a strip on it. */
 QWidget#popupButtons { background: transparent; }
-QToolButton[framed="true"]:hover { background: #3f4047; border-color: #55565e; }
-QToolButton[framed="true"]:pressed { background: #4a3f28; border-color: #d9a441; }
+QToolButton[framed="true"]:hover { background: $sf3; }
+QToolButton[framed="true"]:pressed { background: $acc_soft; border-color: $acc; }
 
-/* Styled here so a slider looks the same everywhere: left to the platform,
-   macOS drew no track on this dark theme and Linux filled it with the
-   desktop's highlight colour instead of ours. */
+/* Tabs read as a segmented control: a quiet track, the chosen one raised
+   with the accent under it. */
+QTabWidget::pane { border: none; }
+QTabBar { background: transparent; }
+QTabBar::tab {
+    background: transparent; color: $tx2; padding: 6px 12px; margin: 2px;
+    border-radius: 6px; border-bottom: 2px solid transparent;
+}
+QTabBar::tab:hover { background: $hover; color: $tx; }
+QTabBar::tab:selected { background: $sf3; color: $tx; border-bottom-color: $acc; }
+
 QSlider::groove:horizontal {
-    height: 4px;
-    background: #1e1f22;
-    border: 1px solid #3a3b41;
-    border-radius: 3px;
+    height: 4px; background: $sf3; border: none; border-radius: 2px;
 }
-QSlider::sub-page:horizontal {
-    background: #8a6a2f;
-    border: 1px solid #8a6a2f;
-    border-radius: 3px;
-}
+QSlider::sub-page:horizontal { background: $acc; border-radius: 2px; }
 QSlider::handle:horizontal {
-    background: #cfd0d2;
-    border: 1px solid #45464d;
-    width: 14px;
-    margin: -5px 0;
-    border-radius: 8px;
+    background: $sf2; border: 1px solid $bd2; width: 14px;
+    margin: -6px 0; border-radius: 8px;
 }
-QSlider::handle:horizontal:hover { background: #e6e7e9; border-color: #d9a441; }
+QSlider::handle:horizontal:hover { border-color: $acc; }
 
-QMenuBar { background: #2b2c30; }
-QMenuBar::item { padding: 5px 10px; background: transparent; }
-QMenuBar::item:selected { background: #3a3b41; }
+QMenuBar { background: $bg; padding: 2px 4px; }
+QMenuBar::item { padding: 6px 10px; background: transparent; border-radius: 6px; color: $tx2; }
+QMenuBar::item:selected { background: $sf3; color: $tx; }
 QMenu {
-    background: #2e2f34;
-    border: 1px solid #1b1c1f;
-    padding: 4px;
+    background: $sf2; border: 1px solid $bd2; border-radius: 10px; padding: 6px;
 }
-QMenu::item { padding: 5px 24px 5px 12px; border-radius: 3px; }
-QMenu::item:selected { background: #4a3f28; color: #f0d9a8; }
-QMenu::separator { height: 1px; background: #3d3e44; margin: 4px 6px; }
+QMenu::item { padding: 6px 26px 6px 12px; border-radius: 6px; }
+QMenu::item:selected { background: $acc_soft; color: $tx; }
+QMenu::item:disabled { color: $tx3; }
+QMenu::separator { height: 1px; background: $bd; margin: 5px 8px; }
 
-QStatusBar {
-    background: #2b2c30;
-    border-top: 1px solid #1b1c1f;
-    color: #9a9b9e;
+QToolTip {
+    background: $sf3; color: $tx; border: 1px solid $bd2;
+    border-radius: 6px; padding: 5px 8px;
 }
 
-QScrollBar:vertical {
-    background: #232427; width: 10px; margin: 0;
-}
-QScrollBar::handle:vertical {
-    background: #45464d; border-radius: 5px; min-height: 24px;
-}
-QScrollBar::handle:vertical:hover { background: #55565e; }
+QStatusBar { background: $bg; border-top: 1px solid $bd; color: $tx3; }
+QStatusBar QLabel { background: transparent; color: $tx3; }
+
+QScrollBar:vertical { background: transparent; width: 8px; margin: 2px; }
+QScrollBar::handle:vertical { background: $sf3; border-radius: 4px; min-height: 24px; }
+QScrollBar::handle:vertical:hover { background: $bd2; }
 QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
-QScrollBar:horizontal {
-    background: #232427; height: 10px; margin: 0;
-}
-QScrollBar::handle:horizontal {
-    background: #45464d; border-radius: 5px; min-width: 24px;
-}
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QScrollBar:horizontal { background: transparent; height: 8px; margin: 2px; }
+QScrollBar::handle:horizontal { background: $sf3; border-radius: 4px; min-width: 24px; }
 
 QComboBox {
-    background: #1e1f22;
-    border: 1px solid #3a3b41;
-    border-radius: 4px;
-    padding: 4px 8px;
+    background: $sf2; border: 1px solid $bd2; border-radius: 6px;
+    padding: 5px 10px; color: $tx;
 }
-QComboBox:disabled, QLineEdit:disabled { color: #6b6c72; border-color: #2e2f34; }
+QComboBox:hover { border-color: $tx3; }
+QComboBox::drop-down { border: none; width: 20px; }
+QComboBox:disabled, QLineEdit:disabled { color: $tx3; border-color: $bd; }
 QComboBox QAbstractItemView {
-    background: #2e2f34;
-    selection-background-color: #4a3f28;
+    background: $sf2; border: 1px solid $bd2; border-radius: 8px;
+    selection-background-color: $acc_soft; selection-color: $tx; padding: 4px;
 }
 
-QLabel#commandPrompt {
-    color: #d9a441;
-    font-weight: bold;
+QGroupBox {
+    border: 1px solid $bd; border-radius: 10px; margin-top: 14px; padding: 10px;
 }
+QGroupBox::title {
+    subcontrol-origin: margin; left: 12px; padding: 0 4px; color: $tx2;
+}
+
+QLabel { background: transparent; }
+QLabel#commandPrompt { color: $acc; font-weight: bold; }
 QPushButton[link="true"] {
     background: transparent; border: none; padding: 2px 0; min-height: 0;
-    color: #d9a441; text-align: left;
+    color: $acc; text-align: left;
 }
-QPushButton[link="true"]:hover { color: #f0d9a8; text-decoration: underline; }
-QPushButton[link="true"]:disabled { color: #8a6a2f; }
-QLabel#commandEcho {
-    color: #85868a;
-    font-family: monospace;
-}
+QPushButton[link="true"]:hover { color: $acc_hover; text-decoration: underline; }
+QPushButton[link="true"]:disabled { color: $acc_dim; }
+QLabel#commandEcho { color: $tx2; font-family: monospace; }
 
+QCheckBox, QRadioButton { background: transparent; spacing: 8px; }
 QCheckBox::indicator {
-    width: 14px; height: 14px;
-    border: 1px solid #55565e;
-    border-radius: 3px;
-    background: #1e1f22;
+    width: 15px; height: 15px; border: 1px solid $bd2;
+    border-radius: 4px; background: $sf2;
 }
-QCheckBox::indicator:checked {
-    background: #d9a441;
-    border-color: #d9a441;
-}
+QCheckBox::indicator:hover { border-color: $acc; }
+QCheckBox::indicator:checked { background: $acc; border-color: $acc; }
 """
+
+THEME = "dark"
+QSS = ""
+
+
+def _hex_lookup(name: str) -> dict:
+    pal = PALETTES[name]
+    return {old: pal[role] for old, role in _ROLES.items()}
+
+
+_LOOKUP = _hex_lookup("dark")
+
+
+def css(text):
+    """A style sheet with Serpentine's old literal colours in this theme's.
+
+    Every other module passes the style sheets it builds through here, so a
+    panel that still writes a colour as hex follows the theme too.
+    """
+    if not isinstance(text, str) or "#" not in text:
+        return text
+    import re
+    return re.sub(r"#[0-9a-fA-F]{6}\b",
+                  lambda m: _LOOKUP.get(m.group(0).lower(), m.group(0)), text)
+
+
+def col(value):
+    """One literal colour in this theme's terms, for QColor("#...")."""
+    return css(value)
+
+
+def set_theme(name: str) -> str:
+    """Make `name` ("dark" or "light") the active theme; return its QSS.
+
+    Changes this module's colours. Code that reads them when it draws (the
+    viewport, painted rows) follows at once; a style sheet a panel built
+    earlier keeps its colours until the panel is made again.
+    """
+    global THEME, QSS, _LOOKUP, ACCENT, ACCENT_DIM, TEXT_MUTED, SEAM
+    global VIEWPORT_BG_TOP, VIEWPORT_BG_BOTTOM, TEXT_BACKGROUND
+    global GRID_MINOR, GRID_MAJOR, SELECTION_COLOR, HELD_SELECTION_COLOR
+    name = name if name in PALETTES else "dark"
+    pal = PALETTES[name]
+    view = _VIEW[name]
+    THEME = name
+    _LOOKUP = _hex_lookup(name)
+    ACCENT, ACCENT_DIM, TEXT_MUTED, SEAM = (
+        pal["acc"], pal["acc_dim"], pal["tx2"], pal["bg"])
+    VIEWPORT_BG_TOP = view["VIEWPORT_BG_TOP"]
+    VIEWPORT_BG_BOTTOM = view["VIEWPORT_BG_BOTTOM"]
+    TEXT_BACKGROUND = tuple((a + b) / 2 for a, b in zip(VIEWPORT_BG_TOP,
+                                                        VIEWPORT_BG_BOTTOM))
+    GRID_MINOR, GRID_MAJOR = view["GRID_MINOR"], view["GRID_MAJOR"]
+    SELECTION_COLOR = view["SELECTION_COLOR"]
+    HELD_SELECTION_COLOR = view["HELD_SELECTION_COLOR"]
+    from string import Template
+    QSS = Template(_QSS_TEMPLATE).substitute(pal)
+    return QSS
+
+
+def saved_theme() -> str:
+    """The theme chosen in Settings > Display ("dark" when none or unreadable)."""
+    try:
+        from ..utils.config import Config
+        name = Config().get("display", "theme", default="dark") or "dark"
+    except Exception:  # noqa: BLE001 - a theme must never stop the app
+        return "dark"
+    return name if name in PALETTES else "dark"
+
+
+def apply_theme(app, name: str | None = None) -> None:
+    """Put a theme (the saved one when no name) on the whole application."""
+    app.setStyleSheet(set_theme(name or saved_theme()))
+
+
+set_theme(saved_theme())
+
 
 
 def apply_interface_font(app, family: str) -> None:

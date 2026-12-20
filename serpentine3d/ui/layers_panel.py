@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 from ..core import clipping
 from ..core import layout as _layout
 from . import icons, theme
+from . import theme
 
 # Tree columns: the name, then two switches and the colour. A layer's
 # linetype, widths and hatch are edited in Properties, on rows that say what
@@ -71,7 +72,7 @@ class _NameDelegate(QStyledItemDelegate):
             painter.setBrush(QColor(theme.ACCENT))
             painter.drawEllipse(centre, 3.5, 3.5)
         else:
-            painter.setPen(QPen(QColor("#55565e"), 1))
+            painter.setPen(QPen(QColor(theme.col("#55565e")), 1))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawEllipse(centre, 3.0, 3.0)
         count_w = 0
@@ -100,7 +101,7 @@ class _NameDelegate(QStyledItemDelegate):
         editor = super().createEditor(parent, option, index)
         # The global input padding is for standalone fields. In a layer
         # row it leaves only a narrow strip in which to paint the letters.
-        editor.setStyleSheet("QLineEdit { padding: 0px 8px; }")
+        editor.setStyleSheet(theme.css("QLineEdit { padding: 0px 8px; }"))
         return editor
 
     def updateEditorGeometry(self, editor, option, index):
@@ -450,7 +451,7 @@ class LayersPanel(QWidget):
         self.tree.setIndentation(12)
         self.tree.setUniformRowHeights(True)
         # edge to edge in its panel, the way the rows of Properties are
-        self.tree.setStyleSheet("QTreeWidget { border: none; }")
+        self.tree.setStyleSheet(theme.css("QTreeWidget { border: none; }"))
         self.tree.setDragEnabled(True)
         self.tree.setAcceptDrops(True)
         self.tree.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
@@ -481,30 +482,30 @@ class LayersPanel(QWidget):
         btn_style = ("QPushButton { padding: 2px; font-weight: bold; "
                      "min-width: 26px; max-width: 26px; }")
         btn_add = QPushButton("+")
-        btn_add.setStyleSheet(btn_style)
+        btn_add.setStyleSheet(theme.css(btn_style))
         btn_add.setToolTip("New layer")
         btn_add.clicked.connect(self._new_layer)
         btn_sub = QPushButton("↳")
-        btn_sub.setStyleSheet(btn_style)
+        btn_sub.setStyleSheet(theme.css(btn_style))
         btn_sub.setToolTip("New sublayer of the selected layer")
         btn_sub.clicked.connect(self._new_sublayer)
         btn_out = QPushButton("↰")
-        btn_out.setStyleSheet(btn_style)
+        btn_out.setStyleSheet(theme.css(btn_style))
         btn_out.setToolTip("Move the selected layer out of its parent")
         # A lambda, not the method: a clicked signal hands its checked
         # state to any slot that will take an argument, and this one takes
         # the layers to move.
         btn_out.clicked.connect(lambda: self._move_out())
         btn_up = QPushButton("↑")
-        btn_up.setStyleSheet(btn_style)
+        btn_up.setStyleSheet(theme.css(btn_style))
         btn_up.setToolTip("Move the selected layer up the list")
         btn_up.clicked.connect(lambda: self._move_in_list(-1))
         btn_down = QPushButton("↓")
-        btn_down.setStyleSheet(btn_style)
+        btn_down.setStyleSheet(theme.css(btn_style))
         btn_down.setToolTip("Move the selected layer down the list")
         btn_down.clicked.connect(lambda: self._move_in_list(1))
         btn_del = QPushButton("−")
-        btn_del.setStyleSheet(btn_style)
+        btn_del.setStyleSheet(theme.css(btn_style))
         btn_del.setToolTip("Delete selected layer")
         btn_del.clicked.connect(self._delete_layer)
 

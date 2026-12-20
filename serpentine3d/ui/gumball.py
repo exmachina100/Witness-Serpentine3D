@@ -24,6 +24,7 @@ from PySide6.QtCore import Qt
 from ..core import geometry as g
 from ..utils import math3d
 from ..utils.math3d import ray_line_parameter, ray_plane_any
+from . import theme
 
 AXIS_COLORS = ((0.86, 0.33, 0.31), (0.42, 0.72, 0.35), (0.35, 0.55, 0.92))
 HOVER_COLOR = (1.0, 0.85, 0.3)
@@ -199,12 +200,12 @@ class Gumball:
             return None
         from .object_chooser import ObjectChooser
         menu = QMenu(vp)
-        menu.setStyleSheet(ObjectChooser.STYLE + """
+        menu.setStyleSheet(theme.css(ObjectChooser.STYLE + """
             QMenu::item { padding: 5px 22px 5px 26px; color: #e8e8ea; }
             QMenu::item:selected { background: #4a3f28; color: #f0d9a8; }
             QMenu::item:disabled { color: #6b6c72; }
             QMenu::indicator { width: 12px; height: 12px; left: 8px; }
-        """)
+        """))
         group = QActionGroup(menu)
         group.setExclusive(True)
         for label, value, on, offered in self.menu_rows():

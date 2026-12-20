@@ -38,7 +38,7 @@ def app_window() -> str:
     window itself.
     """
     best, area = "", -1
-    for wid in run("search", "--name", "Serpentine3D").stdout.split():
+    for wid in run("search", "--name", "Witness Classic 3D").stdout.split():
         for tok in run("getwindowgeometry", wid).stdout.split():
             if tok.count("x") == 1 and tok.replace("x", "").isdigit():
                 w, h = (int(v) for v in tok.split("x"))

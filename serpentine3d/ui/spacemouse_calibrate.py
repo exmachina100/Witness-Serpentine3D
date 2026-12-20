@@ -40,6 +40,7 @@ from .spacemouse import (
     solve_frame,
     solve_gesture,
 )
+from . import theme
 
 _AXES = ("X", "Y", "Z", "RX", "RY", "RZ")
 _REST = 20             # under this on every axis, the cap is at rest
@@ -398,10 +399,10 @@ class SpaceMouseCalibrationDialog(QDialog):
 
         lay = QVBoxLayout(self)
         self.title = QLabel()
-        self.title.setStyleSheet("color: palette(mid);")
+        self.title.setStyleSheet(theme.css("color: palette(mid);"))
         lay.addWidget(self.title)
         self.headline = QLabel()
-        self.headline.setStyleSheet("font-size: 18px; font-weight: bold;")
+        self.headline.setStyleSheet(theme.css("font-size: 18px; font-weight: bold;"))
         lay.addWidget(self.headline)
         self.picture = _StepPicture(self)
         lay.addWidget(self.picture, 0, Qt.AlignmentFlag.AlignHCenter)

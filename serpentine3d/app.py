@@ -1,4 +1,4 @@
-"""Serpentine3D main application."""
+"""Witness Classic 3D main application."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def clamp_panel_width(width, window_width):
     return min(width, max(int(window_width * PANEL_SHARE), floor))
 
 
-APP_TITLE = "Serpentine3D"
+APP_TITLE = "Witness Classic 3D"
 
 
 
@@ -99,10 +99,10 @@ class MainWindow(QMainWindow):
         self.space_tabs = _SpaceTabs()
         self.space_tabs.setExpanding(False)
         self.space_tabs.setDrawBase(False)
-        self.space_tabs.setStyleSheet(
+        self.space_tabs.setStyleSheet(theme.css(
             "QTabBar::tab { padding: 4px 14px; background: #2b2c30;"
             " border: 1px solid #1b1c1f; border-bottom: none; }"
-            "QTabBar::tab:selected { background: #4a3f28; color: #f0d9a8; }")
+            "QTabBar::tab:selected { background: #4a3f28; color: #f0d9a8; }"))
         self._tabs_updating = False
         self.space_tabs.currentChanged.connect(self._space_tab_changed)
         self.space_tabs.setContextMenuPolicy(
@@ -324,7 +324,7 @@ class MainWindow(QMainWindow):
         self.spacemouse = SpaceMouseNavigator(self)
 
         self._update_status()
-        self.command_line.echo("Serpentine3D — type a command to begin "
+        self.command_line.echo("Witness Classic 3D — type a command to begin "
                                "(line, circle, box, extrude, loft, ...)")
         self.command_line.focus()
         self.command_workspace.restore_settings()
@@ -1084,14 +1084,17 @@ class MainWindow(QMainWindow):
             pal.columnsChanged.connect(lambda _c: self._repaint_panes())
         self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, bar)
         self._tools_toolbar = bar
-        if self.first_launch:
-            # the capsule is where a first launch starts tools; View › Tools
-            # Toolbar brings the strip, and the saved layout keeps it then
-            bar.hide()
+        # Witness layout: the tool rail is on from the first launch, beside
+        # the capsule. View › Tools Toolbar hides it, and the saved layout
+        # keeps that choice.
 
     def _build_menus(self):
         mb = self.menuBar()
         self._shortcut_actions = {}
+        from .ui.brand import BrandMark
+        self.brand_mark = BrandMark(mb)
+        self.brand_mark.clicked.connect(self._about)
+        mb.setCornerWidget(self.brand_mark, Qt.Corner.TopLeftCorner)
 
         m_file = mb.addMenu("&File")
         self._action(m_file, "New", "Ctrl+N", lambda: self._file_new())
@@ -2140,7 +2143,7 @@ class MainWindow(QMainWindow):
         the interpreter shuts down, so quitting after a copy crashed.
         """
         plural = "" if count == 1 else "s"
-        self._clipboard_words = f"{count} {noun}{plural} copied in Serpentine3D"
+        self._clipboard_words = f"{count} {noun}{plural} copied in Witness Classic 3D"
         QApplication.clipboard().setText(self._clipboard_words)
 
     def _copied_objects_are_on_the_clipboard(self, mime) -> bool:
@@ -2405,7 +2408,7 @@ class MainWindow(QMainWindow):
             # gives a typed bare name the chosen filter's extension.
             path = self._pick_file(
                 save=True, title="Save", name="untitled.serp",
-                filters="Serpentine3D (*.serp);;Rhino 8 (*.3dm);;"
+                filters="Witness Classic 3D (*.serp);;Rhino 8 (*.3dm);;"
                         "Rhino 7 (*.3dm);;Rhino 6 (*.3dm);;Rhino 5 (*.3dm)")
             if not path:
                 return
@@ -2477,7 +2480,7 @@ class MainWindow(QMainWindow):
         exts.discard("")
         spelled = ", ".join(sorted(exts)) or "those"
         self.command_line.echo(
-            f"Cannot open {names}: Serpentine3D does not read "
+            f"Cannot open {names}: Witness Classic 3D does not read "
             f"{spelled} files.")
         if ".dwg" in exts:
             self.command_line.echo(
@@ -2776,7 +2779,7 @@ class MainWindow(QMainWindow):
             doc = entry.get("doc_path") or "an unsaved document"
             ret = QMessageBox.question(
                 self, "Recover unsaved work?",
-                f"Serpentine3D did not close cleanly last time.\n\n"
+                f"Witness Classic 3D did not close cleanly last time.\n\n"
                 f"An autosave of {doc} from {when} was found. Restore it?",
                 QMessageBox.StandardButton.Yes
                 | QMessageBox.StandardButton.No)
@@ -2853,11 +2856,11 @@ class MainWindow(QMainWindow):
         # depended on which half of a 30-pixel button you hit, and the one
         # question worth asking went unasked.
         add.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        add.setStyleSheet(
+        add.setStyleSheet(theme.css(
             "QToolButton { padding: 1px 8px; background: #212226;"
             " border: 1px solid #1b1c1f; color: #b9b9bd; font-size: 14px; }"
             "QToolButton:hover { background: #2f3035; color: #e8e8ea; }"
-            "QToolButton::menu-indicator { width: 9px; }")
+            "QToolButton::menu-indicator { width: 9px; }"))
         menu = QMenu(add)
         for size in ("A4", "A3", "A2", "A1", "Letter", "Tabloid"):
             menu.addAction(f"New layout — {size}",
@@ -3261,7 +3264,7 @@ class MainWindow(QMainWindow):
             self._update_button.clicked.connect(self._open_update_notice)
             self.statusBar().addPermanentWidget(self._update_button)
         self._update_button.setText(
-            f"Serpentine3D {rel['version']} is available")
+            f"Witness Classic 3D {rel['version']} is available")
         self._update_button.setToolTip("Download or read the release notes")
         self._update_button.show()
 
@@ -3286,12 +3289,12 @@ class MainWindow(QMainWindow):
         from . import __version__
         if not rel:
             QMessageBox.information(
-                self, "Serpentine3D",
+                self, "Witness Classic 3D",
                 f"You’re up to date — v{__version__} is the latest release.")
             return
         box = QMessageBox(self)
         box.setWindowTitle("Update available")
-        box.setText(f"<b>Serpentine3D {rel['version']}</b> is available.")
+        box.setText(f"<b>Witness Classic 3D {rel['version']}</b> is available.")
         box.setInformativeText(f"You have v{__version__}.")
         dl = box.addButton("Download", QMessageBox.ButtonRole.AcceptRole)
         notes = box.addButton("Release Notes",
@@ -3485,9 +3488,9 @@ class _ViewportTitleBar(QWidget):
         self.button.setToolTip("View, display mode and layout for this pane")
         # Qt's own menu indicator lands as a speck on the text baseline; a
         # caret in the label reads as something to click.
-        self.button.setStyleSheet(
+        self.button.setStyleSheet(theme.css(
             "QToolButton::menu-indicator { image: none; width: 0 }"
-            "QToolButton { padding: 1px 6px; border-radius: 4px }")
+            "QToolButton { padding: 1px 6px; border-radius: 4px }"))
         # Built on the way open, so the checkmarks are current rather than
         # whatever was true when the dock was made.
         self._menu = QMenu(self)
@@ -3601,7 +3604,7 @@ def _offer_default_app(window):
     from .utils import file_assoc
     box = QMessageBox(window)
     box.setWindowTitle("Default application")
-    box.setText("Make Serpentine3D the default application "
+    box.setText("Make Witness Classic 3D the default application "
                 "for .serp files?")
     if sys.platform == "win32":
         box.setInformativeText("Windows keeps the choice in Settings — "
@@ -3630,7 +3633,7 @@ def _offer_default_app(window):
 OPENGL_CHECK_MS = 2000
 
 _OPENGL_FAILED = (
-    "Serpentine3D could not get OpenGL from the graphics driver, so the "
+    "Witness Classic 3D could not get OpenGL from the graphics driver, so the "
     "drawing area cannot be shown.\n\n"
     "If the graphics driver has just been updated, restart the computer: "
     "the new driver only works once the old one is no longer loaded. "
@@ -3668,7 +3671,7 @@ def run_app(app, splash=None):
     # GNOME matches windows to the launcher (icon, grouping, pinning)
     # by this name — must equal the installed serpentine3d.desktop
     app.setDesktopFileName("serpentine3d")
-    app.setStyleSheet(theme.QSS)
+    theme.apply_theme(app)
 
     # The saved interface font, on before any window is built.
     theme.apply_saved_interface_font(app)
@@ -3793,7 +3796,7 @@ def restart_app(window):
         except Exception:                                     # noqa: BLE001
             window.command_line.echo(
                 "Could not keep the unsaved work for a restart, so "
-                "Serpentine3D was not restarted.")
+                "Witness Classic 3D was not restarted.")
             return
     _relaunch(window, handoff=handoff, origin=window.ctx.current_path)
 
@@ -3814,7 +3817,7 @@ def _relaunch(window, handoff: str | None, origin: str | None):
         if handoff:
             window.autosave.discard_handoff()   # this session keeps it
         window.command_line.echo(
-            "Could not start Serpentine3D again, so it was not restarted.")
+            "Could not start Witness Classic 3D again, so it was not restarted.")
         return
     window._restarting = True
     window.close()

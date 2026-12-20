@@ -31,7 +31,7 @@ class MCPConnectionDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
         instructions = QLabel(
-            "Keep Serpentine3D running with your scene open. In Claude Desktop "
+            "Keep Witness Classic 3D running with your scene open. In Claude Desktop "
             "or another external assistant, add this server to its MCP configuration, "
             "then reconnect the client. Codex and other clients may ask for the "
             "command and arguments separately.")

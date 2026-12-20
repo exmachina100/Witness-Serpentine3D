@@ -12,9 +12,10 @@ from PySide6.QtGui import QFont, QTextCursor
 from PySide6.QtWidgets import (
     QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget,
 )
+from . import theme
 
 BANNER = (
-    "Serpentine3D Python console.\n"
+    "Witness Classic 3D Python console.\n"
     "  scene      the live scene        geo    geometry builders\n"
     "  api        programmatic api      window the main window\n"
     "e.g.  api.create_curve([[0,0,0],[10,5,0],[20,0,0]])\n"
@@ -56,8 +57,8 @@ class PythonConsole(QWidget):
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         self.output.setFont(mono)
-        self.output.setStyleSheet(
-            "QPlainTextEdit { background: #1b1c1f; color: #b9bcc2; }")
+        self.output.setStyleSheet(theme.css(
+            "QPlainTextEdit { background: #1b1c1f; color: #b9bcc2; }"))
         self.output.setPlainText(BANNER)
         self.input = ConsoleInput()
         self.input.setFont(mono)

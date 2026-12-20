@@ -6,6 +6,8 @@ from PySide6.QtCore import QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QIcon, QIconEngine, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
+from . import theme
+
 
 # A 16px grid, rounded 1.25px strokes and generous space around each mark.
 _SHAPES = {
@@ -46,6 +48,7 @@ class _OutlineIcon(QIconEngine):
                  self.active_color if state == QIcon.State.On else
                  "#e0e6e5" if mode in (QIcon.Mode.Active, QIcon.Mode.Selected)
                  else self.color)
+        color = theme.col(color)
         if color not in self._renderers:
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" '
                    f'fill="none" stroke="{color}" stroke-width="1.25" '

@@ -25,6 +25,7 @@ from ..core.layout import (PAPER_SIZES, Layout, SheetGroup, sheet_label,
                            sheet_tree)
 from ..utils.units import format_paper_size
 from . import theme
+from . import theme
 
 _KIND_ROLE = Qt.ItemDataRole.UserRole          # "sheet" or "group"
 _ID_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -82,7 +83,7 @@ class _RowDelegate(QStyledItemDelegate):
             painter.setBrush(QColor(theme.ACCENT))
             painter.drawEllipse(centre, 3.5, 3.5)
         else:
-            painter.setPen(QPen(QColor("#55565e"), 1))
+            painter.setPen(QPen(QColor(theme.col("#55565e")), 1))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawEllipse(centre, 3.0, 3.0)
         painter.restore()
@@ -137,7 +138,7 @@ class SheetsPanel(QWidget):
         self.tree.setColumnCount(1)
         self.tree.setIndentation(12)
         self.tree.setUniformRowHeights(True)
-        self.tree.setStyleSheet("QTreeWidget { border: none; }")
+        self.tree.setStyleSheet(theme.css("QTreeWidget { border: none; }"))
         self.tree.setItemDelegate(_RowDelegate(self))
         self.tree.setSelectionMode(
             QAbstractItemView.SelectionMode.ExtendedSelection)
@@ -166,7 +167,7 @@ class SheetsPanel(QWidget):
                 ("−", "Delete the picked sheets or groups (a group's "
                       "sheets stay)", self.delete_picked)):
             button = QPushButton(text)
-            button.setStyleSheet(style)
+            button.setStyleSheet(theme.css(style))
             button.setToolTip(tip)
             button.clicked.connect(lambda _c=False, f=slot: f())
             buttons.addWidget(button)
