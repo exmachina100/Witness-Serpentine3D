@@ -26,11 +26,16 @@ from ..utils import math3d
 from ..utils.math3d import ray_line_parameter, ray_plane_any
 from . import theme
 
-AXIS_COLORS = ((0.86, 0.33, 0.31), (0.42, 0.72, 0.35), (0.35, 0.55, 0.92))
+AXIS_COLORS = ((0.90, 0.36, 0.32), (0.36, 0.70, 0.44), (0.32, 0.52, 0.92))
+# Thin-line handles: one weight for shafts, a lighter one for rings and
+# the fine marks (leaders, boxes, the tag).
+LINE = 1.3
+RING_LINE = 1.1
+FINE = 1.0
 HOVER_COLOR = (1.0, 0.85, 0.3)
 PP_COLOR = (0.85, 0.71, 0.29)    # push/pull arrow on a face (brand gold)
 FILLET_COLOR = (0.44, 0.74, 0.86)   # fillet radius handle on edges (teal)
-PAD_ALPHA = 0.35
+PAD_ALPHA = 0.18
 SIZE_PX = 78.0            # on-screen gumball radius
 SHAFT0, SHAFT1 = 0.18, 1.0
 CONE1 = 1.22
@@ -1130,7 +1135,7 @@ class Gumball:
                     a0 = anchor + axis * SHAFT0 * s
                     a1 = anchor + axis * SHAFT1 * s
                     self._lines(mvp, np.asarray([a0, a1], float),
-                                (*color, 1.0), 2.4)
+                                (*color, 1.0), LINE)
                     self._cone(mvp, anchor, axis, axes[(i + 1) % 3],
                                axes[(i + 2) % 3], s, (*color, 1.0))
             if ("scale", i) in on and self._usable("scale", i, axes, vdir):
@@ -1149,7 +1154,7 @@ class Gumball:
                 col = self._colour(("menu", 0), TAG_COLOR)
                 self._lines(mvp, np.asarray(
                     [anchor + d * 0.92 * s, tag - d * TAG_R * 1.6 * s],
-                    float), (*col, 0.75), 1.2)
+                    float), (*col, 0.75), FINE)
                 self._ring_at(mvp, tag, TAG_R * s, (*col, 1.0))
         if self._face_mode():                 # a faint square in the plane
             n = self._face_normal()
@@ -1159,7 +1164,7 @@ class Gumball:
             c2, c3 = anchor - (u + v) * r, anchor - (u - v) * r
             self._lines(mvp, np.asarray([c0, c1, c1, c2, c2, c3, c3, c0],
                                         float),
-                        (*self._colour(("move", 2), PP_COLOR), 0.5), 1.4)
+                        (*self._colour(("move", 2), PP_COLOR), 0.5), FINE)
         GL.glEnable(GL.GL_DEPTH_TEST)
         self.vp._line_width(1.0)
 
@@ -1183,7 +1188,7 @@ class Gumball:
                for k in range(49)]
         arr = np.asarray(pts, float)
         segs = np.stack([arr[:-1], arr[1:]], axis=1).reshape(-1, 3)
-        self._lines(mvp, segs, color, 1.6)
+        self._lines(mvp, segs, color, RING_LINE)
 
     def _ring_at(self, mvp, centre, radius, color):
         """A small circle facing you: the alignment tag."""
@@ -1193,7 +1198,7 @@ class Gumball:
                for k in range(21)]
         arr = np.asarray(pts, float)
         segs = np.stack([arr[:-1], arr[1:]], axis=1).reshape(-1, 3)
-        self._lines(mvp, segs, color, 1.4)
+        self._lines(mvp, segs, color, FINE)
 
     def _double_arrow(self, mvp, anchor, axis, s, color):
         """An arrow with a head at each end, for a handle that goes both
@@ -1201,7 +1206,7 @@ class Gumball:
         u, v = _frame(axis)
         self._lines(mvp, np.asarray(
             [anchor - axis * SHAFT1 * s, anchor + axis * SHAFT1 * s],
-            float), (*color, 1.0), 2.4)
+            float), (*color, 1.0), LINE)
         self._cone(mvp, anchor, axis, u, v, s, (*color, 1.0))
         self._cone(mvp, anchor, -axis, u, v, s, (*color, 1.0))
 
@@ -1221,7 +1226,7 @@ class Gumball:
         col = HOVER_COLOR if hot else FILLET_COLOR
         self._lines(mvp, np.asarray(
             [anchor + n * SHAFT0 * s, anchor + n * SHAFT1 * s], float),
-            (*col, 1.0), 2.6)
+            (*col, 1.0), LINE)
         self._cone(mvp, anchor, n, u, v, s, (*col, 1.0))
         # quarter-round arc (fillet motif) in the n-u plane at the anchor
         r = 0.42 * s
@@ -1231,7 +1236,7 @@ class Gumball:
             pts.append(anchor + r * (n * math.cos(a) + u * math.sin(a)))
         arr = np.asarray(pts, float)
         segs = np.stack([arr[:-1], arr[1:]], axis=1).reshape(-1, 3)
-        self._lines(mvp, segs, (*col, 0.7), 1.6)
+        self._lines(mvp, segs, (*col, 0.7), RING_LINE)
         # The edge gets the same filled box as everything else, so it is not
         # the one case left needing the keyboard: the arrow rounds the edge
         # off, the box pulls a surface out of it.
@@ -1251,7 +1256,7 @@ class Gumball:
     def _cone(self, mvp, anchor, axis, u, v, s, color):
         tip = anchor + axis * CONE1 * s
         base = anchor + axis * SHAFT1 * s
-        r = 0.055 * s
+        r = 0.036 * s
         tris = []
         n = 10
         for k in range(n):
@@ -1266,7 +1271,7 @@ class Gumball:
         """A box facing you: filled to grow the thing, hollow to scale it."""
         cam = self.vp._eye()
         right, up = cam.right_up()
-        r = 0.06 * s
+        r = 0.042 * s
         c0 = center - right * r - up * r
         c1 = center + right * r - up * r
         c2 = center + right * r + up * r
@@ -1276,7 +1281,7 @@ class Gumball:
                        color)
             return
         self._lines(mvp, np.asarray([c0, c1, c1, c2, c2, c3, c3, c0],
-                                    float), color, 1.8)
+                                    float), color, FINE)
 
     def _leader(self, mvp, anchor, axis, s, color):
         """The dashed run back from the pivot to the scale box.
@@ -1292,7 +1297,7 @@ class Gumball:
             t0 = DASH0 + run * (k / n)
             t1 = t0 + run * 0.55 / n
             pts.extend([anchor - axis * t0 * s, anchor - axis * t1 * s])
-        self._lines(mvp, np.asarray(pts, float), color, 1.4)
+        self._lines(mvp, np.asarray(pts, float), color, FINE)
 
     def _paper(self, pts):
         """The points to upload: as they are, or where they appear on a sheet.

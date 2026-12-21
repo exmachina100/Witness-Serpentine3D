@@ -176,6 +176,7 @@ class CommandLine(QWidget):
         # The Witness command line: JetBrains Mono, bundled.
         mono = QFont(theme.WITNESS_MONO if theme.load_fonts() else "monospace")
         mono.setStyleHint(QFont.StyleHint.TypeWriter)
+        mono.setWeight(QFont.Weight.Light)
 
         self.echo_view = _EchoView()
         self.echo_view.setReadOnly(True)
@@ -192,7 +193,7 @@ class CommandLine(QWidget):
         self.input = CommandInput()
         self.input.setFont(mono)
         self.input.setPlaceholderText(
-            "type a command (line, circle, extrude, loft, ...)")
+            "Command")
 
         # The other matches, listed above the input because the command line
         # lives at the bottom of the window. It takes no focus: every keystroke
@@ -271,8 +272,19 @@ class CommandLine(QWidget):
 
     def set_prompt(self, text: str):
         self.prompt_label.setText(text)
-        self.prompt_label.setVisible(not getattr(self, "compact", False)
-                                     or text.strip().rstrip(":").lower() != "command")
+        self.prompt_label.setVisible(
+            not getattr(self, "bare", False)
+            and (not getattr(self, "compact", False)
+                 or text.strip().rstrip(":").lower() != "command"))
+
+    def set_bare(self, bare: bool):
+        """Only what you type: the prompt and the option and answer chips
+        are shown elsewhere (the stage puts them on the view and in the
+        card), so here they would only say it all again."""
+        self.bare = bare
+        self.set_prompt(self.prompt_label.text())
+        for chip in self._chips + self._keyword_chips:
+            chip.setVisible(not bare)
 
     def set_compact(self, compact: bool):
         """The workspace already labels the destination beside this entry."""
@@ -297,14 +309,15 @@ class CommandLine(QWidget):
             chip.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             chip.setToolTip(f"Click to change {name} (or type {name}=value)")
             chip.setStyleSheet(theme.css(
-                "QPushButton { color: #d8b44a; background: #26272b;"
-                " border: 1px solid #3a3b40; border-radius: 9px;"
-                " padding: 1px 10px; }"
-                "QPushButton:hover { border-color: #d8b44a; }"))
+                "QPushButton { color: #d8b44a; background: transparent;"
+                " border: none; border-bottom: 1px solid #3a3b40;"
+                " border-radius: 0; padding: 1px 4px; }"
+                "QPushButton:hover { border-bottom-color: #d8b44a; }"))
             chip.clicked.connect(
                 lambda _=False, n=name: self.optionClicked.emit(n))
             self._chip_row.addWidget(chip)
             self._chips.append(chip)
+            chip.setVisible(not getattr(self, "bare", False))
 
     def set_keywords(self, words: list, default: str | None = None):
         """Show one-shot keyword chips; clicking one answers the prompt.
@@ -329,11 +342,11 @@ class CommandLine(QWidget):
             chip.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             chip.setToolTip(f"Click (or type) {word}")
             chip.setStyleSheet(theme.css(
-                "QPushButton { color: #7fb3d8; background: #26272b;"
-                " border: 1px solid #3a3b40; border-radius: 9px;"
-                " padding: 1px 10px; }"
-                "QPushButton:hover { border-color: #7fb3d8; }"
-                'QPushButton[default="true"] { border-color: #7fb3d8; }'))
+                "QPushButton { color: #7fb3d8; background: transparent;"
+                " border: none; border-bottom: 1px solid #3a3b40;"
+                " border-radius: 0; padding: 1px 4px; }"
+                "QPushButton:hover { border-bottom-color: #7fb3d8; }"
+                'QPushButton[default="true"] { border-bottom-color: #7fb3d8; }'))
             if word == default:
                 chip.setProperty("default", True)
                 chip.setToolTip(f"Click, Enter or right-click for {word}")
@@ -341,6 +354,7 @@ class CommandLine(QWidget):
                 lambda _=False, w=word: self.keywordClicked.emit(w))
             self._chip_row.addWidget(chip)
             self._keyword_chips.append(chip)
+            chip.setVisible(not getattr(self, "bare", False))
 
     def focus(self):
         self.input.setFocus()

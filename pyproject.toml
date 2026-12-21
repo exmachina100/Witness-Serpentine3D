@@ -75,7 +75,7 @@ include = ["serpentine3d*"]
 
 # The bundled Witness faces and their licences.
 [tool.setuptools.package-data]
-"serpentine3d.ui" = ["fonts/*.ttf", "fonts/*.txt"]
+"serpentine3d.ui" = ["fonts/*.ttf", "fonts/*.otf", "fonts/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

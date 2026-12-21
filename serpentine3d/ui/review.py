@@ -70,18 +70,20 @@ class Card(QFrame):
         }[tone]
         self.setStyleSheet(
             f"QFrame#reviewCard {{ background: {bg}; border: 1px solid {line};"
-            " border-radius: 20px; }"
+            " border-radius: 12px; }"
             f"QFrame#reviewCard QLabel {{ background: transparent; color: {ink}; }}"
             f"QFrame#reviewCard QLabel#cardTitle {{ color: {quiet};"
             " font-size: 10px; }"
             f"QFrame#reviewCard QLabel#cardFigure {{ font-size: 44px;"
             " font-weight: 200; }"
             f"QFrame#reviewCard QLabel#cardNote {{ color: {quiet}; font-size: 12px; }}"
-            f"QFrame#reviewCard QPushButton {{ color: {ink}; background: transparent;"
-            f" border: 1px solid {quiet}; border-radius: 14px; padding: 5px 10px; }}"
-            f"QFrame#reviewCard QPushButton:hover {{ background: {line}; }}"
-            f"QFrame#reviewCard QPushButton:checked {{ background: {ink};"
-            f" color: {bg}; border-color: {ink}; }}")
+            # Text tabs, not pills: a colour change and a hairline.
+            f"QFrame#reviewCard QPushButton {{ color: {quiet}; background: transparent;"
+            " border: none; border-bottom: 1px solid transparent;"
+            " border-radius: 0; padding: 4px 0; margin-right: 14px; }"
+            f"QFrame#reviewCard QPushButton:hover {{ color: {ink}; }}"
+            f"QFrame#reviewCard QPushButton:checked {{ color: {ink};"
+            f" border-bottom-color: {ink}; }}")
         self.box = QVBoxLayout(self)
         self.box.setContentsMargins(20, 16, 20, 18)
         self.box.setSpacing(8)
@@ -113,7 +115,7 @@ class ReviewPanel(QScrollArea):
         self.selection_card = Card("Selection")
         self.figure = QLabel("—")
         self.figure.setObjectName("cardFigure")
-        self.note = QLabel("Select objects to see their measure.")
+        self.note = QLabel("Select an object.")
         self.note.setObjectName("cardNote")
         self.note.setWordWrap(True)
         self.selection_card.box.addWidget(self.figure)
@@ -123,7 +125,7 @@ class ReviewPanel(QScrollArea):
         # Analyse
         self.analyse_card = Card("Analyse")
         row = QHBoxLayout()
-        row.setSpacing(6)
+        row.setSpacing(0)
         self.mode_buttons = {}
         for text, mode in (("Shaded", "shaded"), ("Zebra", "zebra"),
                            ("Curvature", "curvature"), ("Draft", "draft")):
@@ -134,19 +136,15 @@ class ReviewPanel(QScrollArea):
             self.mode_buttons[mode] = b
         row.addStretch(1)
         self.analyse_card.box.addLayout(row)
-        hint = QLabel("Highlights and curvature on the active view.")
-        hint.setObjectName("cardNote")
-        self.analyse_card.box.addWidget(hint)
         col.addWidget(self.analyse_card)
 
         # Copilot
         self.copilot_card = Card("Copilot", tone="accent")
-        ask = QLabel("Ask Copilot to look the model over: continuity, "
-                     "gaps, what to fix next.")
+        ask = QLabel("Examine the model for gaps and continuity.")
         ask.setWordWrap(True)
         ask.setStyleSheet("font-size: 16px; font-weight: 300;")
         self.copilot_card.box.addWidget(ask)
-        open_btn = QPushButton("Ask Copilot")
+        open_btn = QPushButton("Start")
         open_btn.clicked.connect(self._ask)
         self.copilot_card.box.addWidget(open_btn, 0, Qt.AlignmentFlag.AlignLeft)
         col.addWidget(self.copilot_card)
@@ -188,7 +186,7 @@ class ReviewPanel(QScrollArea):
                 ", ".join(kinds)) if p))
         else:
             self.figure.setText("—")
-            self.note.setText("Select objects to see their measure.")
+            self.note.setText("Select an object.")
         view = getattr(self.window, "active_viewport", None)
         current = getattr(view, "display_mode", None)
         for mode, b in self.mode_buttons.items():

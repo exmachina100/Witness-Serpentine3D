@@ -50,6 +50,7 @@ def _accent_alpha(alpha: int):
 
 GAP = 14              # between the pill and the panes' edge
 SHADOW = 10           # room around the pill for its shadow
+RADIUS = 3            # the bar's corners
 PAD = 6               # inside the pill, around the buttons
 BUTTON = 32           # button height, and an icon button's width
 SLIVER = QSize(56, 6)  # what is left of it while the view moves
@@ -86,12 +87,12 @@ def nearest_edge(width, height, x, y) -> str:
 _STYLE = """
 QWidget#capsuleRow { background: transparent; }
 QToolButton {
-    border: none; border-radius: 16px; background: transparent;
+    border: none; border-radius: 0; background: transparent;
     color: #E8E9EA; font-size: 13px; padding: 0 11px;
     min-height: 32px; max-height: 32px;
 }
-QToolButton:hover { background: #3f4047; }
-QToolButton:pressed { background: #45464d; }
+QToolButton:hover { color: #D9A441; }
+QToolButton:pressed { color: #D9A441; }
 QToolButton::menu-indicator { image: none; width: 0; }
 QToolButton#capsuleMaker, QToolButton#capsulePlus,
 QToolButton#capsuleMore, QToolButton#capsuleCancel {
@@ -100,13 +101,13 @@ QToolButton#capsuleMore, QToolButton#capsuleCancel {
 QToolButton#capsulePlus, QToolButton#capsuleMore,
 QToolButton#capsuleCancel { color: #CFD0D2; font-size: 17px; }
 QToolButton#capsuleAccept {
-    background: #D9A441; color: #1D1B16; font-weight: 600;
-    padding: 0 15px;
+    background: transparent; color: #D9A441; padding: 0 15px;
+    border-bottom: 1px solid #D9A441;
 }
-QToolButton#capsuleAccept:hover { background: #E6B65A; }
+QToolButton#capsuleAccept:hover { color: #E6B65A; }
 QToolButton#capsuleAnswer, QToolButton#capsuleOption {
-    border: 1px solid #4A4B52; padding: 0 10px;
-    min-height: 28px; max-height: 28px; border-radius: 14px;
+    border: none; border-bottom: 1px solid #4A4B52; padding: 0 8px;
+    min-height: 28px; max-height: 28px; border-radius: 0;
 }
 QToolButton#capsuleAnswer[default="true"] {
     border-color: #D9A441; color: #F0D9A8;
@@ -114,11 +115,12 @@ QToolButton#capsuleAnswer[default="true"] {
 QLabel { background: transparent; font-size: 13px; }
 QLabel#capsuleHeld { color: #CFD0D2; padding: 0 6px 0 2px; }
 QLabel#capsuleTitle {
-    color: #FFFFFF; font-weight: 600; padding: 0 4px 0 10px;
+    color: #E8E9EA; font-weight: 400; padding: 0 4px 0 10px;
 }
 QLabel#capsulePrompt { color: #A4A6AB; padding: 0 4px; }
 QLabel#capsuleField {
-    background: #1E1F22; border: 1px solid #45464D; border-radius: 9px;
+    background: transparent; border: none; border-bottom: 1px solid #45464D;
+    border-radius: 0;
     color: #E8E9EA; padding: 0 10px; min-height: 26px; max-height: 26px;
     font-family: monospace;
 }
@@ -249,16 +251,9 @@ class CapsuleWidget(QWidget):
         pill = self.capsule.pill
         # round ends on a row or a column of buttons; a wider column, a
         # running command on a side, keeps a button's curve at its corners
-        radius = min(pill.width(), pill.height(), BUTTON + 2 * PAD) / 2
-        if t > 0.02:
-            # a soft shadow, as rings fading outward
-            for i in range(1, 6):
-                grow = i * 1.6 * t
-                p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(QColor(0, 0, 0, int(26 * t / i)))
-                p.drawRoundedRect(pill.adjusted(-grow, -grow + 2,
-                                                grow, grow + 2),
-                                  radius + grow, radius + grow)
+        # A plain bar with barely rounded corners, not a pill, and no
+        # shadow: it lies on the view like the rest of the controls.
+        radius = RADIUS
         # The capsule is the panel's own surface: graphite in dark themes,
         # white glass on paper.
         body = QColor(theme.tok("sf2"))

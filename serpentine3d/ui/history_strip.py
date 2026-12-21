@@ -40,7 +40,7 @@ class HistoryStrip(QWidget):
         self.setFixedHeight(HEIGHT)
         self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip("History: click a step to go back to it")
+        self.setToolTip("Click a step to go to it.")
         self.setAccessibleName("History")
         self._hover = -1
         self._seen = None

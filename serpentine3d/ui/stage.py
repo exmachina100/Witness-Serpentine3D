@@ -75,7 +75,7 @@ def _qss() -> str:
         # Text tabs: no background, ever; a colour change and a hairline.
         f"QPushButton#stageTab {{ color: {t('tx3')}; background: transparent;"
         " border: none; border-bottom: 1px solid transparent;"
-        " padding: 5px 1px; margin: 0 10px; border-radius: 0; }"
+        " padding: 5px 1px; margin: 0 20px 0 0; border-radius: 0; }"
         f"QPushButton#stageTab:hover {{ color: {t('tx')}; }}"
         f"QPushButton#stageTab:checked {{ color: {t('acc_text')};"
         f" border-bottom-color: {t('acc')}; }}"
@@ -238,6 +238,7 @@ class CommandBar(_Overlay):
 
     def hold(self, command_line) -> None:
         self.row.addWidget(command_line, 1)
+        command_line.set_bare(True)
         command_line.show()
 
 
@@ -270,11 +271,11 @@ class SidePanel(QFrame):
         self.copilot = self._icon_button(
             workspace_icon("assistant", color=theme.tok("acc_text"),
                            active_color=theme.tok("acc")),
-            "Copilot", "Copilot: ask the assistant")
+            "Copilot", "Copilot")
         self.console = self._icon_button(
             workspace_icon("command", color=theme.tok("tx2"),
                            active_color=theme.tok("acc")),
-            "Console", "Console: history, script and Copilot")
+            "Console", "Console")
         self.console.setCheckable(True)
         head.addWidget(self.copilot)
         head.addWidget(self.console)
@@ -640,6 +641,7 @@ class Stage(QWidget):
         line = self.window.command_line
         workspace = self.drawer
         if shown:
+            line.set_bare(False)
             workspace.inputs.insertWidget(0, line)
             if workspace.mode == "command":
                 workspace.inputs.setCurrentIndex(0)
@@ -687,13 +689,13 @@ class Stage(QWidget):
         self.file_row.move(left, top - 2)
         self.views.fit()
         self.displays.fit()
-        self.displays.move(right - self.displays.width(), top)
+        self.displays.move(right - self.displays.width() + 20, top)
         mid = r.left() + (r.width() - self.views.width()) // 2
         # The views centre on the view, unless that crowds the file row.
         mid = max(mid, self.file_row.geometry().right() + 24)
         self.views.move(mid, top)
         self.toggles.fit()
-        self.toggles.move(right - self.toggles.width(),
+        self.toggles.move(right - self.toggles.width() + 20,
                           bottom - self.toggles.height() + 2)
         self.figure.fit()
         self.figure.move(left - 4, bottom - self.figure.height() + 8)

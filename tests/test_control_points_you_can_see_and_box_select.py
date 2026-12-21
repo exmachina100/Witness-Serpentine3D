@@ -26,8 +26,9 @@ from serpentine3d.core import geometry as g
 from serpentine3d.core.scene import Scene
 from serpentine3d.core.selection import SelectionManager
 from serpentine3d.ui import theme
-from serpentine3d.ui.viewport import (CV_MARK_PX, Viewport, cv_marker_outline,
-                                      cv_marker_quads, cv_marker_size)
+from serpentine3d.ui.viewport import (CV_MARK_PX, Viewport, cv_marker_discs,
+                                      cv_marker_outline, cv_marker_quads,
+                                      cv_marker_rings, cv_marker_size)
 
 
 @pytest.fixture
@@ -111,15 +112,37 @@ def test_a_marker_is_a_solid_square_with_a_border_round_it(vp):
 
 
 def test_control_points_are_not_drawn_in_the_colour_of_the_curve():
-    """White markers on a white curve are markers you cannot see."""
-    assert min(theme.CONTROL_POINT[:3]) < 0.7, "still near-white"
+    """White markers on a white curve are markers you cannot see. The
+    marker's fill is paper white, so its ring carries it: the ring is drawn
+    in the accent, which is far from white, and the fill is not the held
+    (accent) colour, so held and free points still differ."""
+    src = inspect.getsource(Viewport._draw_cv_marks)
+    assert "cv_marker_rings" in src and "accent" in src
+    assert min(theme.SELECTION_COLOR[:3]) < 0.7, "ring near-white"
     assert theme.CONTROL_POINT[:3] != theme.SELECTION_COLOR[:3]
+
+
+def test_a_marker_is_a_disc_with_a_ring_round_it(vp):
+    pts = np.zeros((3, 3))
+    right, up = vp.camera.right_up()
+    half = np.full(3, 0.5)
+    discs = cv_marker_discs(pts, right, up, half, segments=14)
+    rings = cv_marker_rings(pts, right, up, half, segments=14)
+    assert len(discs) == 3 * 14 * 3
+    assert len(rings) == 3 * 14 * 2
+    # every rim point sits `half` from its centre, in the screen's plane
+    rim = rings.reshape(-1, 3)
+    assert np.allclose(np.linalg.norm(rim, axis=1), 0.5)
+    normal = np.cross(right, up)
+    assert np.allclose(rim @ normal, 0.0, atol=1e-9)
 
 
 def test_the_drawing_uses_the_screen_facing_markers():
     src = inspect.getsource(Viewport._draw_control_points)
-    assert "cv_marker_quads" in src
-    assert "theme.CONTROL_POINT" in src
+    assert "_draw_cv_marks" in src
+    marks = inspect.getsource(Viewport._draw_cv_marks)
+    assert "cv_marker_discs" in marks
+    assert "theme.CONTROL_POINT" in marks
     assert "np.eye(3" not in src, "still building arms from world axes"
 
 

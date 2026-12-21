@@ -130,8 +130,8 @@ _BOX_CORNERS = np.array([(x, y, z) for x in (False, True)
 # Half-width of a control point marker, in pixels. A held one is drawn larger
 # because the gumball stands on top of it and a marker the size of the rest
 # vanishes under the middle of it.
-CV_MARK_PX = 4.0
-CV_HELD_PX = 5.5
+CV_MARK_PX = 3.5
+CV_HELD_PX = 4.5
 EDGE_PICK_PX = 4.5        # a picked edge, wide enough to call feedback
 EDGE_PICK_HALO_PX = 7.0   # the dark rim under it
 
@@ -178,6 +178,29 @@ def cv_marker_outline(points, right, up, half):
     """The four sides of each square, as line segments (N*8, 3)."""
     a, b, c, d = _cv_corners(points, right, up, half)
     return np.stack([a, b, b, c, c, d, d, a], axis=1).reshape(-1, 3)
+
+
+def _cv_rims(points, right, up, half, segments):
+    pts = np.asarray(points, float).reshape(-1, 3)
+    half = np.asarray(half, float).reshape(-1, 1, 1)
+    ang = np.linspace(0.0, 2.0 * np.pi, segments + 1)
+    ring = (np.cos(ang)[:, None] * np.asarray(right, float)
+            + np.sin(ang)[:, None] * np.asarray(up, float))
+    return pts, pts[:, None, :] + half * ring[None, :, :]
+
+
+def cv_marker_discs(points, right, up, half, segments: int = 14):
+    """Filled screen-facing discs round each point, as triangles."""
+    pts, rim = _cv_rims(points, right, up, half, segments)
+    centre = np.repeat(pts[:, None, :], segments, axis=1)
+    tris = np.stack([centre, rim[:, :-1], rim[:, 1:]], axis=2)
+    return tris.reshape(-1, 3)
+
+
+def cv_marker_rings(points, right, up, half, segments: int = 14):
+    """The rim of each disc, as line segments."""
+    _pts, rim = _cv_rims(points, right, up, half, segments)
+    return np.stack([rim[:, :-1], rim[:, 1:]], axis=2).reshape(-1, 3)
 
 
 # How long the view has to sit still before the next move counts as a new
@@ -259,6 +282,9 @@ void main() {
     vWorldZ = nrm.z;
 }
 """
+
+# How much of the selection colour a selected body's fill takes.
+SELECTED_TINT = 0.07
 
 MESH_FRAG = """
 #version 330 core
@@ -366,9 +392,18 @@ void main() {
         frag = vec4(c, uAlpha);
         return;
     }
-    vec3 base = uColor * (0.30 + 0.70 * diff);
-    float spec = pow(max(dot(reflect(-l, n), l), 0.0), 48.0) * 0.18;
-    frag = vec4(base + vec3(spec), uAlpha);
+    // Neutral studio light: the headlight blended with a soft key from
+    // the eye's upper left, a cool sky over a warm ground, and a faint rim
+    // at grazing angles, so form reads without hard shadow.
+    vec3 key = normalize(vec3(-0.45, 0.55, 0.70));
+    float k = max(dot(n, key), 0.0);
+    diff = 0.55 * diff + 0.45 * k;
+    vec3 base = uColor * (0.40 + 0.60 * diff);
+    base *= mix(vec3(0.95, 0.95, 0.95), vec3(1.02, 1.025, 1.035),
+                n.y * 0.5 + 0.5);
+    float rim = pow(1.0 - max(dot(n, l), 0.0), 3.0) * 0.08;
+    float spec = pow(max(dot(reflect(-key, n), l), 0.0), 40.0) * 0.10;
+    frag = vec4(min(base + vec3(spec + rim), vec3(1.0)), uAlpha);
 }
 """
 
@@ -3431,6 +3466,13 @@ class Viewport(QOpenGLWidget):
                 continue
             line_color = color
             surface = color
+            if selected and obj.kind in ("surface", "solid", "mesh"):
+                # A selected body keeps its own colour with a light tint of
+                # the accent: the accent edges say "selected", the fill
+                # stays neutral so its shape still reads.
+                own = self.scene.color_of(obj)
+                surface = tuple(o + (g - o) * SELECTED_TINT
+                                for o, g in zip(own, color))
             hatch_ground = None
             own_ink = False
             if obj.kind == "hatch" and not selected:
@@ -4491,19 +4533,23 @@ class Viewport(QOpenGLWidget):
                 at = pts[keep]
                 half = cv_marker_size(at, self.camera, w, h,
                                       CV_HELD_PX if on_top else CV_MARK_PX)
-                fill = (theme.SELECTION_COLOR + (1.0,) if on_top
-                        else theme.CONTROL_POINT + (1.0,))
-                quads = cv_marker_quads(at, right, up, half)
-                self._preview.update(rebased(quads, self._frame_anchor))
-                self._set_line_uniforms(mvp, fill)
-                GL.glBindVertexArray(self._preview.vao)
-                GL.glDrawArrays(GL.GL_TRIANGLES, 0, len(quads))
-                edge = cv_marker_outline(at, right, up, half)
-                self._preview.update(rebased(edge, self._frame_anchor))
-                self._draw_lines(self._preview, mvp,
-                                 theme.CONTROL_POINT_EDGE, 1.5)
+                self._draw_cv_marks(mvp, at, right, up, half, on_top)
                 if on_top:
                     GL.glEnable(GL.GL_DEPTH_TEST)
+
+    def _draw_cv_marks(self, mvp, at, right, up, half, held: bool):
+        """Control points as small rings: paper-white inside a thin accent
+        ring, and filled with the accent when held."""
+        accent = theme.SELECTION_COLOR + (1.0,)
+        fill = accent if held else theme.CONTROL_POINT + (1.0,)
+        discs = cv_marker_discs(at, right, up, half)
+        self._preview.update(rebased(discs, self._frame_anchor))
+        self._set_line_uniforms(mvp, fill)
+        GL.glBindVertexArray(self._preview.vao)
+        GL.glDrawArrays(GL.GL_TRIANGLES, 0, len(discs))
+        rings = cv_marker_rings(at, right, up, half)
+        self._preview.update(rebased(rings, self._frame_anchor))
+        self._draw_lines(self._preview, mvp, accent, 1.0)
 
     def _draw_control_points(self, mvp):
         self._draw_subd_cages(mvp)
@@ -4550,17 +4596,7 @@ class Viewport(QOpenGLWidget):
                 at = pts[keep]
                 half = cv_marker_size(at, self.camera, w, h,
                                       CV_HELD_PX if held else CV_MARK_PX)
-                fill = (theme.SELECTION_COLOR + (1.0,) if held
-                        else theme.CONTROL_POINT + (1.0,))
-                quads = cv_marker_quads(at, right, up, half)
-                self._preview.update(rebased(quads, self._frame_anchor))
-                self._set_line_uniforms(mvp, fill)
-                GL.glBindVertexArray(self._preview.vao)
-                GL.glDrawArrays(GL.GL_TRIANGLES, 0, len(quads))
-                edge = cv_marker_outline(at, right, up, half)
-                self._preview.update(rebased(edge, self._frame_anchor))
-                self._draw_lines(self._preview, mvp,
-                                 theme.CONTROL_POINT_EDGE, 1.5)
+                self._draw_cv_marks(mvp, at, right, up, half, held)
         GL.glEnable(GL.GL_DEPTH_TEST)
 
     def _draw_combs(self, mvp):

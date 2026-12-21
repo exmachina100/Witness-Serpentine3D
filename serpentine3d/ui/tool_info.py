@@ -50,7 +50,7 @@ def describe(window, selection: bool = True) -> tuple[str, str, str]:
             return ("Selected", obj.name or kinds[0],
                     " · ".join(p for p in (kinds[0], where) if p))
         return ("Selected", f"{len(objects):02d}", " · ".join(kinds))
-    return ("Ready", "—", "Pick a tool above, or type a command below.")
+    return ("Ready", "—", "Select a tool.")
 
 
 class ToolInfo(QFrame):

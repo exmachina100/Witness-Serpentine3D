@@ -36,9 +36,9 @@ ACCENT = "#ff4d00"
 # round each marker, which is what keeps it legible on a pale object as well
 # as against the background; NET is the control polygon joining them, kept
 # quiet so the points read louder than the lines between them.
-CONTROL_POINT = (0.36, 0.80, 1.0)
+CONTROL_POINT = (0.99, 0.99, 0.98)      # paper white, in an accent ring
 CONTROL_POINT_EDGE = (0.04, 0.06, 0.09, 0.95)
-CONTROL_NET = (0.34, 0.44, 0.56, 0.6)
+CONTROL_NET = (0.42, 0.42, 0.46, 0.45)  # a quiet hairline
 
 # Smart guides. A guide along a CPlane axis takes that axis's colour from the
 # grid, so the line you are on says which way it runs. A direction borrowed
@@ -89,12 +89,12 @@ LIST_ROW_HEIGHT = 28
 SEAM = "#0b0b0d"               # the dark line between two parts of a panel
 
 # Shaded-mode lighting. SHADED_AMBIENT mirrors a constant hardcoded in
-# viewport.MESH_FRAG (`uColor * (0.30 + 0.70 * diff)`); a test pins the two
+# viewport.MESH_FRAG (`uColor * (0.40 + 0.60 * diff)`); a test pins the two
 # together. FILL_FLOOR is what a pure black object is shaded as, and colours
 # at or above FILL_KNEE are left exactly as they are. The floor must stay
 # below the knee: the two ends define a ramp, and a floor above the knee tips
 # it backwards, rendering pure black lighter than dark grey.
-SHADED_AMBIENT = 0.30
+SHADED_AMBIENT = 0.40
 FILL_FLOOR = 0.42
 FILL_KNEE = 0.50
 
@@ -303,6 +303,7 @@ QWidget {
     background-color: $sf;
     color: $tx;
     font-size: 13px;
+    font-weight: 300;
     selection-background-color: $acc_soft;
     selection-color: $tx;
 }
@@ -361,7 +362,7 @@ QTreeView::item:selected, QTableWidget::item:selected {
 QTableWidget QLineEdit { padding: 0 6px; border-radius: 0; }
 QHeaderView::section {
     background: $sf; border: none; border-bottom: 1px solid $bd;
-    padding: 6px 8px; color: $tx3; font-weight: 600;
+    padding: 6px 8px; color: $tx3; font-weight: 400;
 }
 
 /* Text buttons are plain text: no box, no fill. Hover darkens the ink, the
@@ -373,7 +374,7 @@ QPushButton {
 QPushButton:hover { color: $tx; }
 QPushButton:pressed { color: $acc_text; }
 QPushButton:checked { color: $acc_text; border-bottom-color: $acc; }
-QPushButton:default { color: $acc_text; font-weight: 600; }
+QPushButton:default { color: $acc_text; font-weight: 400; }
 QPushButton:default:hover { color: $acc; }
 QPushButton:disabled { color: $bd2; }
 
@@ -458,7 +459,7 @@ QGroupBox::title {
 }
 
 QLabel { background: transparent; }
-QLabel#commandPrompt { color: $acc_text; font-weight: bold; }
+QLabel#commandPrompt { color: $acc_text; font-weight: 400; }
 QPushButton[link="true"] {
     background: transparent; border: none; padding: 2px 0; min-height: 0;
     color: $acc_text; text-align: left;
@@ -607,7 +608,10 @@ def load_fonts() -> bool:
     if not _FONTS_LOADED:
         import os
         here = os.path.join(os.path.dirname(__file__), "fonts")
-        for name in ("Inter.ttf", "JetBrainsMono.ttf"):
+        # Inter Light and ExtraLight (the thin Witness text) beside the
+        # regular cut, all as one family, "Witness Inter".
+        for name in ("Inter.ttf", "InterLight.otf", "InterExtraLight.otf",
+                     "JetBrainsMono.ttf"):
             path = os.path.join(here, name)
             if os.path.exists(path):
                 QFontDatabase.addApplicationFont(path)
@@ -625,7 +629,11 @@ def apply_interface_font(app, family: str) -> None:
     from PySide6.QtGui import QFont
     if not family and load_fonts():
         family = WITNESS_FONT
-    app.setFont(QFont(family))
+    font = QFont(family)
+    if family == WITNESS_FONT:
+        # Thin, crisp text (the Witness look): Inter Light throughout.
+        font.setWeight(QFont.Weight.Light)
+    app.setFont(font)
 
 
 def apply_saved_interface_font(app) -> None:
