@@ -26,6 +26,8 @@ Write-Host "=== bundle selftest ==="
 
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (-not (Test-Path $iscc)) { $iscc = "$env:ProgramFiles\Inno Setup 6\ISCC.exe" }
+# A per-user install (winget's default without admin rights) goes here.
+if (-not (Test-Path $iscc)) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
 if (-not (Test-Path $iscc)) { throw "Inno Setup 6 not found - install from jrsoftware.org" }
 & $iscc installer.iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }

@@ -102,3 +102,9 @@ def test_the_first_release_installs_clean_instead_of_failing():
     assert "No release to install over" not in body
     assert "if ($last)" in body and "a clean install only" in body
     assert r'"Programs\Witness Mini 3D"' in body, "the installer's folder"
+
+
+def test_the_build_finds_a_per_user_inno_setup():
+    """winget installs Inno Setup per user without admin rights."""
+    script = (WORKFLOW.parents[2] / "packaging/windows/build-installer.ps1").read_text()
+    assert r"$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" in script
