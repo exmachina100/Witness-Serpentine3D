@@ -23,11 +23,25 @@ def test_a_black_object_is_not_shaded_black():
 
 def test_a_black_object_reads_as_a_solid_against_the_background():
     """Visible means two things: brighter than the background overall, and
-    with enough range between its lit and unlit sides to show its form."""
-    bg = max(max(theme.VIEWPORT_BG_TOP), max(theme.VIEWPORT_BG_BOTTOM))
-    lit, unlit = _lit(theme.shaded_fill((0.0, 0.0, 0.0)))
+    with enough range between its lit and unlit sides to show its form.
+    (On the dark theme's view; the light one is the other way round.)"""
+    theme.set_theme("dark")
+    try:
+        bg = max(max(theme.VIEWPORT_BG_TOP), max(theme.VIEWPORT_BG_BOTTOM))
+        lit, unlit = _lit(theme.shaded_fill((0.0, 0.0, 0.0)))
+    finally:
+        theme.set_theme("light")
 
     assert lit >= bg * 2, f"lit side {lit:.3f} barely clears background {bg}"
+    assert lit - unlit >= 0.25, f"only {lit - unlit:.3f} of range: no form"
+
+
+def test_a_black_object_reads_on_the_light_view_too():
+    """On paper the object is the dark thing: well below the background."""
+    theme.set_theme("light")
+    bg = min(min(theme.VIEWPORT_BG_TOP), min(theme.VIEWPORT_BG_BOTTOM))
+    lit, unlit = _lit(theme.shaded_fill((0.0, 0.0, 0.0)))
+    assert bg - lit >= 0.3, f"lit side {lit:.3f} too near background {bg}"
     assert lit - unlit >= 0.25, f"only {lit - unlit:.3f} of range: no form"
 
 

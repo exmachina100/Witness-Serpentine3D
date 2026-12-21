@@ -21,6 +21,7 @@ def win(monkeypatch, tmp_path):
     monkeypatch.setenv("SERP3D_NO_RECOVER", "1")
     from serpentine3d.app import MainWindow
     w = MainWindow()
+    w.set_view_layout("quad")      # Split: the four panes these tests use
     yield w
     w.mark_saved()
     w.close()

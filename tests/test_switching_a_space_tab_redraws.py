@@ -27,6 +27,7 @@ from serpentine3d.ui.viewport import Viewport
 @pytest.fixture
 def win(_qapp):
     w = MainWindow()
+    w.set_view_layout("quad")      # Split: the four panes these tests use
     yield w
     w.mark_saved()
     w.close()

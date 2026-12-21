@@ -24,7 +24,10 @@ a = Analysis(
     ["serp3d_entry.py"],
     pathex=[],
     binaries=vtk_bins + e57_bins,
-    datas=[],
+    # The bundled Witness faces (Inter, JetBrains Mono; OFL), which the
+    # interface asks for by name.
+    datas=[(str(Path(SPECPATH).parents[1] / "serpentine3d" / "ui" / "fonts"),
+            "serpentine3d/ui/fonts")],
     hiddenimports=[],
     # A hook here replaces contrib's hook of the same name: hook-OpenGL.py
     # leaves out the DLLs PyOpenGL never loads on this Python.

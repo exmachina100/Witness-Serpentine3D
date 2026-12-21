@@ -223,6 +223,13 @@ class MainWindow(QMainWindow):
         self._cycles_dialog = None
         self._cycles_panes: list = []
 
+        # Witness layout: Properties and Layers stack as tabs of one panel
+        # rather than both open at once; the saved layout keeps whatever
+        # arrangement the person makes of them after.
+        if self.first_launch:
+            self.tabifyDockWidget(self._prop_dock, self._layer_dock)
+            self._prop_dock.raise_()
+
         # The panels a field's Enter must stay in, and whose splitter the
         # user drags: see eventFilter.
         self._panel_docks = (self._prop_dock, self._layer_dock)
@@ -239,6 +246,7 @@ class MainWindow(QMainWindow):
         # restoreState can only put back a toolbar that already exists.
         self._build_toolbar()
         self._build_menus()
+        self._build_top_bar()
         self._restore_window()              # last session's layout, if any
 
         # command engine
@@ -1076,25 +1084,69 @@ class MainWindow(QMainWindow):
         # One widget rather than thirty-two actions: a toolbar hides the
         # actions it has no room for behind a chevron, where the palette
         # sizes the tools to the height it has and keeps them all in sight.
-        cols = int(self.cfg.get("window", "toolbar_columns", default=1) or 1)
-        strip = tool_strip(groups, self.run_command, bar, columns=cols)
+        # MoI look: each tool an icon with its plain-text name, under its
+        # family's name, three across.
+        cols = int(self.cfg.get("window", "toolbar_columns", default=3) or 3)
+        headings = ["Curves", "Surfaces", "Solids", "Transform", "Boolean",
+                    "Edit", "Structure"]
+        strip = tool_strip(groups, self.run_command, bar, columns=cols,
+                           labelled=True, headings=headings)
         bar.addWidget(strip)
+        # The info card, pinned under the tools: what the running command
+        # asks for, or what is selected (ui/tool_info.py).
+        from .ui.tool_info import ToolInfo
+        self.tool_info = ToolInfo(self, bar)
+        self.tool_info.setFixedWidth(strip.widget().sizeHint().width())
+        bar.addWidget(self.tool_info)
         pal = strip.widget()
         if pal is not None:
             pal.columnsChanged.connect(lambda _c: self._repaint_panes())
-        self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, bar)
+        # Edge layout: the tools are a column on the right edge, MoI-style,
+        # and the view takes the rest. A saved layout puts it back where the
+        # person left it.
+        self.addToolBar(Qt.ToolBarArea.RightToolBarArea, bar)
         self._tools_toolbar = bar
         # Witness layout: the tool rail is on from the first launch, beside
         # the capsule. View › Tools Toolbar hides it, and the saved layout
         # keeps that choice.
 
+    def _build_top_bar(self):
+        """The Witness top bar takes the text menu bar's place on screen.
+
+        The menus stay in the menu bar (the system's own on macOS, hidden
+        elsewhere) and every one of their actions also goes on the window,
+        so a shortcut works whether or not a menu is showing.
+        """
+        from PySide6.QtWidgets import QToolBar
+        from .ui.top_bar import WitnessTopBar
+        mb = self.menuBar()
+
+        def every_action(menu):
+            for action in menu.actions():
+                if action.menu() is not None:
+                    yield from every_action(action.menu())
+                elif not action.isSeparator():
+                    yield action
+
+        for top in mb.actions():
+            if top.menu() is not None:
+                self.addActions(list(every_action(top.menu())))
+        if not mb.isNativeMenuBar():
+            mb.hide()
+        self.top_bar = WitnessTopBar(self)
+        bar = QToolBar("Witness bar")
+        bar.setObjectName("witnessBar")
+        bar.setMovable(False)
+        bar.setFloatable(False)
+        bar.toggleViewAction().setVisible(False)
+        bar.setStyleSheet("QToolBar#witnessBar { padding: 0; border: none; }")
+        bar.addWidget(self.top_bar)
+        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, bar)
+        self._witness_bar = bar
+
     def _build_menus(self):
         mb = self.menuBar()
         self._shortcut_actions = {}
-        from .ui.brand import BrandMark
-        self.brand_mark = BrandMark(mb)
-        self.brand_mark.clicked.connect(self._about)
-        mb.setCornerWidget(self.brand_mark, Qt.Corner.TopLeftCorner)
 
         m_file = mb.addMenu("&File")
         self._action(m_file, "New", "Ctrl+N", lambda: self._file_new())
@@ -1276,6 +1328,13 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------- commanding
 
     def run_command(self, name: str):
+        # The stacked tool column opens the family of a tool you start, so
+        # its neighbours are at hand for the next step.
+        from .ui.tool_palette import ToolPalette
+        palette = (self._tools_toolbar.findChild(ToolPalette)
+                   if getattr(self, "_tools_toolbar", None) else None)
+        if palette is not None:
+            palette.open_family_of(name)
         # These controls have no input requests and can change during a
         # pick. Running them through the processor would cancel that pick
         # and replace its repeat target with the toggle.
@@ -2679,7 +2738,7 @@ class MainWindow(QMainWindow):
             self.restoreGeometry(QByteArray.fromBase64(geometry.encode()))
         # Quad unless last session ended in a single view; see the config
         # defaults for why that is the way round it is.
-        if self.cfg.get("window", "layout", default="quad") == "quad":
+        if self.cfg.get("window", "layout", default="single") == "quad":
             # Before restoreState, so the aux docks exist to restore onto.
             self.set_view_layout("quad")
         state = self.cfg.get("window", "state", default="")
@@ -2697,7 +2756,7 @@ class MainWindow(QMainWindow):
             # A session that ended with every pane shut is restored exactly,
             # and a window that opens with nowhere to draw is no use at all.
             self.set_view_layout(
-                self.cfg.get("window", "layout", default="quad"))
+                self.cfg.get("window", "layout", default="single"))
 
     def _remember_window(self):
         self.command_workspace.save_settings()
@@ -3672,6 +3731,8 @@ def run_app(app, splash=None):
     # by this name — must equal the installed serpentine3d.desktop
     app.setDesktopFileName("serpentine3d")
     theme.apply_theme(app)
+    from .ui import motion
+    motion.install(app)
 
     # The saved interface font, on before any window is built.
     theme.apply_saved_interface_font(app)

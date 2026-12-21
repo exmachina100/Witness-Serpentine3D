@@ -30,6 +30,14 @@ _SHAPES = {
     "link": '<path d="m6.5 9.5 3-3m-5.1 1.1L3 9a2.8 2.8 0 0 0 4 4l1.4-1.4m-.8-7.2L9 3a2.8 2.8 0 0 1 4 4l-1.4 1.4"/>',
     "copy": '<rect x="5.5" y="5.5" width="8" height="8" rx="1.2"/><path d="M3 10.5H2.5v-8h8V3"/>',
     "refresh": '<path d="M13.3 6A5.5 5.5 0 1 0 13 11m.5-8v3.5H10"/>',
+    # The Witness top bar's menus.
+    "file": '<path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3"/>',
+    "edit": '<path d="M3 13l.6-3L10.8 2.8a1.4 1.4 0 0 1 2 2L5.6 12.4 3 13Z"/><path d="M9.6 4l2.2 2.2"/>',
+    "view": '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>',
+    "drafting": '<rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M2 10.5h12M9 10.5v3"/>',
+    "tools": '<path d="M10.5 2.2a3 3 0 0 0-3.6 3.9L2.4 10.6a1.4 1.4 0 0 0 2 2l4.5-4.5a3 3 0 0 0 3.9-3.6l-1.9 1.9-1.6-.4-.4-1.6Z"/>',
+    "plugins": '<path d="M6 2v3M10 2v3M4 5h8v3a4 4 0 0 1-8 0Z"/><path d="M8 12v2.5"/>',
+    "help": '<circle cx="8" cy="8" r="6.5"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4"/><path d="M8 11.6v.1"/>',
     "external": '<path d="M9 2.5h4.5V7m0-4.5-7 7M6 3.5H2.5v10h10V10"/>',
 }
 

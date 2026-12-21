@@ -21,27 +21,39 @@ def win(_qapp):
     """The conftest gives every test settings of its own, so the layout this
     opens in is the default rather than what the machine last left behind."""
     w = MainWindow()
+    w.set_view_layout("quad")      # Split: the four panes these tests use
     yield w
     w.close()
 
 
-def test_a_fresh_install_opens_in_four_viewports(win):
-    """The layout nobody could find is the one you now start in."""
-    assert len(win.aux_docks) == 3
-    assert all(d.isVisibleTo(win) for d in win.aux_docks)
+def test_a_fresh_install_opens_in_one_wide_view(_qapp):
+    """Witness Mini 3D starts on one view; Split in the top bar gives four,
+    and 3D goes back to one."""
+    w = MainWindow()
+    try:
+        assert not any(d.isVisibleTo(w) for d in w.aux_docks)
+        w.top_bar.show_view("split")
+        assert len(w.aux_docks) == 3
+        assert all(d.isVisibleTo(w) for d in w.aux_docks)
+        w.top_bar.show_view("perspective")
+        assert not any(d.isVisibleTo(w) for d in w.aux_docks)
+    finally:
+        w.mark_saved()
+        w.close()
 
 
-def test_a_remembered_single_view_is_still_honoured(_qapp):
-    """Defaulting to quad must not overrule someone who chose single last
-    session — the default is for the first launch, not every launch."""
+def test_a_remembered_split_is_still_honoured(_qapp):
+    """The single view is for the first launch: someone who left in four
+    views gets four back."""
     first = MainWindow()
-    first.set_view_layout("single")
+    first.set_view_layout("quad")
     first._remember_window()
     first.close()
 
     second = MainWindow()
     try:
-        assert not any(d.isVisibleTo(second) for d in second.aux_docks)
+        assert len(second.aux_docks) == 3
+        assert all(d.isVisibleTo(second) for d in second.aux_docks)
     finally:
         second.close()
 

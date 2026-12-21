@@ -131,7 +131,7 @@ def test_the_font_picker_saves_and_applies_live(dlg):
     if not has_family(FAMILY):
         pytest.skip(f"{FAMILY} not installed")
     d, cfg = dlg
-    assert d.cb_font.itemText(0) == "System default"
+    assert d.cb_font.itemText(0) == "Inter (Witness default)"
     d.cb_font.setCurrentIndex(d.cb_font.findText(FAMILY))
     assert cfg.get("display", "interface_font") == FAMILY
     assert QApplication.instance().font().family() == FAMILY
@@ -173,14 +173,15 @@ def test_the_startup_apply_reads_the_saved_font(monkeypatch, tmp_path):
         app.setFont(before)
 
 
-def test_no_saved_font_leaves_the_platform_default(monkeypatch, tmp_path):
+def test_no_saved_font_gives_the_witness_default(monkeypatch, tmp_path):
+    """Inter is bundled, so a first start is in the Witness face."""
     cfg = Config(path=str(tmp_path / "settings.json"))
     monkeypatch.setenv("SERP3D_CONFIG", cfg.path)
     app = QApplication.instance()
     before = app.font()
     try:
         theme.apply_saved_interface_font(app)
-        assert app.font() == before
+        assert app.font().family() == theme.WITNESS_FONT
     finally:
         app.setFont(before)
 

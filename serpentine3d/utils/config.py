@@ -155,12 +155,15 @@ DEFAULTS = {
     "window": {
         "geometry": "",
         "state": "",
-        # Four viewports on a first launch. The layout was there all along
-        # and went unfound — GitHub #5 asked for a feature that had already
-        # shipped — which opening in a single view did nothing to help.
-        # A default only: anyone who leaves in a single view gets one back.
-        "layout": "quad",
-        "toolbar_columns": 1,
+        # Witness Mini 3D opens on one wide view (the Edge layout: the view
+        # is the app). Serpentine opened on four so the layout was found
+        # (GitHub #5); here the four views are one click away, on the view
+        # menu and in the pane header. Anyone who leaves in four views gets
+        # four back.
+        "layout": "single",
+        # The tool column shows tools three across, each named under its
+        # icon, MoI-style.
+        "toolbar_columns": 3,
     },
 }
 

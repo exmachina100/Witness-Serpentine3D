@@ -124,7 +124,7 @@ def shaded_fill(color):
 
 # Fixed-pitch faces to name in a style sheet where the "monospace" alias names
 # nothing, each platform's own coding font first.
-MONO_FAMILIES = ("Menlo", "SF Mono", "Consolas", "Cascadia Mono",
+MONO_FAMILIES = ("Witness Mono", "Menlo", "SF Mono", "Consolas", "Cascadia Mono",
                  "DejaVu Sans Mono", "Liberation Mono", "Courier New")
 
 
@@ -153,6 +153,7 @@ def mono_family() -> str:
     installed is matched exactly everywhere.
     """
     from PySide6.QtGui import QFontDatabase
+    load_fonts()
     alias = _monospace_alias()
     if alias:
         return alias
@@ -184,12 +185,15 @@ PALETTES = {
         "acc": "#ff4d00", "acc_hover": "#ff6a2b", "acc_soft": "#3a1a0d",
         "acc_text": "#ff8a5c", "acc_dim": "#a8380a", "on_acc": "#ffffff",
     },
+    # Witness light is the Edge concept: paper, mist and ink, hairlines,
+    # and the orange only where something is on.
     "light": {
-        "bg": "#e9eaee", "sf": "#f6f6f8", "sf2": "#ffffff", "sf3": "#e4e5ea",
-        "bd": "#dcdde2", "bd2": "#c9cad1", "hover": "#ececf0",
-        "tx": "#17171a", "tx2": "#55555d", "tx3": "#7c7c85",
-        "acc": "#e03c0c", "acc_hover": "#f0521f", "acc_soft": "#fde4da",
-        "acc_text": "#b8320a", "acc_dim": "#f2a184", "on_acc": "#ffffff",
+        "bg": "#efeff0", "sf": "#f7f7f6", "sf2": "#ffffff", "sf3": "#ececee",
+        "bd": "#e4e4e6", "bd2": "#d4d4d8", "hover": "#efeff0",
+        "tx": "#17171a", "tx2": "#55555d", "tx3": "#6b6b74",
+        "acc": "#ff4d00", "acc_hover": "#ff6a2b", "acc_soft": "#ffeee6",
+        "acc_text": "#c43d00", "acc_dim": "#f5b79d", "on_acc": "#ffffff",
+        "accent_const": "#c43d00",
     },
     # Signal lime: lilac-grey glass, ink text, a lime that fills and never
     # carries small text (acc_text is a deep olive that reads on white).
@@ -232,10 +236,10 @@ _VIEW = {
         SELECTION_COLOR=(1.0, 0.30, 0.0),
         HELD_SELECTION_COLOR=(0.58, 0.22, 0.06)),
     "light": dict(
-        VIEWPORT_BG_TOP=(0.66, 0.67, 0.70),
-        VIEWPORT_BG_BOTTOM=(0.52, 0.53, 0.56),
-        GRID_MINOR=(0.0, 0.0, 0.0, 0.07), GRID_MAJOR=(0.0, 0.0, 0.0, 0.15),
-        SELECTION_COLOR=(0.95, 0.27, 0.02),
+        VIEWPORT_BG_TOP=(0.985, 0.985, 0.98),
+        VIEWPORT_BG_BOTTOM=(0.875, 0.878, 0.894),
+        GRID_MINOR=(0.0, 0.0, 0.0, 0.035), GRID_MAJOR=(0.0, 0.0, 0.0, 0.07),
+        SELECTION_COLOR=(1.0, 0.30, 0.0),
         HELD_SELECTION_COLOR=(0.72, 0.36, 0.20)),
     "lime": dict(
         VIEWPORT_BG_TOP=(0.70, 0.70, 0.74),
@@ -294,7 +298,7 @@ _ROLES = {
 _QSS_TEMPLATE = """
 * { outline: none; }
 
-QMainWindow { background-color: $bg; }
+QMainWindow { background-color: $sf; }
 QWidget {
     background-color: $sf;
     color: $tx;
@@ -307,28 +311,32 @@ QMainWindow::separator:hover { background: $acc; }
 
 QDockWidget { color: $tx2; titlebar-close-icon: none; font-size: 12px; }
 QDockWidget::title {
-    background: $sf; padding: 8px 12px; border-bottom: 1px solid $bd;
+    background: $sf; padding: 10px 14px; border-bottom: 1px solid $bd;
 }
+/* Editorial side panels: read like a page, on the panel itself, a
+   hairline between them and the view. Cards are for Review, not here. */
+QDockWidget > QWidget { background: $sf; border: none; border-left: 1px solid $bd; }
 
-QToolBar { background: $bg; border: none; spacing: 2px; padding: 6px; }
-QToolBar::separator { background: $bd2; width: 1px; margin: 6px 4px; }
-/* The tool rail: one rounded panel that floats off the window's edge. */
+QToolBar { background: $sf; border: none; spacing: 2px; padding: 6px; }
+QToolBar::separator { background: $bd; width: 1px; margin: 6px 4px; }
+/* The tool rail: the Edge column, on the panel itself, a hairline beside
+   the view and no box. */
 QToolBar#toolPalette {
-    background: $sf; border: 1px solid $bd; border-radius: 14px;
-    margin: 8px 4px 8px 8px; padding: 6px;
+    background: $sf; border: none; border-left: 1px solid $bd;
+    border-right: 1px solid $bd; margin: 0; padding: 8px 6px;
 }
 QToolBar#toolPalette QWidget { background: transparent; }
 QToolBar#toolPalette QFrame[frameShape="4"] { color: $bd2; background: $bd2; max-height: 1px; }
 QWidget#brandMark, QWidget#brandMark QLabel { background: transparent; }
 
+/* Quiet states: hover and on change the ink only. The faint tint behind
+   a tool fades in and out (ui/motion.py); nothing here fills a button. */
 QToolButton {
-    background: transparent; border: 1px solid transparent;
-    border-radius: 8px; padding: 5px; color: $tx2;
+    background: transparent; border: none;
+    border-radius: 8px; padding: 6px; color: $tx2;
 }
-QToolButton:hover { background: $sf3; color: $tx; }
-QToolButton:pressed, QToolButton:checked {
-    background: $acc_soft; border-color: transparent; color: $acc_text;
-}
+QToolButton:hover { color: $tx; }
+QToolButton:pressed, QToolButton:checked { color: $acc_text; }
 
 QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox {
     background: $sf2; border: 1px solid $bd2; border-radius: 6px;
@@ -356,33 +364,42 @@ QHeaderView::section {
     padding: 6px 8px; color: $tx3; font-weight: 600;
 }
 
+/* Text buttons are plain text: no box, no fill. Hover darkens the ink, the
+   main action is in the accent, and a 1 px line marks what is on. */
 QPushButton {
-    background: $sf2; border: 1px solid $bd2; border-radius: 8px;
-    padding: 6px 14px; color: $tx; font-weight: 500;
+    background: transparent; border: none; border-bottom: 1px solid transparent;
+    border-radius: 0; padding: 6px 10px; color: $tx2;
 }
-QPushButton:hover { background: $sf3; }
-QPushButton:pressed { background: $bd2; }
-QPushButton:default { background: $acc; border-color: $acc; color: $on_acc; }
-QPushButton:default:hover { background: $acc_hover; }
-QPushButton:disabled { color: $tx3; }
+QPushButton:hover { color: $tx; }
+QPushButton:pressed { color: $acc_text; }
+QPushButton:checked { color: $acc_text; border-bottom-color: $acc; }
+QPushButton:default { color: $acc_text; font-weight: 600; }
+QPushButton:default:hover { color: $acc; }
+QPushButton:disabled { color: $bd2; }
 
 QToolButton[framed="true"] {
-    background: $sf2; border: 1px solid $bd2; padding: 5px 10px; color: $tx;
+    background: transparent; border: none; padding: 5px 10px; color: $tx2;
 }
 QWidget#popupButtons { background: transparent; }
-QToolButton[framed="true"]:hover { background: $sf3; }
-QToolButton[framed="true"]:pressed { background: $acc_soft; border-color: $acc; }
+QToolButton[framed="true"]:hover { color: $tx; }
+QToolButton[framed="true"]:pressed { color: $acc_text; }
+QPushButton#toolFamily {
+    color: $tx3; background: transparent; border: none; text-align: left;
+    padding: 4px 2px;
+}
+QPushButton#toolFamily:hover { color: $tx; }
+QPushButton#toolFamily[open="true"] { color: $acc_text; }
 
 /* Tabs read as a segmented control: a quiet track, the chosen one raised
    with the accent under it. */
 QTabWidget::pane { border: none; }
 QTabBar { background: transparent; }
 QTabBar::tab {
-    background: transparent; color: $tx2; padding: 6px 12px; margin: 2px;
-    border-radius: 6px; border-bottom: 2px solid transparent;
+    background: transparent; color: $tx3; padding: 7px 12px; margin: 0 2px;
+    border: none; border-bottom: 1px solid transparent;
 }
-QTabBar::tab:hover { background: $hover; color: $tx; }
-QTabBar::tab:selected { background: $sf3; color: $tx; border-bottom-color: $acc; }
+QTabBar::tab:hover { color: $tx; }
+QTabBar::tab:selected { color: $acc_text; border-bottom-color: $acc; }
 
 QSlider::groove:horizontal {
     height: 4px; background: $sf3; border: none; border-radius: 2px;
@@ -394,7 +411,7 @@ QSlider::handle:horizontal {
 }
 QSlider::handle:horizontal:hover { border-color: $acc; }
 
-QMenuBar { background: $bg; padding: 2px 4px; }
+QMenuBar { background: $sf; padding: 4px 6px; border-bottom: 1px solid $bd; }
 QMenuBar::item { padding: 6px 10px; background: transparent; border-radius: 6px; color: $tx2; }
 QMenuBar::item:selected { background: $sf3; color: $tx; }
 QMenu {
@@ -410,7 +427,7 @@ QToolTip {
     border-radius: 6px; padding: 5px 8px;
 }
 
-QStatusBar { background: $bg; border-top: 1px solid $bd; color: $tx3; }
+QStatusBar { background: $sf; border-top: 1px solid $bd; color: $tx3; font-size: 11px; }
 QStatusBar QLabel { background: transparent; color: $tx3; }
 
 QScrollBar:vertical { background: transparent; width: 8px; margin: 2px; }
@@ -448,7 +465,15 @@ QPushButton[link="true"] {
 }
 QPushButton[link="true"]:hover { color: $acc_hover; text-decoration: underline; }
 QPushButton[link="true"]:disabled { color: $acc_dim; }
-QLabel#commandEcho { color: $tx2; font-family: monospace; }
+QLabel#commandEcho { color: $tx2; font-family: "Witness Mono", monospace; }
+/* The command line is a hairline, Edge style: no box, one line under it. */
+QWidget#workspaceComposer QLineEdit, QWidget#workspaceComposer QPlainTextEdit,
+QLineEdit#workspaceComposer, QPlainTextEdit#workspaceComposer {
+    background: transparent; border: none; border-bottom: 1px solid $bd2;
+    border-radius: 0; padding: 6px 2px; font-family: "Witness Mono", monospace;
+}
+QWidget#workspaceComposer QLineEdit:focus, QLineEdit#workspaceComposer:focus,
+QPlainTextEdit#workspaceComposer:focus { border-bottom-color: $acc; }
 
 QCheckBox, QRadioButton { background: transparent; spacing: 8px; }
 QCheckBox::indicator {
@@ -459,8 +484,12 @@ QCheckBox::indicator:hover { border-color: $acc; }
 QCheckBox::indicator:checked { background: $acc; border-color: $acc; }
 """
 
-THEME = "dark"
+THEME = "light"
 QSS = ""
+# True when the 3D view is pale: it then draws linework in dark ink, the way
+# a drawing sheet does, so pale layer colours still read.
+LIGHT_VIEW = True
+DEFAULT_THEME = "light"
 
 
 def _hex_lookup(name: str) -> dict:
@@ -468,7 +497,27 @@ def _hex_lookup(name: str) -> dict:
     return {old: pal[role] for old, role in _ROLES.items()}
 
 
-_LOOKUP = _hex_lookup("dark")
+_LOOKUP = _hex_lookup("light")
+
+
+def tok(role: str) -> str:
+    """A colour of the active theme by its role: "bg", "tx2", "acc" ..."""
+    return PALETTES[THEME][role]
+
+
+def label_font(base=None, size: float | None = None):
+    """The Witness label: small capitals, tracked wide, regular weight.
+
+    Shown in capitals by the font, so the text itself (what tests, search
+    and screen readers see) keeps its own case.
+    """
+    from PySide6.QtGui import QFont
+    font = QFont(base) if base is not None else QFont()
+    font.setCapitalization(QFont.Capitalization.AllUppercase)
+    font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 114)
+    if size:
+        font.setPointSizeF(size)
+    return font
 
 
 def css(text):
@@ -499,7 +548,8 @@ def set_theme(name: str) -> str:
     global THEME, QSS, _LOOKUP, ACCENT, ACCENT_DIM, TEXT_MUTED, SEAM
     global VIEWPORT_BG_TOP, VIEWPORT_BG_BOTTOM, TEXT_BACKGROUND
     global GRID_MINOR, GRID_MAJOR, SELECTION_COLOR, HELD_SELECTION_COLOR
-    name = name if name in PALETTES else "dark"
+    global LIGHT_VIEW
+    name = name if name in PALETTES else DEFAULT_THEME
     pal = PALETTES[name]
     view = _VIEW[name]
     THEME = name
@@ -513,6 +563,7 @@ def set_theme(name: str) -> str:
                                                         VIEWPORT_BG_BOTTOM))
     GRID_MINOR, GRID_MAJOR = view["GRID_MINOR"], view["GRID_MAJOR"]
     SELECTION_COLOR = view["SELECTION_COLOR"]
+    LIGHT_VIEW = name == "light"
     HELD_SELECTION_COLOR = view["HELD_SELECTION_COLOR"]
     from string import Template
     QSS = Template(_QSS_TEMPLATE).safe_substitute(pal)
@@ -520,13 +571,14 @@ def set_theme(name: str) -> str:
 
 
 def saved_theme() -> str:
-    """The theme chosen in Settings > Display ("dark" when none or unreadable)."""
+    """The theme chosen in Settings > Display (Witness light when none)."""
     try:
         from ..utils.config import Config
-        name = Config().get("display", "theme", default="dark") or "dark"
+        name = (Config().get("display", "theme", default=DEFAULT_THEME)
+                or DEFAULT_THEME)
     except Exception:  # noqa: BLE001 - a theme must never stop the app
-        return "dark"
-    return name if name in PALETTES else "dark"
+        return DEFAULT_THEME
+    return name if name in PALETTES else DEFAULT_THEME
 
 
 def apply_theme(app, name: str | None = None) -> None:
@@ -538,13 +590,41 @@ set_theme(saved_theme())
 
 
 
+# The Witness faces, bundled (SIL Open Font License 1.1, see ui/fonts):
+# Inter for the interface, JetBrains Mono for the command line and code.
+# They are registered under names of their own, so they never stand in for
+# a family something else asks for: model text is cut from "sans", and a
+# variable Inter answering for it would change the letters' outlines.
+WITNESS_FONT = "Witness Inter"
+WITNESS_MONO = "Witness Mono"
+_FONTS_LOADED = False
+
+
+def load_fonts() -> bool:
+    """Register the bundled faces with Qt, once. True when Inter is there."""
+    global _FONTS_LOADED
+    from PySide6.QtGui import QFontDatabase
+    if not _FONTS_LOADED:
+        import os
+        here = os.path.join(os.path.dirname(__file__), "fonts")
+        for name in ("Inter.ttf", "JetBrainsMono.ttf"):
+            path = os.path.join(here, name)
+            if os.path.exists(path):
+                QFontDatabase.addApplicationFont(path)
+        _FONTS_LOADED = True
+    return QFontDatabase.hasFamily(WITNESS_FONT)
+
+
 def apply_interface_font(app, family: str) -> None:
-    """The interface font onto the whole app ("" = system default).
+    """The interface font onto the whole app ("" = the Witness default,
+    Inter, or the system's own when Inter cannot load).
 
     Live-safe: widgets repolish on the font-change event. The kind line
     sets its own fixed-pitch font and keeps it — tests say so.
     """
     from PySide6.QtGui import QFont
+    if not family and load_fonts():
+        family = WITNESS_FONT
     app.setFont(QFont(family))
 
 
@@ -556,5 +636,4 @@ def apply_saved_interface_font(app) -> None:
     """
     from ..utils.config import Config
     family = Config().get("display", "interface_font", default="") or ""
-    if family:
-        apply_interface_font(app, family)
+    apply_interface_font(app, family)

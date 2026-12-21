@@ -12,24 +12,28 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDockWidget, QHBoxLayout, QLabel, QToolButton, QWidget
 
 from . import theme
-from . import theme
 
-_QSS = (
-    "#dockTitle { background: #2e2f34; border-bottom: 1px solid #1b1c1f; }"
-    # transparent, or the app theme's panel grey shows as a box behind each
-    "#dockTitle QLabel { color: #9a9b9e; font-size: 12px;"
-    " background: transparent; }"
-    "#dockTitle QToolButton { color: #77787e; border: none; padding: 0 3px;"
-    " background: transparent; }"
-    "#dockTitle QToolButton:hover { color: #e8e9ea; }"
-    "#dockTitle QTabBar { background: transparent; font-size: 12px; }"
-    "#dockTitle QTabBar::tab { background: transparent; color: #9a9b9e;"
-    " padding: 3px 8px; margin: 0; border: none;"
-    " border-bottom: 2px solid transparent; max-width: 150px; }"
-    "#dockTitle QTabBar::tab:selected { color: #e8e9ea;"
-    f" border-bottom-color: {theme.ACCENT}; }}"
-    "#dockTitle QTabBar::tab:hover:!selected { color: #cfd0d2; }"
-)
+def _qss() -> str:
+    """Edge look: the title is a quiet tracked label on the panel itself,
+    a hairline under it, the chosen tab in the accent with a 1 px line."""
+    t = theme.tok
+    return (
+        f"#dockTitle {{ background: {t('sf')}; border: none;"
+        f" border-left: 1px solid {t('bd')}; }}"
+        # transparent, or the app theme's panel shows as a box behind each
+        f"#dockTitle QLabel {{ color: {t('tx3')}; font-size: 11px;"
+        " background: transparent; }"
+        f"#dockTitle QToolButton {{ color: {t('tx3')}; border: none;"
+        " padding: 0 3px; background: transparent; }"
+        f"#dockTitle QToolButton:hover {{ color: {t('tx')}; }}"
+        "#dockTitle QTabBar { background: transparent; font-size: 11px; }"
+        f"#dockTitle QTabBar::tab {{ background: transparent; color: {t('tx3')};"
+        " padding: 4px 8px; margin: 0; border: none;"
+        " border-bottom: 1px solid transparent; max-width: 150px; }"
+        f"#dockTitle QTabBar::tab:selected {{ color: {t('acc_text')};"
+        f" border-bottom-color: {t('acc')}; }}"
+        f"#dockTitle QTabBar::tab:hover:!selected {{ color: {t('tx')}; }}"
+    )
 
 
 class DockTitleBar(QWidget):
@@ -41,13 +45,14 @@ class DockTitleBar(QWidget):
         self._dock = dock
         self.setObjectName("dockTitle")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.setStyleSheet(theme.css(_QSS))
+        self.setStyleSheet(_qss())
         self.row = QHBoxLayout(self)
         self.row.setContentsMargins(8, 0, 4, 0)
         self.row.setSpacing(6)
         self.icon = QLabel()
         self.icon.setPixmap(icon)
         self.title = QLabel(title)
+        self.title.setFont(theme.label_font(self.title.font()))
         self.row.addWidget(self.icon)
         self.row.addWidget(self.title)
         # Room for a subclass's widgets, then the stretch. The stretch is the
@@ -115,6 +120,7 @@ class TabbedTitleBar(DockTitleBar):
         self.tabs = QTabBar()
         self.tabs.setDrawBase(False)
         self.tabs.setExpanding(False)
+        self.tabs.setFont(theme.label_font(self.tabs.font()))
         for _icon, title in pages:
             self.tabs.addTab(title)
         self.tabs.currentChanged.connect(self._show_page)

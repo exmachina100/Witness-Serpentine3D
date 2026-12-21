@@ -90,8 +90,8 @@ QToolButton {
     color: #E8E9EA; font-size: 13px; padding: 0 11px;
     min-height: 32px; max-height: 32px;
 }
-QToolButton:hover { background: rgba(255, 255, 255, 0.09); }
-QToolButton:pressed { background: rgba(255, 255, 255, 0.17); }
+QToolButton:hover { background: #3f4047; }
+QToolButton:pressed { background: #45464d; }
 QToolButton::menu-indicator { image: none; width: 0; }
 QToolButton#capsuleMaker, QToolButton#capsulePlus,
 QToolButton#capsuleMore, QToolButton#capsuleCancel {
@@ -259,7 +259,10 @@ class CapsuleWidget(QWidget):
                 p.drawRoundedRect(pill.adjusted(-grow, -grow + 2,
                                                 grow, grow + 2),
                                   radius + grow, radius + grow)
-        body = QColor(42, 43, 48, int(150 + 92 * t))
+        # The capsule is the panel's own surface: graphite in dark themes,
+        # white glass on paper.
+        body = QColor(theme.tok("sf2"))
+        body.setAlpha(int(150 + 92 * t))
         if t < 0.5:
             # nearly closed it reads as a handle, light on the model, and
             # gold while a command waits behind it
@@ -270,7 +273,7 @@ class CapsuleWidget(QWidget):
         path.addRoundedRect(pill, radius, radius)
         p.fillPath(path, body)
         if t > 0.5:
-            p.setPen(QPen(QColor(255, 255, 255, 30), 1))
+            p.setPen(QPen(QColor(theme.tok("bd2")), 1))
             p.drawPath(path)
 
     # -- drag it to another edge --

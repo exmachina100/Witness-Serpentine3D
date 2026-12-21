@@ -40,6 +40,7 @@ def vp(_qapp):
 @pytest.fixture
 def win(_qapp):
     w = MainWindow()
+    w.set_view_layout("quad")      # Split: the four panes these tests use
     yield w
     w.close()
     w.deleteLater()

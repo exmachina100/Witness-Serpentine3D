@@ -30,31 +30,31 @@ class CommandWorkspace(QWidget):
         self.setObjectName("commandWorkspace")
         self.setSizePolicy(QSizePolicy.Policy.Expanding,
                            QSizePolicy.Policy.Preferred)
-        self.setStyleSheet(theme.css("""
-            QWidget#commandWorkspace { background: #202226; color: #d4d6d5; }
-            QFrame#workspaceComposer { background: #242529;
-                border-top: 1px solid #383a3c; }
-            QFrame#workspaceComposer[mode="ai"] { border-color: #477d73; }
-            QPushButton, QToolButton { background: transparent; color: #adb3b4;
-                border: 1px solid transparent; border-radius: 3px;
-                padding: 3px 8px; }
-            QPushButton:hover, QToolButton:hover { background: #33363a;
-                color: #e7e7de; }
-            QPushButton:disabled, QToolButton:disabled { color: #62676b; }
-            QPushButton:checked, QToolButton:checked { background: #39372f; color: #dbc087;
-                border-bottom-color: #aa8b49; }
-            QPushButton#workspaceAssistant:checked, QPushButton#aiMode:checked { background: #29473f;
-                color: #9bd3c3; border-bottom-color: #4c8273; }
-            QPushButton#workspaceScript:checked { background: #2c343f;
-                color: #bacbdf; border-bottom-color: #657d98; }
-            QPushButton#workspaceSubmit { background: #39372f;
-                color: #dbc087; padding: 3px 10px; }
-            QPushButton#workspaceSubmit[mode="ai"] { background: #294b42;
-                color: #a9dfce; border-color: #4c8273; }
-            QSplitter::handle { background: #303236; width: 3px; }
-            QSplitter::handle:hover { background: #867352; }
-            QToolButton::menu-indicator { image: none; width: 0px; }
-        """))
+        # Edge look: the workspace sits on the panel colour, the command line
+        # is one hairline, and what is on changes colour, never fills.
+        t = theme.tok
+        self.setStyleSheet(f"""
+            QWidget#commandWorkspace {{ background: {t('sf')}; color: {t('tx')}; }}
+            QFrame#workspaceComposer {{ background: {t('sf')};
+                border-top: 1px solid {t('bd')}; }}
+            QFrame#workspaceComposer[mode="ai"] {{ border-top-color: {t('acc_dim')}; }}
+            QPushButton, QToolButton {{ background: transparent; color: {t('tx3')};
+                border: none; border-bottom: 1px solid transparent;
+                border-radius: 0; padding: 4px 8px; }}
+            QPushButton:hover, QToolButton:hover {{ color: {t('tx')}; }}
+            QPushButton:disabled, QToolButton:disabled {{ color: {t('bd2')}; }}
+            QPushButton:checked, QToolButton:checked {{ color: {t('acc_text')};
+                border-bottom-color: {t('acc')}; }}
+            QPushButton#workspaceSubmit {{ color: {t('acc_text')}; padding: 4px 10px; }}
+            QPushButton#workspaceSubmit:hover {{ color: {t('acc')}; }}
+            QLineEdit {{ background: transparent; border: none;
+                border-bottom: 1px solid {t('bd2')}; border-radius: 0;
+                padding: 6px 2px; font-family: "Witness Mono", monospace; }}
+            QLineEdit:focus {{ border-bottom-color: {t('acc')}; }}
+            QSplitter::handle {{ background: {t('bd')}; width: 1px; }}
+            QSplitter::handle:hover {{ background: {t('acc')}; }}
+            QToolButton::menu-indicator {{ image: none; width: 0px; }}
+        """)
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
@@ -68,7 +68,7 @@ class CommandWorkspace(QWidget):
         self.script_toggle = self._toggle("Script")
         self.assistant_toggle.setObjectName("workspaceAssistant")
         self.script_toggle.setObjectName("workspaceScript")
-        self.assistant_toggle.setIcon(workspace_icon("assistant", active_color="#9bd3c3"))
+        self.assistant_toggle.setIcon(workspace_icon("assistant", active_color=theme.tok("acc_text")))
         self.script_toggle.setIcon(workspace_icon("script", active_color="#bacbdf"))
         self.assistant_toggle.toggled.connect(
             lambda shown: self.set_pane_visible("assistant", shown))
@@ -143,8 +143,8 @@ class CommandWorkspace(QWidget):
         group = QButtonGroup(self)
         self.command_mode = self._toggle("Command")
         self.ai_mode = self._toggle("Ask AI")
-        self.command_mode.setIcon(workspace_icon("command", active_color="#dbc087"))
-        self.ai_mode.setIcon(workspace_icon("assistant", active_color="#9bd3c3"))
+        self.command_mode.setIcon(workspace_icon("command", active_color=theme.tok("acc_text")))
+        self.ai_mode.setIcon(workspace_icon("assistant", active_color=theme.tok("acc_text")))
         self.ai_mode.setObjectName("aiMode")
         for button in (self.command_mode, self.ai_mode):
             group.addButton(button)
@@ -198,9 +198,10 @@ class CommandWorkspace(QWidget):
             field = self.assistant.use_external_composer()
             field.setAccessibleName("AI assistant input")
             field.setFixedHeight(48)
-            field.setStyleSheet(theme.css(
-                "QPlainTextEdit { background: #202b28; color: #d0e5dc;"
-                " border: 1px solid #50766b; border-radius: 4px; padding: 4px; }"))
+            field.setStyleSheet(
+                f"QPlainTextEdit {{ background: transparent; color: {theme.tok('tx')};"
+                " border: none; border-bottom: 1px solid"
+                f" {theme.tok('acc_dim')}; border-radius: 0; padding: 4px; }}")
             self.ai_input_host.layout().addWidget(field)
             field.textChanged.connect(self._update_draft_hint)
             field.submitted.connect(self.show_assistant)

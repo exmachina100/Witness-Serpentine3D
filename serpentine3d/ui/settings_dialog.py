@@ -829,6 +829,16 @@ class SettingsDialog(QDialog):
         row_theme.addStretch(1)
         layout.addLayout(row_theme)
 
+        row_motion = QHBoxLayout()
+        self.chk_motion = QCheckBox("Interface motion: soft fades on hover, "
+                                    "menus and tooltips")
+        from . import motion
+        self.chk_motion.setChecked(motion.motion_enabled())
+        self.chk_motion.toggled.connect(self._motion_changed)
+        row_motion.addWidget(self.chk_motion)
+        row_motion.addStretch(1)
+        layout.addLayout(row_motion)
+
         row = QHBoxLayout()
         row.addWidget(QLabel("Grid extent (units)"))
         self.sp_extent = QSpinBox()
@@ -914,8 +924,11 @@ class SettingsDialog(QDialog):
 
         row6 = QHBoxLayout()
         row6.addWidget(QLabel("Interface font"))
+        # The bundled faces first: registering them later rebuilds the
+        # combo's list and drops its first item.
+        theme.load_fonts()
         self.cb_font = QFontComboBox()
-        self.cb_font.insertItem(0, "System default")
+        self.cb_font.insertItem(0, "Inter (Witness default)")
         family = self.cfg.get("display", "interface_font", default="") or ""
         self.cb_font.setCurrentIndex(
             self.cb_font.findText(family) if family else 0)
@@ -1008,6 +1021,11 @@ class SettingsDialog(QDialog):
         # font has reached it
         self.scale_preview.regrab()
         QTimer.singleShot(0, self._show_scale_state)
+
+    def _motion_changed(self, on: bool):
+        self.cfg.set("display", "motion", bool(on))
+        from . import motion
+        motion.install(QApplication.instance(), animate=bool(on))
 
     def _theme_changed(self, *_):
         name = self.cb_theme.currentData()

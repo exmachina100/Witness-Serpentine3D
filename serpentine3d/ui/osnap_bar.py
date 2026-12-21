@@ -84,7 +84,7 @@ class OsnapBar(QWidget):
         # with snaps off looked just like the bar with them on.
         self.setStyleSheet(theme.css(
             'QToolButton[dormant="true"]:checked { background: transparent;'
-            ' color: #8a8272; border: 1px dashed #5d5646; }'))
+            ' color: #5d5646; border: none; text-decoration: line-through; }'))
         self._show_master(viewport.snaps.enabled)
 
     def _show_master(self, on: bool):

@@ -2081,7 +2081,8 @@ class Viewport(QOpenGLWidget):
         if self.grid_visible:
             self._draw_grid(mvp64)
         self._sync_gpu()
-        self._draw_objects(mvp64, view, mode_override=mode_override)
+        self._draw_objects(mvp64, view, mode_override=mode_override,
+                           light_background=theme.LIGHT_VIEW)
         if parallel:
             GL.glDepthFunc(GL.GL_LEQUAL)
         self._draw_image_planes(mvp)

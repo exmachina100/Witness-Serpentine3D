@@ -1,3 +1,4 @@
+from pathlib import Path
 # PyInstaller spec for the macOS .app bundle (Apple Silicon / arm64).
 # Build (from this directory, in a venv with serpentine3d + pyinstaller):
 #   pyinstaller --clean -y serp3d.spec
@@ -15,7 +16,10 @@ a = Analysis(
     ["serp3d_entry.py"],
     pathex=[],
     binaries=binaries,
-    datas=[],
+    # The bundled Witness faces (Inter, JetBrains Mono; OFL), which the
+    # interface asks for by name.
+    datas=[(str(Path(SPECPATH).parents[1] / "serpentine3d" / "ui" / "fonts"),
+            "serpentine3d/ui/fonts")],
     hiddenimports=[],
     excludes=[
         "tkinter",

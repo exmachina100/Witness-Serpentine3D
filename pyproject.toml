@@ -74,5 +74,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["serpentine3d*"]
 
+# The bundled Witness faces and their licences.
+[tool.setuptools.package-data]
+"serpentine3d.ui" = ["fonts/*.ttf", "fonts/*.txt"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

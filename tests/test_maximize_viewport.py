@@ -17,7 +17,8 @@ from serpentine3d.app import MainWindow
 
 @pytest.fixture
 def win(_qapp):
-    w = MainWindow()                       # a fresh install opens in quad
+    w = MainWindow()
+    w.set_view_layout("quad")      # Split: the four panes these tests use
     yield w
     w.close()
 

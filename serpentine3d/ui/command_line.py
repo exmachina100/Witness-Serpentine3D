@@ -173,7 +173,8 @@ class CommandLine(QWidget):
         self._hist_pos = 0
         self.suggestion_anchor = self
 
-        mono = QFont("monospace")
+        # The Witness command line: JetBrains Mono, bundled.
+        mono = QFont(theme.WITNESS_MONO if theme.load_fonts() else "monospace")
         mono.setStyleHint(QFont.StyleHint.TypeWriter)
 
         self.echo_view = _EchoView()
