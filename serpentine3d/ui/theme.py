@@ -582,9 +582,41 @@ def saved_theme() -> str:
     return name if name in PALETTES else DEFAULT_THEME
 
 
+def palette_for(name: str | None = None):
+    """The theme as a QPalette, so that nothing falls back on Qt's or the
+    system's own colours: no blue selection, focus ring, link or default
+    button in a list, menu, message box or file dialog."""
+    from PySide6.QtGui import QColor, QPalette
+    pal = PALETTES.get(name or THEME, PALETTES[DEFAULT_THEME])
+    c = {k: QColor(v) for k, v in pal.items() if str(v).startswith("#")}
+    R = QPalette.ColorRole
+    palette = QPalette()
+    for group in (QPalette.ColorGroup.Active, QPalette.ColorGroup.Inactive,
+                  QPalette.ColorGroup.Disabled):
+        quiet = group == QPalette.ColorGroup.Disabled
+        text = c["tx3"] if quiet else c["tx"]
+        for role, colour in (
+                (R.Window, c["bg"]), (R.WindowText, text),
+                (R.Base, c["sf2"]), (R.AlternateBase, c["sf"]),
+                (R.Text, text), (R.PlaceholderText, c["tx3"]),
+                (R.Button, c["sf"]), (R.ButtonText, text),
+                (R.BrightText, c["on_acc"]),
+                (R.ToolTipBase, c["sf2"]), (R.ToolTipText, c["tx"]),
+                (R.Highlight, c["acc_soft"]), (R.HighlightedText, c["tx"]),
+                (R.Link, c["acc_text"]), (R.LinkVisited, c["acc_text"]),
+                (R.Light, c["sf2"]), (R.Midlight, c["sf3"]),
+                (R.Mid, c["bd2"]), (R.Dark, c["bd2"]), (R.Shadow, c["bd"])):
+            palette.setColor(group, role, colour)
+        if hasattr(R, "Accent"):            # Qt 6.6: the system accent
+            palette.setColor(group, R.Accent, c["acc"])
+    return palette
+
+
 def apply_theme(app, name: str | None = None) -> None:
     """Put a theme (the saved one when no name) on the whole application."""
-    app.setStyleSheet(set_theme(name or saved_theme()))
+    qss = set_theme(name or saved_theme())
+    app.setPalette(palette_for(THEME))
+    app.setStyleSheet(qss)
 
 
 set_theme(saved_theme())

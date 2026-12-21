@@ -48,18 +48,23 @@ PRESETS: dict[str, dict] = {
 KEYS = tuple(PRESETS["witness"])
 LABELS = {"witness": "Witness (Rhino style)", "blender": "Blender",
           "custom": "Custom"}
-DEFAULT = "witness"
+DEFAULT = "blender"   # new installs navigate as in Blender
 STEP = math.radians(15.0)
 
 
+def _default() -> str:
+    from ..utils.config import default_navigation
+    return default_navigation()
+
+
 def preset_name(cfg) -> str:
-    name = cfg.get("mouse", "preset", default=DEFAULT) if cfg else DEFAULT
-    return name if name in LABELS else DEFAULT
+    name = cfg.get("mouse", "preset", default=None) if cfg else None
+    return name if name in LABELS else _default()
 
 
 def setting(cfg, key: str):
     """The value of `key`: as set, else the preset's."""
-    base = PRESETS.get(preset_name(cfg), PRESETS[DEFAULT])
+    base = PRESETS.get(preset_name(cfg), PRESETS[_default()])
     if cfg is None:
         return base[key]
     value = cfg.get("mouse", key, default=None)

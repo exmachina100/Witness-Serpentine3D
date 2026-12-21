@@ -282,11 +282,71 @@ def test_the_text_tabs_are_gone_from_the_top(stage_win):
         assert gone not in texts
 
 
-def test_history_sits_under_the_view_toolbar(stage_win):
+def test_history_stands_over_the_command_line(stage_win):
     stage = stage_win.stage
     stage.place()
-    assert stage.history.y() >= stage.views.geometry().bottom()
-    assert stage.history.y() < stage.view_rect().top() + 140
+    assert stage.history.geometry().bottom() < stage.command.y()
+    assert stage.history.y() > stage.view_rect().bottom() - 160
+
+
+def test_the_stack_grows_up_from_the_command_line(stage_win):
+    """Nearest what you type: the prompt; above it the history."""
+    stage = stage_win.stage
+    stage_win.run_command("loft")
+    stage.sync_bars()
+    stage.place()
+    prompt, command = stage.prompt.geometry(), stage.command.geometry()
+    assert 0 <= command.top() - prompt.bottom() <= 8
+    assert stage.history.geometry().bottom() <= prompt.top()
+    # the prompt's text starts where the typed text starts
+    line = stage_win.command_line.input
+    start = line.mapTo(stage.canvas, line.rect().topLeft()).x()
+    assert abs(prompt.left() - start) <= 4
+    stage_win.command_line.cancelled.emit()
+
+
+def test_a_long_question_wraps_upward_not_off_the_side(stage_win):
+    stage = stage_win.stage
+    stage.prompt.ask.setText(" ".join(["Option"] * 60))
+    stage.prompt.ask.show()
+    stage.prompt.show()
+    stage.place()
+    assert stage.prompt.height() > 2 * stage.prompt.ask.fontMetrics().height()
+    assert stage.prompt.geometry().bottom() <= stage.command.y()
+
+
+def test_news_lines_stack_with_the_newest_nearest(stage_win):
+    stage = stage_win.stage
+    bar = stage_win.statusBar()
+    bar.showMessage("Saved.")
+    bar.showMessage("Autosaved.")
+    assert stage.prompt.news.text() == "Autosaved."
+    assert stage.prompt.earlier.text() == "Saved."
+    news, earlier = stage.prompt.news, stage.prompt.earlier
+    assert earlier.y() < news.y()
+
+
+def test_the_column_keeps_no_tools(stage_win):
+    from serpentine3d.ui.tool_palette import ToolPalette
+    side = stage_win.stage.side
+    assert side.findChildren(ToolPalette) == []
+    assert "Properties" in side.sections and "Layers" in side.sections
+    assert set(side.mode_tabs) == {"model", "review"}
+
+
+def test_copilot_and_console_stand_by_the_command_line(stage_win):
+    stage = stage_win.stage
+    stage.place()
+    calls = stage.calls.geometry()
+    assert stage.side.copilot.parentWidget() is stage.calls
+    assert stage.side.console.parentWidget() is stage.calls
+    assert calls.left() >= stage.command.geometry().right()
+    assert abs(calls.center().y() - stage.command.geometry().center().y()) <= 4
+    stage.set_console(True)
+    stage.place()
+    assert stage.calls.isVisible()
+    assert stage.calls.geometry().bottom() <= stage.view_rect().bottom()
+    stage.set_console(False)
 
 
 def test_the_capsule_is_the_left_rail(stage_win):
@@ -328,3 +388,12 @@ def test_the_pane_menu_entries_carry_icons(stage_win):
     for name in ("Perspective", "Top", "Shaded", "Zebra", "Zoom Extents",
                  "Four Viewports"):
         assert not texts[name].icon().isNull(), name
+
+
+def test_the_stage_style_sheet_parses():
+    """A stray brace drops every rule after it: the figure loses its size
+    and the command line gets a box."""
+    from serpentine3d.ui.stage import _qss
+    qss = _qss()
+    assert qss.count("{") == qss.count("}")
+    assert "}}" not in qss and "{{" not in qss

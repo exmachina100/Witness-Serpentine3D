@@ -22,8 +22,7 @@ def _cl():
 
 
 def _offered(cl):
-    return [cl.suggestions.item(i).text()
-            for i in range(cl.suggestions.count())]
+    return cl.offered()
 
 
 # ------------------------------------------------- filling in what you meant
@@ -98,8 +97,23 @@ def test_the_matches_are_offered_as_a_list():
     QTest.keyClicks(cl.input, "deta")
     assert not cl.suggestions.isHidden()
     assert _offered(cl)[0] == "detail"
-    assert cl.suggestions.currentRow() == 0, "the guess is the highlighted row"
+    assert cl.current_rank() == 0, "the guess is the highlighted row"
     assert "detailmode" in _offered(cl)
+
+
+def test_the_best_match_stands_next_to_the_input_and_the_rest_grow_up():
+    cl = _cl()
+    cl.resize(400, 300)
+    cl.show()
+    QTest.keyClicks(cl.input, "deta")
+    last = cl.suggestions.count() - 1
+    assert cl.suggestions.item(last).text() == "detail"
+    assert cl.suggestions.currentRow() == last
+    top = cl.suggestions.visualItemRect(cl.suggestions.item(0)).top()
+    foot = cl.suggestions.visualItemRect(cl.suggestions.item(last)).top()
+    assert foot > top
+    assert cl.suggestions.geometry().bottom() <= \
+        cl.input.mapTo(cl.window(), cl.input.rect().topLeft()).y()
 
 
 def test_a_prefix_that_matches_nothing_offers_nothing():
@@ -144,19 +158,22 @@ def test_clicking_a_suggestion_runs_it():
     cl.submitted.connect(ran.append)
     QTest.keyClicks(cl.input, "deta")
     wanted = _offered(cl)[2]
-    cl.suggestions.itemClicked.emit(cl.suggestions.item(2))
+    cl.suggestions.itemClicked.emit(cl.suggestions.item(cl.row_of(2)))
     assert ran == [wanted]
 
 
 # --------------------------------------------------- walking through them
 
-def test_down_walks_the_list_while_it_is_open():
+def test_up_walks_up_the_list_and_down_comes_back():
+    """The best match is at the foot, so Up goes on to the next one."""
     cl = _cl()
     QTest.keyClicks(cl.input, "deta")
-    second = _offered(cl)[1]
-    QTest.keyClick(cl.input, Qt.Key.Key_Down)
+    first, second = _offered(cl)[:2]
+    QTest.keyClick(cl.input, Qt.Key.Key_Up)
     assert cl.input.text() == second
-    assert cl.suggestions.currentRow() == 1
+    assert cl.current_rank() == 1
+    QTest.keyClick(cl.input, Qt.Key.Key_Down)
+    assert cl.input.text() == first
 
 
 def test_up_and_down_still_walk_the_history_at_an_empty_prompt():

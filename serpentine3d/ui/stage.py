@@ -111,6 +111,11 @@ def _qss() -> str:
         f"QPushButton#stageTab:disabled {{ color: {t('tx3')}; }}"
         f"QLabel#stageFile {{ color: {t('tx')}; font-size: 13px; }}"
         f"QLabel#stageQuiet {{ color: {t('tx3')}; }}"
+        "QToolButton#stageCall { background: transparent; border: none; }"
+        f"QToolButton#stageCall:hover {{ background: {_tint(t('tx'), 14)}; }}"
+        f"QToolButton#stageCall:checked {{ background: {_tint(t('acc'), 26)}; }}"
+        f"QLabel#stageEarlier {{ color: {_tint(t('tx3'), 140)};"
+        " font-size: 11px; }"
         f"QLabel#stageFigure {{ color: {t('tx')}; font-size: 76px;"
         " font-weight: 200; }"
         f"QLabel#stageDetail {{ color: {t('tx')}; font-size: 13px; }}"
@@ -247,25 +252,41 @@ class IconBar(_Overlay):
             button.setChecked(on)
 
 
+EARLIER_LINES = 2          # earlier news kept above the latest
+EARLIER_SECONDS = 12.0     # and for how long
+
+
 class PromptLine(_Overlay):
-    """Over the command line: what the running command asks, its options
-    and answers as plain links, and the app's short news on the right."""
+    """Stands on the command line and grows upward, the most relevant line
+    nearest what you type: at the foot what the running command asks (its
+    options and answers as plain links), above it the latest news, above
+    that, fainter, the news before it."""
 
     def __init__(self, window, parent):
-        super().__init__(parent, spacing=12)
+        super().__init__(parent, spacing=0)
         self.setObjectName("stagePrompt")
         self.window = window
+        col = QVBoxLayout()
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(2)
+        self.earlier = QLabel("")
+        self.earlier.setObjectName("stageEarlier")
+        self.earlier.setTextFormat(Qt.TextFormat.PlainText)
+        self.news = QLabel("")
+        self.news.setObjectName("stageQuiet")
         self.ask = QLabel("")
         self.ask.setObjectName("stageAsk")
         self.ask.setTextFormat(Qt.TextFormat.RichText)
+        self.ask.setWordWrap(True)          # long options wrap upward
         self.ask.setTextInteractionFlags(
             Qt.TextInteractionFlag.LinksAccessibleByMouse)
         self.ask.linkActivated.connect(self._link)
-        self.news = QLabel("")
-        self.news.setObjectName("stageQuiet")
-        self.news.setFont(theme.label_font(self.news.font(), 7.5))
-        self.row.addWidget(self.ask, 1)
-        self.row.addWidget(self.news, 0, Qt.AlignmentFlag.AlignRight)
+        for label in (self.earlier, self.news, self.ask):
+            label.setAlignment(Qt.AlignmentFlag.AlignLeft
+                               | Qt.AlignmentFlag.AlignBottom)
+            col.addWidget(label)
+        self.row.addLayout(col, 1)
+        self._past: list[tuple[str, float]] = []
         self._key = None
 
     def text_for(self, view) -> str:
@@ -299,15 +320,30 @@ class PromptLine(_Overlay):
             view = cm.running_from(self.window.processor)
         except Exception:  # noqa: BLE001 - a prompt must never break the app
             view = None
-        key = (view, self.news.text())
+        import time
+        now = time.monotonic()
+        self._past = [(m, t) for m, t in self._past
+                      if now - t < EARLIER_SECONDS][:EARLIER_LINES]
+        earlier = "\n".join(m for m, _t in reversed(self._past))
+        key = (view, self.news.text(), earlier)
         if key == self._key:
             return False
         self._key = key
         self.ask.setText(self.text_for(view))
-        self.setVisible(bool(self.ask.text() or self.news.text()))
+        self.earlier.setText(earlier)
+        for label in (self.earlier, self.news, self.ask):
+            label.setVisible(bool(label.text()))
+        self.setVisible(bool(self.ask.text() or self.news.text() or earlier))
         return True
 
     def say(self, message: str) -> None:
+        """The latest news goes nearest the command line; what it replaces
+        moves up a line and fades out after a while."""
+        import time
+        old = self.news.text()
+        if old and old != message:
+            self._past.insert(0, (old, time.monotonic()))
+            del self._past[EARLIER_LINES:]
         self.news.setText(message)
         self.refresh()
 
@@ -415,7 +451,9 @@ class SidePanel(QFrame):
         box.setContentsMargins(22, 16, 18, 16)
         box.setSpacing(0)
 
-        # Model or Review, and the two things you call up: Copilot, Console.
+        # Model or Review. The tools are on the rail and in the Library, so
+        # the column keeps no tools of its own. Copilot and Console are made
+        # here, but the stage stands them by the command line.
         head = QHBoxLayout()
         head.setSpacing(0)
         self.mode_group = QButtonGroup(self)
@@ -438,35 +476,17 @@ class SidePanel(QFrame):
                            active_color=theme.tok("acc")),
             "Console", "Console")
         self.console.setCheckable(True)
-        head.addWidget(self.copilot)
-        head.addWidget(self.console)
         box.addLayout(head)
         box.addSpacing(10)
 
         self.pages = QStackedWidget()
         box.addWidget(self.pages, 1)
 
-        # Model: the tools, then the panels.
+        # Model: the panels (Properties, Layers).
         model = QWidget()
         mbox = QVBoxLayout(model)
         mbox.setContentsMargins(0, 0, 0, 0)
         mbox.setSpacing(0)
-        from .tool_palette import ToolPalette
-        self.palette = ToolPalette(TOOL_GROUPS, window.run_command, model,
-                                   columns=3, labelled=True,
-                                   headings=TOOL_FAMILIES)
-        tools = QScrollArea()
-        tools.setWidget(self.palette)
-        tools.setWidgetResizable(False)
-        tools.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        tools.setFrameShape(QFrame.Shape.NoFrame)
-        tools.setSizePolicy(QSizePolicy.Policy.Preferred,
-                            QSizePolicy.Policy.Preferred)
-        self.tools = tools
-        mbox.addWidget(tools)
-        self.palette.columnsChanged.connect(lambda _c: self._fit_tools())
-        mbox.addSpacing(6)
-        mbox.addWidget(_rule())
 
         # Panels, folded: one line each; one open at a time.
         self.sections: dict[str, tuple[QPushButton, QWidget]] = {}
@@ -511,7 +531,6 @@ class SidePanel(QFrame):
         self._timer.timeout.connect(self._sync_actions)
         self._timer.start()
         self._sync_actions()
-        QTimer.singleShot(0, self._fit_tools)
 
     # -- pieces -----------------------------------------------------------
     def _icon_button(self, icon, name, tip) -> QToolButton:
@@ -553,22 +572,12 @@ class SidePanel(QFrame):
             body.setVisible(on)
         if hasattr(self, "_spacer"):
             self._spacer.setVisible(title is None)
-        self._fit_tools()
 
     def open_section_name(self) -> str | None:
         for name, (button, _body) in self.sections.items():
             if button.isChecked():
                 return name
         return None
-
-    def _fit_tools(self) -> None:
-        """The tools take their own height, less when a panel is open."""
-        hint = self.palette.sizeHint()
-        cap = hint.height()
-        if self.open_section_name() is not None:
-            cap = min(cap, max(160, self.height() // 3))
-        self.tools.setFixedHeight(cap + 2)
-        self.tools.setMinimumWidth(min(hint.width(), SIDE_WIDTH - 40))
 
     def set_mode(self, mode: str) -> None:
         self.mode_tabs[mode].setChecked(True)
@@ -593,10 +602,6 @@ class SidePanel(QFrame):
 
     def _cancel(self) -> None:
         self.window.command_line.cancelled.emit()
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        self._fit_tools()
 
 
 class Stage(QWidget):
@@ -670,6 +675,14 @@ class Stage(QWidget):
         self.prompt.hide()
         self.status = self.prompt.news
         self.toggles = self._toggles(self.canvas)
+        # Copilot and Console open the drawer under the view, so they stand
+        # at the foot, at the end of the command line.
+        self.calls = _Overlay(self.canvas, spacing=2)
+        for button in (self.side.copilot, self.side.console):
+            button.setObjectName("stageCall")
+            button.setParent(self.calls)
+            self.calls.row.addWidget(button)
+        self.calls.fit()
         self.history = getattr(window, "history_strip", None)
         if self.history is not None:
             self.history.floating = True
@@ -988,12 +1001,6 @@ class Stage(QWidget):
         mid = r.left() + (r.width() - self.views.width()) // 2
         mid = max(mid, self.file_row.geometry().right() + 24)
         self.views.move(mid, top - 4)
-        if self.history is not None:
-            hw = max(260, min(560, r.width() - 2 * 300))
-            self.history.setFixedWidth(hw)
-            centre = self.views.x() + self.views.width() // 2
-            self.history.move(centre - hw // 2,
-                              self.views.geometry().bottom() + 4)
         # Down the right edge, a quarter of the way down the view.
         self.displays.fit()
         self.displays.move(right - self.displays.width() + 6,
@@ -1008,14 +1015,40 @@ class Stage(QWidget):
             self.command.setFixedWidth(width)
             self.command.move(r.left() + (r.width() - width) // 2,
                               bottom - self.command.height())
-        self.prompt.setFixedWidth(width)
-        self.prompt.fit()
-        self.prompt.setFixedWidth(width)
-        base = self.command.y() if self.command.isVisible() else bottom
-        self.prompt.move(self.command.x(), base - self.prompt.height() - 2)
+        # Up from the command line: the prompt (nearest), then the history.
+        # The prompt's text starts where the typed text starts.
+        line = self.window.command_line.input
+        if self.command.isVisible():
+            base = self.command.y()
+            start = max(self.command.x(),
+                        line.mapTo(self.canvas, QPoint(0, 0)).x() + 2)
+        else:
+            base = bottom
+            start = self.command.x()
+        span = self.command.x() + width - start
+        self.prompt.setFixedWidth(span)
+        self.prompt.setFixedHeight(self.prompt.heightForWidth(span)
+                                   if self.prompt.hasHeightForWidth()
+                                   else self.prompt.sizeHint().height())
+        self.prompt.move(start, base - self.prompt.height() - 4)
+        stack = (self.prompt.y() - 4 if self.prompt.isVisible() else base - 2)
+        if self.history is not None:
+            hw = max(260, min(560, r.width() - 2 * 300))
+            self.history.setFixedWidth(hw)
+            self.history.move(r.left() + (r.width() - hw) // 2,
+                              stack - self.history.height())
+        # Copilot and Console at the end of the command line.
+        self.calls.fit()
+        if self.command.isVisible():
+            self.calls.move(self.command.geometry().right() + 10,
+                            self.command.y()
+                            + (self.command.height() - self.calls.height()) // 2)
+        else:
+            self.calls.move(r.left() + (r.width() + width) // 2 + 10,
+                            bottom - self.calls.height() + 6)
         for overlay in (self.file_row, self.views, self.displays,
                         self.toggles, self.figure, self.command,
-                        self.prompt, self.history):
+                        self.prompt, self.history, self.calls):
             if overlay is not None:
                 overlay.raise_()
 

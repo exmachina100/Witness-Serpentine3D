@@ -7,6 +7,10 @@ import os
 # Most tests pin the classic window (toolbars and docks); the Witness
 # stage has its own tests, which ask for it (tests/test_stage.py).
 os.environ.setdefault("SERP3D_SHELL", "classic")
+# New installs navigate as in Blender; the older tests drive the mouse the
+# Rhino way, so they pin that preset. tests/test_navigation_presets.py
+# checks the real default.
+os.environ.setdefault("SERP3D_NAV_PRESET", "witness")
 if "QT_QPA_PLATFORM" not in os.environ:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     # Offscreen still reaches the display's GL driver through GLX. With a

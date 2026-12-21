@@ -19,8 +19,16 @@ before the fork are kept as they were written, under the old name.
   history strip under them. The display modes are icons on the right edge.
   The prompt of the running tool stands above the command line. The pane
   menu has icons.
-- **Navigation presets.** Settings › Navigation has Witness (Rhino style,
-  the default) and Blender: middle-button orbit, right-click menu, number-pad
+- **The foot of the view.** Text stands on the command line and grows
+  upward: the running tool's prompt nearest, then the latest news, earlier
+  news, and the history strip. Typed command names list above the line with
+  the best match nearest. Copilot and Console sit at the end of the command
+  line, by the drawer they open. The right column has no tools of its own.
+- **No stray blue.** The app's palette follows the theme, so selections,
+  links and dialogs no longer show Qt's or Windows' blue.
+- **Navigation presets.** Settings › Navigation has Blender (the
+  default; saved settings move to it once) and Witness (Rhino style).
+  Blender: middle-button orbit, right-click menu, number-pad
   views, Ctrl/Shift + wheel pan, orbit around the selection or the cursor,
   and 3-button and number-pad emulation.
 - **Review mode** shows the selection's measure, analysis modes, Copilot

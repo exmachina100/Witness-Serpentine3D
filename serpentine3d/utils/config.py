@@ -77,7 +77,10 @@ SHORTCUTS_ADDED_IN = {2: ("Backspace",)}
 
 DEFAULTS = {
     "mouse": {
-        "orbit_button": "right",       # middle | right; right as in Rhino
+        # Settings › Navigation (ui/navigation.py): the preset, and any
+        # setting changed from it. Blender's is the default.
+        "preset": "blender",
+        "orbit_button": "middle",      # middle | right; middle as in Blender
         "invert_scroll": False,
         "orbit_speed": 1.0,
         "zoom_speed": 1.0,
@@ -168,12 +171,28 @@ DEFAULTS = {
 }
 
 
+def default_navigation() -> str:
+    """The navigation preset a new install starts on: Blender's.
+    SERP3D_NAV_PRESET names another; the test suite pins "witness", the
+    Rhino-style mouse its older tests were written for, as it pins the
+    classic window with SERP3D_SHELL."""
+    name = os.environ.get("SERP3D_NAV_PRESET", "blender")
+    return name if name in ("witness", "blender") else "blender"
+
+
+def _start_navigation(mouse: dict) -> None:
+    name = default_navigation()
+    mouse["preset"] = name
+    mouse["orbit_button"] = "right" if name == "witness" else "middle"
+
+
 class Config:
     def __init__(self, path: str | None = None):
         if path is None:
             path = os.environ.get("SERP3D_CONFIG", CONFIG_PATH)
         self.path = path
         self.data = copy.deepcopy(DEFAULTS)
+        _start_navigation(self.data.setdefault("mouse", {}))
         self.load()
 
     def load(self):
@@ -183,6 +202,17 @@ class Config:
         except (OSError, ValueError):
             return
         _merge(self.data, stored)
+        if "preset" not in (stored.get("mouse") or {}):
+            # Saved before navigation presets: a file then held every
+            # default, Rhino's right-button orbit among them. Navigation
+            # starts from the Blender preset now; speeds, inversion and
+            # chords stay as they were.
+            mouse = self.data.setdefault("mouse", {})
+            for key in ("orbit_button", "rmb_click", "orbit_around",
+                        "zoom_to_cursor", "wheel_pan", "numpad",
+                        "emulate_3button", "emulate_numpad"):
+                mouse.pop(key, None)
+            _start_navigation(mouse)
         shortcuts = stored.get("shortcuts", {}) or {}
         version = stored.get("shortcut_defaults_version", 0)
         if version < SHORTCUT_DEFAULTS_VERSION:

@@ -16,12 +16,19 @@ K = Qt.KeyboardModifier
 PAD = K.KeypadModifier
 
 
+@pytest.fixture(autouse=True)
+def _real_default(monkeypatch):
+    """These tests check the real default, not the suite's pinned one."""
+    monkeypatch.delenv("SERP3D_NAV_PRESET", raising=False)
+
+
 @pytest.fixture
 def cfg(tmp_path):
     return Config(path=str(tmp_path / "settings.json"))
 
 
-def test_an_old_configuration_keeps_the_rhino_behaviour(cfg):
+def test_the_witness_preset_is_rhino_style(cfg):
+    nav.apply_preset(cfg, "witness")
     assert nav.preset_name(cfg) == "witness"
     assert nav.setting(cfg, "orbit_button") == "right"
     assert nav.setting(cfg, "rmb_click") == "enter"
@@ -77,6 +84,7 @@ def test_the_pad_turns_in_fifteen_degree_steps(cfg):
 
 
 def test_no_view_keys_without_the_setting_and_the_number_row_only_emulated(cfg):
+    nav.apply_preset(cfg, "witness")
     assert nav.key_action(cfg, Qt.Key.Key_7, PAD, True) is None
     nav.apply_preset(cfg, "blender")
     assert nav.key_action(cfg, Qt.Key.Key_7, K.NoModifier, False) is None
@@ -111,7 +119,7 @@ def win(_qapp, monkeypatch):
     w.show()
     QApplication.processEvents()
     yield w
-    nav.apply_preset(w.cfg, "witness")
+    nav.apply_preset(w.cfg, "blender")
     w.mark_saved()
     w.close()
 
@@ -153,6 +161,7 @@ def test_ctrl_wheel_pans_in_the_blender_preset(win):
 
 
 def test_the_wheel_still_zooms_in_the_witness_preset(win):
+    nav.apply_preset(win.cfg, "witness")
     view = win.active_viewport
     distance = view.camera.distance
     event = QWheelEvent(QPointF(200, 200), QPointF(200, 200), QPoint(0, 0),
@@ -165,15 +174,19 @@ def test_the_wheel_still_zooms_in_the_witness_preset(win):
 
 def test_the_orbit_button_follows_the_preset(win):
     view = win.active_viewport
+    assert view._nav_button() == Qt.MouseButton.MiddleButton  # the default
+    nav.apply_preset(win.cfg, "witness")
     assert view._nav_button() == Qt.MouseButton.RightButton
-    nav.apply_preset(win.cfg, "blender")
-    assert view._nav_button() == Qt.MouseButton.MiddleButton
 
 
 def test_the_settings_page_switches_presets(win):
     from serpentine3d.ui.settings_dialog import SettingsDialog
     dialog = SettingsDialog(win)
     try:
+        nav.apply_preset(win.cfg, "witness")
+        dialog.close()
+        dialog = SettingsDialog(win)
+        assert dialog.nav_preset.currentData() == "witness"
         index = dialog.nav_preset.findData("blender")
         dialog.nav_preset.setCurrentIndex(index)
         assert dialog.rb_middle.isChecked()
@@ -187,3 +200,33 @@ def test_the_settings_page_switches_presets(win):
         assert win.cfg.get("mouse", "preset") == "custom"
     finally:
         dialog.close()
+
+
+def test_a_new_install_navigates_as_in_blender(cfg):
+    assert nav.preset_name(cfg) == "blender"
+    assert nav.setting(cfg, "orbit_button") == "middle"
+    assert nav.setting(cfg, "rmb_click") == "menu"
+    assert nav.setting(cfg, "numpad") is True
+
+
+def test_a_file_saved_before_presets_starts_on_blender(tmp_path):
+    """Old files held every default, Rhino's right button among them."""
+    import json
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps({"mouse": {
+        "orbit_button": "right", "orbit_speed": 1.5, "invert_scroll": True}}))
+    cfg = Config(path=str(path))
+    assert nav.preset_name(cfg) == "blender"
+    assert nav.setting(cfg, "orbit_button") == "middle"
+    assert cfg.get("mouse", "orbit_speed") == 1.5       # speeds stay
+    assert cfg.get("mouse", "invert_scroll") is True
+
+
+def test_a_chosen_preset_survives_a_restart(tmp_path):
+    path = str(tmp_path / "settings.json")
+    cfg = Config(path=path)
+    nav.apply_preset(cfg, "witness")
+    cfg.save()
+    again = Config(path=path)
+    assert nav.preset_name(again) == "witness"
+    assert nav.setting(again, "orbit_button") == "right"

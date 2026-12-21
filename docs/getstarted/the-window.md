@@ -8,21 +8,18 @@ The view fills the window. The controls lie on it.
 |---|---|
 | Top left | The W mark (About), the file name, the menus as icons. |
 | Top centre | View icons in groups: projection; the six sides; one pane, four panes, maximize; zoom extents. Hover for the name. **···** opens the view menu. |
-| Under the views | The history strip. Click a step to go to it. |
 | Left edge | The tool rail: the count of the selection, then the tools for it, as icons. **⋯** shows more. **+** opens the Library of all tools. |
 | Right edge | Display icons: Shaded, Wire, Ghosted; Zebra, Curvature, Draft; Technical, Rendered, Raytraced; Anaglyph. |
 | Bottom left | The selection: the count, the kind, the measure. |
-| Bottom centre | The prompt of the running tool, its options and short news, then the command line. |
+| Bottom centre | The command line. Above it, from the line up: the prompt of the running tool and its options, the latest news, earlier news (faint), the history strip. Click a step to go to it. Command names you type are listed above the line, the best match nearest. |
+| End of the command line | **Copilot** and **Console**. Each opens the drawer under the view. |
 | Bottom right | Grid, Snap, Ortho. **···** opens each object snap. |
 
 ## The column
 
-1. **Model / Review.** Model shows the tools. Review shows the cards: measure, analysis, Copilot, layers.
-2. **Tools.** Click a family name to open it. Click a tool to start it.
-3. **Properties, Layers.** Each is one line until you click it. One opens at a time. Layers has a Sheets tab.
-4. **The card.** The running tool and its prompt. **Done** ends the tool. **Cancel** stops it.
-
-The Copilot icon and the console icon are at the top of the column. The console is a drawer under the view: history, script and Copilot.
+1. **Model / Review.** Model shows Properties and Layers. Review shows the cards: measure, analysis, Copilot, layers. The tools are on the left rail and in the Library (**+**).
+2. **Properties, Layers.** Each is one line until you click it. One opens at a time. Layers has a Sheets tab.
+3. **The card.** The running tool and its prompt. **Done** ends the tool. **Cancel** stops it.
 
 ## Four panes
 
@@ -44,8 +41,8 @@ Set the environment variable `SERP3D_SHELL=classic` to use the toolbars and dock
 
 | Preset | Orbit | Pan | Zoom | Right click |
 |---|---|---|---|---|
-| Witness (default) | Right drag | Shift + right drag | Wheel, Ctrl + right drag | Enter: repeat the last command |
-| Blender | Middle drag | Shift + middle drag | Wheel, Ctrl + middle drag | Open the menu |
+| Blender (default) | Middle drag | Shift + middle drag | Wheel, Ctrl + middle drag | Open the menu |
+| Witness | Right drag | Shift + right drag | Wheel, Ctrl + right drag | Enter: repeat the last command |
 
 The Blender preset also gives:
 

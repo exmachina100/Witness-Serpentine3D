@@ -196,7 +196,8 @@ class CommandLine(QWidget):
             "Command")
 
         # The other matches, listed above the input because the command line
-        # lives at the bottom of the window. It takes no focus: every keystroke
+        # lives at the bottom of the window: the best one in the bottom row,
+        # next to what you type, the rest growing upward. It takes no focus: every keystroke
         # still belongs to the box, which is where you are looking.
         self.suggestions = QListWidget(self)
         self.suggestions.setFont(mono)
@@ -438,8 +439,8 @@ class CommandLine(QWidget):
         if not matches:
             self.suggestions.hide()
             return
-        self.suggestions.addItems(matches[:MAX_SUGGESTIONS])
-        self.suggestions.setCurrentRow(0)
+        self.suggestions.addItems(list(reversed(matches[:MAX_SUGGESTIONS])))
+        self.suggestions.setCurrentRow(self.row_of(0))
         self._place_suggestions()
         if fill and resolve(prefix) is None:
             self.input.setText(matches[0])
@@ -471,6 +472,22 @@ class CommandLine(QWidget):
         self.suggestions.raise_()
         self.suggestions.show()
 
+    # The list stands on the input, best match at the foot: rank 0 is the
+    # bottom row. These turn a rank (0 = best) into a row and back.
+    def row_of(self, rank: int) -> int:
+        return self.suggestions.count() - 1 - rank
+
+    def current_rank(self) -> int:
+        return self.suggestions.count() - 1 - self.suggestions.currentRow()
+
+    def offered(self) -> list[str]:
+        """The matches on offer, best first."""
+        return [self.suggestions.item(self.row_of(i)).text()
+                for i in range(self.suggestions.count())]
+
+    def _use_rank(self, rank: int):
+        self._use_row(self.row_of(rank))
+
     def _use_row(self, row: int):
         """Put a whole name in the box — no selected tail, it was chosen."""
         self.suggestions.setCurrentRow(row)
@@ -497,23 +514,24 @@ class CommandLine(QWidget):
         if self.suggestions.isHidden() or not self.suggestions.count():
             self._offer(self.input.text().strip(), fill=False)
             if self.suggestions.count():
-                self._use_row(0)
+                self._use_rank(0)
             return
-        self._use_row((self.suggestions.currentRow() + 1)
-                      % self.suggestions.count())
+        self._use_rank((self.current_rank() + 1) % self.suggestions.count())
 
     def _on_up(self):
         if self.suggestions.isHidden() or not self.suggestions.count():
             self.history_prev()
         else:
-            self._use_row(max(0, self.suggestions.currentRow() - 1))
+            # Up the list: away from the input, to the next match.
+            self._use_rank(min(self.current_rank() + 1,
+                               self.suggestions.count() - 1))
 
     def _on_down(self):
         if self.suggestions.isHidden() or not self.suggestions.count():
             self.history_next()
         else:
-            self._use_row(min(self.suggestions.currentRow() + 1,
-                              self.suggestions.count() - 1))
+            # Down the list: back toward the input and the best match.
+            self._use_rank(max(0, self.current_rank() - 1))
 
     def keyPressEvent(self, ev):
         if ev.key() == Qt.Key.Key_Escape:
