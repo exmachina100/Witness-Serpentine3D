@@ -91,3 +91,14 @@ def test_the_windows_build_installs_over_the_last_release():
     assert workflow.find("- name: Install over the last release") < \
         workflow.find("- name: Upload installer artifact"), (
         "an installer that fails over the last release must not ship")
+
+
+def test_the_first_release_installs_clean_instead_of_failing():
+    """A fork with no release yet still builds: with nothing to install
+    over, the new installer goes on alone and is self-tested."""
+    workflow = WORKFLOW.read_text()
+    body = workflow.split("- name: Install over the last release", 1)[1]
+    body = body.split("\n      - name:", 1)[0]
+    assert "No release to install over" not in body
+    assert "if ($last)" in body and "a clean install only" in body
+    assert r'"Programs\Witness Mini 3D"' in body, "the installer's folder"

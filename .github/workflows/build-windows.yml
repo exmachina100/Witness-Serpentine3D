@@ -79,15 +79,23 @@ jobs:
           $tags = gh release list --repo "${{ github.repository }}" --exclude-drafts --exclude-pre-releases --limit 20 --json tagName --jq '.[].tagName'
           if ($LASTEXITCODE -ne 0) { throw "Could not list releases" }
           $last = $tags | Where-Object { $_ -ne $this } | Select-Object -First 1
-          if (-not $last) { throw "No release to install over" }
-          gh release download $last --repo "${{ github.repository }}" --pattern WitnessMini3D-Setup-x86_64.exe --dir "$env:RUNNER_TEMP\last"
-          if ($LASTEXITCODE -ne 0) { throw "Could not download $last's installer" }
-          foreach ($setup in "$env:RUNNER_TEMP\last\WitnessMini3D-Setup-x86_64.exe",
-                             "packaging\windows\Output\WitnessMini3D-Setup-x86_64.exe") {
+          # The fork's first release has nothing before it: then this
+          # installer goes on a clean machine, and is self-tested the same.
+          $setups = @()
+          if ($last) {
+            gh release download $last --repo "${{ github.repository }}" --pattern WitnessMini3D-Setup-x86_64.exe --dir "$env:RUNNER_TEMP\last"
+            if ($LASTEXITCODE -ne 0) { throw "Could not download $last's installer" }
+            $setups += "$env:RUNNER_TEMP\last\WitnessMini3D-Setup-x86_64.exe"
+          } else {
+            Write-Host "::notice::No earlier release: a clean install only."
+            $last = "a clean machine"
+          }
+          $setups += "packaging\windows\Output\WitnessMini3D-Setup-x86_64.exe"
+          foreach ($setup in $setups) {
             $run = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
             if ($run.ExitCode -ne 0) { throw "$setup exited $($run.ExitCode)" }
           }
-          $app = Join-Path $env:LOCALAPPDATA "Programs\Serpentine3D"
+          $app = Join-Path $env:LOCALAPPDATA "Programs\Witness Mini 3D"
           Write-Host "$this over ${last}:"
           Get-ChildItem "$app\_internal\rhino3dm" | Format-Table Name, Length
           powershell -ExecutionPolicy Bypass -File packaging\windows\selftest.ps1 -Exe "$app\serp3d.exe"
