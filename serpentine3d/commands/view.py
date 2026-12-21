@@ -410,7 +410,7 @@ def cmd_spacemouse(ctx):
         state = "on" if cfg.get("spacemouse", "enabled",
                                 default=True) else "off"
         ctx.echo(f"SpaceMouse: {sm.status()}; navigation {state}. "
-                 "Sensitivity and inversion live in Settings > Mouse.")
+                 "Sensitivity and inversion live in Settings > Navigation.")
 
 
 @command("zoom", aliases=("z",), mutates=False, space="any")

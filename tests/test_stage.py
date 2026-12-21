@@ -69,11 +69,10 @@ def test_split_gives_the_panes_titles_and_one_view_has_none(stage_win):
     w = stage_win
     stage = w.stage
     assert w._primary_dock.titleBarWidget().height() == 0
-    stage.show_view("split")
+    stage.show_view("four")
     assert len(w.aux_docks) == 3
-    assert stage.views.tabs["split"].isChecked()
     assert w._primary_dock.titleBarWidget() is stage._primary_title
-    stage.show_view("perspective")
+    stage.show_view("single")
     assert w._primary_dock.titleBarWidget().height() == 0
 
 
@@ -126,7 +125,7 @@ def test_done_and_cancel_show_only_while_a_tool_runs(stage_win):
     assert side.done.isHidden()
 
 
-def test_short_status_news_shows_by_the_file_name(stage_win):
+def test_short_status_news_is_kept_short(stage_win):
     stage = stage_win.stage
     stage_win.statusBar().showMessage("Autosaved.")
     assert stage.status.text() == "Autosaved."
@@ -226,9 +225,106 @@ def test_an_update_notice_shows_on_the_stage(stage_win):
 
 def test_maximize_and_back_keeps_the_controls_right(stage_win):
     stage = stage_win.stage
-    stage.show_view("split")
+    stage.show_view("four")
     assert stage.split
     stage_win.toggle_maximized_viewport()
     assert not stage.split
     stage_win.toggle_maximized_viewport()
     assert stage.split
+
+
+
+# -- layout F: icon toolbars, the rail, the prompt line ------------------------
+
+def test_the_view_toolbar_is_icons_in_groups_with_names_on_hover(stage_win):
+    bar = stage_win.stage.views
+    keys = list(bar.buttons)
+    assert keys == ["perspective", "isometric", "top", "bottom", "front",
+                    "back", "right", "left", "single", "four", "maximize",
+                    "zoomextents"]
+    for button in bar.buttons.values():
+        assert button.text() == "" and not button.icon().isNull()
+        assert button.toolTip()
+    from PySide6.QtWidgets import QFrame
+    seps = [f for f in bar.findChildren(QFrame) if f.objectName() == "stageSep"]
+    assert len(seps) == 3
+
+
+def test_a_view_button_turns_the_active_pane_and_is_ticked(stage_win):
+    stage = stage_win.stage
+    stage.show_view("top")
+    stage_win.active_viewport.land_flight()     # the turn is animated
+    stage.sync_bars()
+    assert stage_win.active_viewport._view_name == "top"
+    assert stage.views.buttons["top"].isChecked()
+    assert not stage.views.buttons["perspective"].isChecked()
+
+
+def test_the_display_toolbar_stands_on_the_right_and_sets_the_mode(stage_win):
+    stage = stage_win.stage
+    bar = stage.displays
+    assert bar.vertical
+    assert list(bar.buttons)[:3] == ["shaded", "wireframe", "ghosted"]
+    stage.show_display("zebra")
+    assert stage_win.active_viewport.display_mode == "zebra"
+    assert bar.buttons["zebra"].isChecked()
+    stage.place()
+    view = stage.view_rect()
+    assert bar.geometry().right() > view.right() - 60
+    assert bar.y() > view.top() + 60          # down the edge, not the top
+
+
+def test_the_text_tabs_are_gone_from_the_top(stage_win):
+    from PySide6.QtWidgets import QPushButton
+    texts = {b.text() for b in stage_win.stage.canvas.findChildren(QPushButton)}
+    for gone in ("Top", "Front", "Right", "3D", "Split", "Shaded", "Wire",
+                 "Ghost", "Zebra"):
+        assert gone not in texts
+
+
+def test_history_sits_under_the_view_toolbar(stage_win):
+    stage = stage_win.stage
+    stage.place()
+    assert stage.history.y() >= stage.views.geometry().bottom()
+    assert stage.history.y() < stage.view_rect().top() + 140
+
+
+def test_the_capsule_is_the_left_rail(stage_win):
+    capsule = stage_win.capsule
+    assert capsule.rail and capsule.edge == "left" and capsule.upright
+    stage_win.run_command("sphere 0,0,0 5")
+    stage_win.run_command("selall")
+    capsule.refresh_now()
+    from PySide6.QtWidgets import QToolButton
+    buttons = [b for b in capsule.widget.findChildren(QToolButton)
+               if b.isVisibleTo(capsule.widget)]
+    names = [b.objectName() for b in buttons]
+    assert names[-1] == "capsulePlus"           # + at the foot
+    for b in buttons:
+        if b.objectName() == "capsuleMaker":
+            assert b.text() == "" and b.toolTip()
+
+
+def test_a_running_command_asks_by_the_command_line_not_on_the_rail(stage_win):
+    stage = stage_win.stage
+    stage_win.run_command("loft")
+    stage.sync_bars()
+    assert "Loft" in stage.prompt.ask.text()
+    assert stage.prompt.isVisibleTo(stage_win)
+    stage.place()
+    assert stage.prompt.geometry().bottom() <= stage.command.y()
+    stage_win.command_line.cancelled.emit()
+
+
+def test_short_news_shows_by_the_command_line(stage_win):
+    stage_win.statusBar().showMessage("Autosaved.")
+    assert stage_win.stage.prompt.news.text() == "Autosaved."
+    assert stage_win.stage.prompt.news.parentWidget() is stage_win.stage.prompt
+
+
+def test_the_pane_menu_entries_carry_icons(stage_win):
+    menu = stage_win._viewport_menu(stage_win.active_viewport)
+    texts = {a.text(): a for a in menu.actions() if a.text()}
+    for name in ("Perspective", "Top", "Shaded", "Zebra", "Zoom Extents",
+                 "Four Viewports"):
+        assert not texts[name].icon().isNull(), name

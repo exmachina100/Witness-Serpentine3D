@@ -129,7 +129,7 @@ class SettingsDialog(QDialog):
         self.sidebar.setFixedWidth(160)
         self.pages = QStackedWidget()
         for name, builder in [
-            ("Mouse", self._mouse_page),
+            ("Navigation", self._mouse_page),
             ("Shortcuts", self._shortcuts_page),
             ("Aliases", self._aliases_page),
             ("Object Snaps", self._osnap_page),
@@ -171,20 +171,73 @@ class SettingsDialog(QDialog):
     # ------------------------------------------------------------- mouse
 
     def _mouse_page(self) -> QWidget:
-        w, layout = _page("Mouse",
-                          "How the mouse drives the viewport. Shift + the "
-                          "orbit button always pans, and Ctrl + the orbit "
+        from . import navigation as nav
+        w, layout = _page("Navigation",
+                          "How the mouse and keys drive the viewport. Shift + "
+                          "the orbit button always pans, and Ctrl + the orbit "
                           "button zooms; left button selects and picks "
                           "points.")
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Preset"))
+        self.nav_preset = QComboBox()
+        for key, label in nav.LABELS.items():
+            self.nav_preset.addItem(label, key)
+        self.nav_preset.setToolTip("Witness: Rhino-style. Blender: middle "
+                                   "button orbits, number-pad views.")
+        row.addWidget(self.nav_preset, 1)
+        layout.addLayout(row)
         self.rb_middle = QRadioButton("Orbit with the middle mouse button")
         self.rb_right = QRadioButton("Orbit with the right mouse button "
                                      "(Rhino default)")
-        current = self.cfg.get("mouse", "orbit_button", default="right")
+        current = nav.setting(self.cfg, "orbit_button")
         (self.rb_right if current == "right" else self.rb_middle
          ).setChecked(True)
         self.rb_middle.toggled.connect(self._mouse_changed)
         layout.addWidget(self.rb_middle)
         layout.addWidget(self.rb_right)
+
+        def choice(label, key, items):
+            row = QHBoxLayout()
+            row.addWidget(QLabel(label))
+            box = QComboBox()
+            for text, value in items:
+                box.addItem(text, value)
+            box.setCurrentIndex(max(0, box.findData(nav.setting(self.cfg,
+                                                                key))))
+            box.currentIndexChanged.connect(self._mouse_changed)
+            row.addWidget(box, 1)
+            layout.addLayout(row)
+            return box
+
+        self.nav_rmb = choice("Right click", "rmb_click",
+                              (("Enter: repeat the last command", "enter"),
+                               ("Open the menu", "menu")))
+        self.nav_around = choice("Orbit around", "orbit_around",
+                                 (("The view centre", "target"),
+                                  ("The selection", "selection"),
+                                  ("The point under the cursor", "cursor")))
+        self.nav_checks = {}
+        for key, text in (
+                ("zoom_to_cursor", "Zoom to the mouse position"),
+                ("wheel_pan", "Ctrl + wheel pans sideways, Shift + wheel "
+                              "pans up and down"),
+                ("numpad", "Number-pad views (1 front, 3 right, 7 top, "
+                           "5 parallel, 9 opposite)"),
+                ("emulate_3button", "Emulate 3-button mouse: Alt + left "
+                                    "drag navigates"),
+                ("emulate_numpad", "Emulate number pad: the number row "
+                                   "turns the view")):
+            box = QCheckBox(text)
+            box.setChecked(bool(nav.setting(self.cfg, key)))
+            box.toggled.connect(self._mouse_changed)
+            layout.addWidget(box)
+            self.nav_checks[key] = box
+        self.nav_table = QLabel()
+        self.nav_table.setWordWrap(True)
+        self.nav_table.setTextFormat(Qt.TextFormat.RichText)
+        layout.addWidget(self.nav_table)
+        self._sync_nav_preset()
+        self.nav_preset.currentIndexChanged.connect(self._nav_preset_changed)
 
         self.cb_invert = QCheckBox("Invert scroll-wheel zoom direction")
         self.cb_invert.setChecked(
@@ -288,7 +341,60 @@ class SettingsDialog(QDialog):
         else:
             self.cfg.set("spacemouse", "axis_map", None)
 
+    def _nav_values(self) -> dict:
+        values = {
+            "orbit_button": "right" if self.rb_right.isChecked() else "middle",
+            "rmb_click": self.nav_rmb.currentData(),
+            "orbit_around": self.nav_around.currentData(),
+        }
+        for key, box in self.nav_checks.items():
+            values[key] = box.isChecked()
+        return values
+
+    def _sync_nav_preset(self):
+        """Show which preset the settings are, and what they do."""
+        from . import navigation as nav
+        name = nav.matching_preset(self._nav_values())
+        self.nav_preset.blockSignals(True)
+        self.nav_preset.setCurrentIndex(self.nav_preset.findData(name))
+        self.nav_preset.blockSignals(False)
+        rows = "".join(
+            f"<tr><td style='padding:2px 14px 2px 0;color:#85868a'>{a}</td>"
+            f"<td style='padding:2px 0'>{b}</td></tr>"
+            for a, b in nav.describe(self.cfg))
+        self.nav_table.setText(f"<table>{rows}</table>")
+
+    def _nav_preset_changed(self, _index):
+        from . import navigation as nav
+        name = self.nav_preset.currentData()
+        if name not in nav.PRESETS:
+            return                       # Custom: keep the settings as they are
+        nav.apply_preset(self.cfg, name)
+        widgets = [self.rb_middle, self.rb_right, self.nav_rmb,
+                   self.nav_around, *self.nav_checks.values()]
+        for widget in widgets:
+            widget.blockSignals(True)
+        right = nav.setting(self.cfg, "orbit_button") == "right"
+        self.rb_right.setChecked(right)
+        self.rb_middle.setChecked(not right)
+        self.nav_rmb.setCurrentIndex(self.nav_rmb.findData(
+            nav.setting(self.cfg, "rmb_click")))
+        self.nav_around.setCurrentIndex(self.nav_around.findData(
+            nav.setting(self.cfg, "orbit_around")))
+        for key, box in self.nav_checks.items():
+            box.setChecked(bool(nav.setting(self.cfg, key)))
+        for widget in widgets:
+            widget.blockSignals(False)
+        self._sync_nav_preset()
+
     def _mouse_changed(self, *_):
+        if hasattr(self, "nav_checks"):
+            from . import navigation as nav
+            values = self._nav_values()
+            for key, value in values.items():
+                self.cfg.set("mouse", key, value)
+            self.cfg.set("mouse", "preset", nav.matching_preset(values))
+            self._sync_nav_preset()
         self.cfg.set("mouse", "orbit_button",
                      "right" if self.rb_right.isChecked() else "middle")
         self.cfg.set("mouse", "invert_scroll", self.cb_invert.isChecked())

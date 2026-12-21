@@ -6829,6 +6829,17 @@ class Viewport(QOpenGLWidget):
             self._rmb_press = ev.position()
         if ev.button() == Qt.MouseButton.MiddleButton:
             self._mmb_press = ev.position()
+        self._orbit_pivot = None
+        if ev.button() == self._nav_button() and self.space == "model":
+            self._orbit_pivot = self._orbit_pivot_at(ev.position())
+        if (ev.button() == Qt.MouseButton.LeftButton and self.space == "model"
+                and ev.modifiers() & Qt.KeyboardModifier.AltModifier
+                and self._nav_setting("emulate_3button")):
+            # Emulate 3-button mouse: Alt + left drag navigates as the
+            # orbit button does, and selects nothing.
+            self._emulated_nav = True
+            self._orbit_pivot = self._orbit_pivot_at(ev.position())
+            return
         if (ev.button() == self._nav_button() and self.space == "model"
                 and ev.modifiers() & Qt.KeyboardModifier.AltModifier):
             # Alt and a swipe: the view waits where it is until you let go,
@@ -6949,8 +6960,10 @@ class Viewport(QOpenGLWidget):
                 self._note_rest(pos)
             self._last_mouse = pos
             return
-        if ev.buttons() & self._nav_button():
-            if self._swipe_press is not None:
+        emulated = (getattr(self, "_emulated_nav", False)
+                    and ev.buttons() & Qt.MouseButton.LeftButton)
+        if ev.buttons() & self._nav_button() or emulated:
+            if self._swipe_press is not None and not emulated:
                 # Mid-swipe: the view holds still until the button comes up,
                 # rather than orbiting away and then jumping to an axis.
                 self._last_mouse = pos
@@ -6966,7 +6979,11 @@ class Viewport(QOpenGLWidget):
                 self.camera.zoom_drag(dy * self._mouse_speed("zoom_speed"))
             else:
                 speed = self._mouse_speed("orbit_speed")
-                self.camera.orbit(dx * speed, dy * speed)
+                pivot = getattr(self, "_orbit_pivot", None)
+                if pivot is not None:
+                    self.camera.orbit_about(pivot, dx * speed, dy * speed)
+                else:
+                    self.camera.orbit(dx * speed, dy * speed)
             self.update()
         elif self._move_gumball(pos, ev):
             pass
@@ -7169,6 +7186,12 @@ class Viewport(QOpenGLWidget):
 
     def mouseReleaseEvent(self, ev):
         self._hold_timer.stop()
+        if (ev.button() == Qt.MouseButton.LeftButton
+                and getattr(self, "_emulated_nav", False)):
+            self._emulated_nav = False
+            self._orbit_pivot = None
+            self.update()
+            return
         if self._finish_swipe(ev):
             return
         if ev.button() == Qt.MouseButton.RightButton:
@@ -7180,7 +7203,10 @@ class Viewport(QOpenGLWidget):
                 # a click, not an orbit/pan drag
                 if self._fire_chord(ev):
                     return
-                self.enterShortcut.emit()      # Rhino-style Enter
+                if self._nav_setting("rmb_click") == "menu":
+                    self.popupRequested.emit()  # Blender-style: a menu
+                else:
+                    self.enterShortcut.emit()  # Rhino-style Enter
                 return
         if ev.button() == Qt.MouseButton.MiddleButton:
             press = getattr(self, "_mmb_press", None)
@@ -7778,10 +7804,31 @@ class Viewport(QOpenGLWidget):
 
     def _nav_button(self) -> Qt.MouseButton:
         """The mouse button used for orbit/pan (configurable)."""
-        name = (self.config.get("mouse", "orbit_button", default="right")
-                if self.config else "right")
+        from . import navigation
+        name = navigation.setting(self.config, "orbit_button")
         return (Qt.MouseButton.RightButton if name == "right"
                 else Qt.MouseButton.MiddleButton)
+
+    def _nav_setting(self, key):
+        from . import navigation
+        return navigation.setting(self.config, key)
+
+    def _orbit_pivot_at(self, pos):
+        """Where an orbit starting at `pos` turns about, or None for the
+        target (Settings › Navigation › Orbit around)."""
+        around = self._nav_setting("orbit_around")
+        if around == "selection":
+            box = self.selected_bbox()
+            if box is None:
+                return None
+            return (np.asarray(box[0], float) + np.asarray(box[1], float)) / 2
+        if around == "cursor":
+            origin, direction = self.camera.ray_through(
+                pos.x(), pos.y(), self.width(), self.height())
+            return ray_plane_any(
+                origin, direction, self.camera.target,
+                normalize(self.camera.target - self.camera.position))
+        return None
 
     def wheelEvent(self, ev):
         self.land_flight()          # zoom from where you were going, not from midway
@@ -7789,6 +7836,18 @@ class Viewport(QOpenGLWidget):
         if self.config and self.config.get("mouse", "invert_scroll",
                                            default=False):
             steps = -steps
+        mods = ev.modifiers()
+        if (self.space == "model" and self._nav_setting("wheel_pan")
+                and mods & (Qt.KeyboardModifier.ControlModifier
+                            | Qt.KeyboardModifier.ShiftModifier)):
+            # Blender: Ctrl + wheel pans sideways, Shift + wheel up and down
+            px = steps * 40.0
+            if mods & Qt.KeyboardModifier.ControlModifier:
+                self.camera.pan(px, 0.0, self.height())
+            else:
+                self.camera.pan(0.0, px, self.height())
+            self.update()
+            return
         steps *= self._mouse_speed("zoom_speed")
         if self.space != "model":
             pos = ev.position()
@@ -7803,8 +7862,7 @@ class Viewport(QOpenGLWidget):
             normalize(self.camera.target - self.camera.position))
         before = self.camera.distance
         self.camera.zoom(steps)
-        if anchor is not None and (self.config is None or self.config.get(
-                "mouse", "zoom_to_cursor", default=True)):
+        if anchor is not None and self._nav_setting("zoom_to_cursor"):
             f = self.camera.distance / before
             self.camera.target = anchor + (self.camera.target - anchor) * f
         self.update()

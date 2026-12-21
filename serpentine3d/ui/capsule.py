@@ -339,6 +339,9 @@ class Capsule(QObject):
             # since the next launch is no longer a first one.
             self.mode = "open" if window.first_launch else "minimised"
             window.cfg.set("capsule", "mode", self.mode)
+        # The stage's left rail (ui/stage.py): upright on the left, icons
+        # only, and the running command's question left to the prompt line.
+        self.rail = False
         self.edge = window.cfg.get("capsule", "edge", default="bottom")
         if self.edge not in dict(EDGES):
             self.edge = "bottom"
@@ -554,6 +557,10 @@ class Capsule(QObject):
             frame.setTop(max(frame.top(), min(tops)))
         # Nor on the history strip along the bottom of the area: the panes
         # end where it starts.
+        ceiling = getattr(self.window, "capsule_ceiling", None)
+        high = ceiling(area) if callable(ceiling) else None
+        if high is not None:
+            frame.setTop(max(frame.top(), high))
         floor = getattr(self.window, "capsule_floor", None)
         low = floor(area) if callable(floor) else None
         if low is not None:
@@ -664,8 +671,17 @@ class Capsule(QObject):
     def _length(self, size: QSize) -> int:
         return size.height() if self.upright else size.width()
 
+    def make_rail(self):
+        """Become the stage's left rail: kept open, on the left edge."""
+        self.rail = True
+        self.mode = "open"
+        self.edge = "left"
+        self._key = None
+        self.refresh_now()
+
     def _rebuild_if_changed(self):
-        view = cm.running_from(self.window.processor)
+        view = (None if self.rail
+                else cm.running_from(self.window.processor))
         held = None if view is not None else cm.held_from(
             self.window.selection)
         key = (view, held, self.edge, self._room())
@@ -738,7 +754,56 @@ class Capsule(QObject):
         self._held = held
         return row
 
+    def _fill_rail(self, layout, held, verbs):
+        """The rail: what you hold, as a count; the tools for it as icons
+        that name themselves on hover; + for the Library at the foot."""
+        count = QLabel(f"{held.count:02d}" if held.kind != "nothing" else "")
+        count.setObjectName("capsuleHeld")
+        count.setToolTip(held.label)
+        if held.kind != "nothing":
+            self._small(layout, count)
+        for verb in verbs:
+            from . import stage_icons
+            name = verb.command or ""
+            first = verb.children[0].command if verb.children else name
+            icon = stage_icons.tool_icon(name or first, verb.label)
+            if verb.children:
+                button = self._button(
+                    "capsuleMaker", "" if icon else verb.label[:2],
+                    f"{verb.label}: " + ", ".join(c.label
+                                                  for c in verb.children))
+                button.clicked.connect(
+                    lambda _=False, v=verb, b=button: self._popup(
+                        b, self._fold_menu(v)))
+            else:
+                button = self._button(
+                    "capsuleMaker", "" if icon else verb.label[:2],
+                    f"{verb.label}\n{_hint(name)}" if name else verb.label,
+                    lambda c=name: self._run(c))
+            button.setAccessibleName(verb.label)
+            if icon is not None:
+                button.setIcon(icon)
+                button.setIconSize(QSize(20, 20))
+            self._small(layout, button)
+        if held.kind != "nothing" and (cm.more_for(held)
+                                       or len(verbs) < len(cm.verbs_for(held))):
+            more = self._button("capsuleMore", "⋯",
+                                "Everything else that can take what you hold")
+            more.setAccessibleName("More")
+            more.clicked.connect(lambda _=False, b=more: self._popup(
+                b, self._more_menu(held)))
+            self._small(layout, more)
+        self._small(layout, self._rule())
+        plus = self._button("capsulePlus", "+",
+                            "Every tool, in the Library (Ctrl+Shift+P)")
+        plus.setAccessibleName("Library")
+        plus.clicked.connect(lambda: self.window._show_library())
+        self._small(layout, plus)
+
     def _fill_held(self, layout, held, verbs):
+        if self.rail:
+            self._fill_rail(layout, held, verbs)
+            return
         # every tool: the Library, opening on what can take what you hold
         plus = self._button("capsulePlus", "+",
                             "Every tool, in the Library (Ctrl+Shift+P)")

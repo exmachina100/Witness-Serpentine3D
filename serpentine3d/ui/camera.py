@@ -367,6 +367,38 @@ class Camera:
         limit = math.radians(89.9)
         self.elevation = max(-limit, min(limit, self.elevation))
 
+    def _direction(self) -> np.ndarray:
+        ce = math.cos(self.elevation)
+        return np.array([ce * math.cos(self.azimuth),
+                         ce * math.sin(self.azimuth), math.sin(self.elevation)])
+
+    def orbit_about(self, pivot, dx_px: float, dy_px: float):
+        """Orbit as `orbit` does, but about `pivot` rather than the target:
+        the whole camera turns round the pivot, so the pivot stays where it
+        is on the screen (Blender's orbit around selection, auto depth)."""
+        before = self._direction()
+        right, _up = self.right_up()
+        az, el = self.azimuth, self.elevation
+        self.orbit(dx_px, dy_px)
+        d_az, d_el = self.azimuth - az, self.elevation - el
+        after = self._direction()
+
+        def turn(axis, angle):
+            axis = normalize(np.asarray(axis, float))
+            k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]],
+                          [-axis[1], axis[0], 0]])
+            return (np.eye(3) + math.sin(angle) * k
+                    + (1 - math.cos(angle)) * (k @ k))
+
+        best = None
+        for sign in (1.0, -1.0):
+            rot = turn(Z_UP, d_az) @ turn(right, sign * d_el)
+            err = float(np.linalg.norm(rot @ before - after))
+            if best is None or err < best[0]:
+                best = (err, rot)
+        pivot = np.asarray(pivot, float)
+        self.target = pivot + best[1] @ (self.target - pivot)
+
     def pan(self, dx_px: float, dy_px: float, viewport_h: int):
         right, up = self.right_up()
         scale = 2.0 * self.distance * math.tan(math.radians(self.fov) / 2)

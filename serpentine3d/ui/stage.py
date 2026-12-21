@@ -38,10 +38,31 @@ BAND_TOP = 50             # Split: the band above the panes for the controls
 BAND_BOTTOM = 104         # and the one below them
 REVIEW_WIDTH = 392        # Review's cards want more room than the tools
 
-VIEWS = (("Top", "top"), ("Front", "front"), ("Right", "right"),
-         ("3D", "perspective"), ("Split", "split"))
-DISPLAYS = (("Shaded", "shaded"), ("Wire", "wireframe"), ("Ghost", "ghosted"),
-            ("Zebra", "zebra"))
+# The view toolbar: projection | the six sides | layout | zoom extents.
+VIEW_GROUPS = [
+    [("perspective", "Perspective", "perspective", "pick"),
+     ("isometric", "Isometric", "isometric", "pick")],
+    [("top", "Top", "top", "pick"), ("bottom", "Bottom", "bottom", "pick"),
+     ("front", "Front", "front", "pick"), ("back", "Back", "back", "pick"),
+     ("right", "Right", "right", "pick"), ("left", "Left", "left", "pick")],
+    [("single", "Single viewport", "single", "do"),
+     ("four", "Four viewports", "four", "do"),
+     ("maximize", "Maximize viewport", "maximize", "switch")],
+    [("zoomextents", "Zoom extents", "zoomextents", "do")],
+]
+# The display toolbar: basic | analysis | presentation.
+DISPLAY_GROUPS = [
+    [("shaded", "Shaded", "shaded", "pick"),
+     ("wireframe", "Wireframe", "wireframe", "pick"),
+     ("ghosted", "Ghosted", "ghosted", "pick")],
+    [("zebra", "Zebra", "zebra", "pick"),
+     ("curvature", "Curvature", "curvature", "pick"),
+     ("draft", "Draft", "draft", "pick")],
+    [("technical", "Technical", "technical", "pick"),
+     ("rendered", "Rendered", "rendered", "pick"),
+     ("raytraced", "Raytraced", "raytraced", "pick"),
+     ("anaglyph", "Anaglyph stereo", "anaglyph", "switch")],
+]
 TOOL_GROUPS = [
     [("Line", "line"), ("Polyline", "polyline"), ("Curve", "curve"),
      ("Circle", "circle"), ("Arc", "arc"), ("Rectangle", "rectangle"),
@@ -65,6 +86,13 @@ TOOL_FAMILIES = ["Curves", "Surfaces", "Solids", "Transform", "Boolean",
                  "Edit", "Structure"]
 
 
+def _tint(color: str, alpha: int) -> str:
+    """`color` at `alpha` (0-255), for a style sheet."""
+    from PySide6.QtGui import QColor
+    c = QColor(color)
+    return f"rgba({c.red()}, {c.green()}, {c.blue()}, {alpha})"
+
+
 def _qss() -> str:
     t = theme.tok
     return (
@@ -72,6 +100,7 @@ def _qss() -> str:
         f"#stageCanvas {{ background: {t('sf')}; }}"
         "#stageOverlay { background: transparent; }"
         "#stageOverlay QLabel { background: transparent; }"
+        "#stagePrompt, #stagePrompt QLabel { background: transparent; }"
         # Text tabs: no background, ever; a colour change and a hairline.
         f"QPushButton#stageTab {{ color: {t('tx3')}; background: transparent;"
         " border: none; border-bottom: 1px solid transparent;"
@@ -85,6 +114,12 @@ def _qss() -> str:
         f"QLabel#stageFigure {{ color: {t('tx')}; font-size: 76px;"
         " font-weight: 200; }"
         f"QLabel#stageDetail {{ color: {t('tx')}; font-size: 13px; }}"
+        # Icon-only toolbar buttons: a tint on hover, the accent's tint on.
+        "QToolButton#stageIcon { border: none; border-radius: 6px;"
+        " background: transparent; padding: 0; }"
+        f"QToolButton#stageIcon:hover {{ background: {_tint(t('tx'), 12)}; }}"
+        f"QToolButton#stageIcon:checked {{ background: {_tint(t('acc'), 18)}; }}"
+        f"QLabel#stageAsk {{ color: {t('tx2')}; font-size: 12px; }}"
         # The command line: a hairline, the prompt in the accent.
         "#stageCommand { background: transparent;"
         f" border: none; border-bottom: 1px solid {t('bd2')}; }}"
@@ -101,6 +136,7 @@ def _qss() -> str:
         " font-weight: 300; }"
         f"QPushButton#stageSection:hover {{ color: {t('tx')}; }}"
         f"QPushButton#stageSection:checked {{ color: {t('acc_text')}; }}"
+        f"QFrame#stageSep {{ background: {t('bd2')}; border: none; }}"
         f"QFrame#stageRule {{ background: {t('bd')}; border: none;"
         " max-height: 1px; min-height: 1px; }"
         # The card at the foot: editorial, a rule above it and no box.
@@ -140,23 +176,148 @@ class _Overlay(QWidget):
         self.resize(self.sizeHint())
 
 
-class _TabRow(_Overlay):
-    """Exclusive text tabs: the views, or the display modes."""
+class IconBar(_Overlay):
+    """Icon-only buttons in groups split by hairlines; the name on hover.
 
-    def __init__(self, parent, items, on_pick):
+    `groups` is a list of lists of (key, label, icon name, kind), where
+    kind is "pick" (one of an exclusive set, ticked), "switch" (on or off
+    on its own) or "do" (a plain button). `on_pick(key)` runs for each.
+    """
+
+    def __init__(self, parent, groups, on_pick, vertical=False):
         super().__init__(parent)
+        from PySide6.QtWidgets import QBoxLayout
+        if vertical:
+            self.row.setDirection(QBoxLayout.Direction.TopToBottom)
+        self.row.setSpacing(2)
+        self.vertical = vertical
+        self.buttons: dict[str, QToolButton] = {}
         self.group = QButtonGroup(self)
-        self.tabs: dict[str, QPushButton] = {}
-        for text, key in items:
-            tab = _tab(text)
-            tab.clicked.connect(lambda _=False, k=key: on_pick(k))
-            self.group.addButton(tab)
-            self.tabs[key] = tab
-            self.row.addWidget(tab)
+        self.group.setExclusive(True)
+        from . import stage_icons
+        for index, items in enumerate(groups):
+            if index:
+                rule = QFrame(self)
+                rule.setObjectName("stageSep")
+                if vertical:
+                    rule.setFixedSize(16, 1)
+                    self.row.addSpacing(5)
+                    self.row.addWidget(rule, 0, Qt.AlignmentFlag.AlignHCenter)
+                    self.row.addSpacing(5)
+                else:
+                    rule.setFixedSize(1, 16)
+                    self.row.addSpacing(5)
+                    self.row.addWidget(rule, 0, Qt.AlignmentFlag.AlignVCenter)
+                    self.row.addSpacing(5)
+            for key, label, icon_name, kind in items:
+                button = QToolButton(self)
+                button.setObjectName("stageIcon")
+                button.setIcon(stage_icons.icon(icon_name))
+                button.setIconSize(QSize(18, 18))
+                button.setFixedSize(30, 30)
+                button.setAutoRaise(True)
+                button.setToolTip(label)
+                button.setAccessibleName(label)
+                button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+                button.setCursor(Qt.CursorShape.PointingHandCursor)
+                button.setCheckable(kind in ("pick", "switch"))
+                if kind == "pick":
+                    self.group.addButton(button)
+                button.clicked.connect(lambda _=False, k=key: on_pick(k))
+                self.row.addWidget(button)
+                self.buttons[key] = button
 
-    def check(self, key: str) -> None:
-        if key in self.tabs:
-            self.tabs[key].setChecked(True)
+    def check(self, key: str | None) -> None:
+        """Tick `key` in the exclusive set; None ticks none of it."""
+        button = self.buttons.get(key) if key else None
+        if button is not None and button.isCheckable():
+            if not button.isChecked():
+                button.setChecked(True)
+            return
+        checked = self.group.checkedButton()
+        if checked is not None:
+            self.group.setExclusive(False)
+            checked.setChecked(False)
+            self.group.setExclusive(True)
+
+    def set_on(self, key: str, on: bool) -> None:
+        """A switch's state (Maximize, Anaglyph)."""
+        button = self.buttons.get(key)
+        if button is not None and button.isChecked() != on:
+            button.setChecked(on)
+
+
+class PromptLine(_Overlay):
+    """Over the command line: what the running command asks, its options
+    and answers as plain links, and the app's short news on the right."""
+
+    def __init__(self, window, parent):
+        super().__init__(parent, spacing=12)
+        self.setObjectName("stagePrompt")
+        self.window = window
+        self.ask = QLabel("")
+        self.ask.setObjectName("stageAsk")
+        self.ask.setTextFormat(Qt.TextFormat.RichText)
+        self.ask.setTextInteractionFlags(
+            Qt.TextInteractionFlag.LinksAccessibleByMouse)
+        self.ask.linkActivated.connect(self._link)
+        self.news = QLabel("")
+        self.news.setObjectName("stageQuiet")
+        self.news.setFont(theme.label_font(self.news.font(), 7.5))
+        self.row.addWidget(self.ask, 1)
+        self.row.addWidget(self.news, 0, Qt.AlignmentFlag.AlignRight)
+        self._key = None
+
+    def text_for(self, view) -> str:
+        """The question as rich text; '' when nothing runs."""
+        if view is None:
+            return ""
+        from html import escape
+        t = theme.tok
+        accent, quiet, ink = t("acc_text"), t("tx3"), t("tx2")
+        parts = [f'<span style="color:{accent}">{escape(view.title)}</span>']
+        prompt = view.prompt
+        if view.picked:
+            prompt += f" · {view.picked} picked"
+        if prompt:
+            parts.append(f'<span style="color:{quiet}">·</span> '
+                         f'<span style="color:{accent}">{escape(prompt)}</span>')
+        for name, value in view.options:
+            parts.append(
+                f'<a href="opt:{escape(name)}" style="color:{ink};'
+                f'text-decoration:none">{escape(name)} '
+                f'<span style="color:{accent}">{escape(str(value))}</span></a>')
+        for word in view.answers:
+            parts.append(f'<a href="ans:{escape(word)}" style="color:{ink};'
+                         f'text-decoration:underline">{escape(word)}</a>')
+        return "&nbsp;&nbsp;".join(parts)
+
+    def refresh(self) -> bool:
+        """Show the running command's question; True when it changed."""
+        from . import capsule_model as cm
+        try:
+            view = cm.running_from(self.window.processor)
+        except Exception:  # noqa: BLE001 - a prompt must never break the app
+            view = None
+        key = (view, self.news.text())
+        if key == self._key:
+            return False
+        self._key = key
+        self.ask.setText(self.text_for(view))
+        self.setVisible(bool(self.ask.text() or self.news.text()))
+        return True
+
+    def say(self, message: str) -> None:
+        self.news.setText(message)
+        self.refresh()
+
+    def _link(self, href: str) -> None:
+        kind, _, value = href.partition(":")
+        if kind == "opt":
+            self.window._on_option_chip(value)
+        elif kind == "ans":
+            self.window._on_keyword_chip(value)
+        self.window.command_line.focus()
 
 
 class SelectionFigure(_Overlay):
@@ -480,11 +641,6 @@ class Stage(QWidget):
         self.file_label = QLabel(self._file_name())
         self.file_label.setObjectName("stageFile")
         self.file_row.row.addWidget(self.file_label)
-        # What the status bar would say ("Autosaved."), quietly, here.
-        self.status = QLabel("")
-        self.status.setObjectName("stageQuiet")
-        self.status.setFont(theme.label_font(self.status.font(), 7.5))
-        self.file_row.row.addWidget(self.status)
         self.file_row.row.addSpacing(8)
         self.menu_buttons = self._menu_buttons(self.file_row)
         window.windowTitleChanged.connect(self._title_changed)
@@ -492,20 +648,27 @@ class Stage(QWidget):
         bar.messageChanged.connect(self._status_changed)
         bar.hide()
 
-        # Top centre and top right of the view.
-        self.views = _TabRow(self.canvas, VIEWS, self.show_view)
+        # Top centre: the view toolbar, icons only, and at its end the
+        # pane's whole menu (view, display, lens, layout) with icons.
+        self.views = IconBar(self.canvas, VIEW_GROUPS, self.show_view)
         self.views.check("perspective")
-        # The single view's own menu (view, display, lens, layout), which
-        # its pane title carries in Split.
+        self.views.row.addSpacing(4)
         self.view_menu_button = self._more_button(
             self.views, "View options", self._pane_menu)
-        self.displays = _TabRow(self.canvas, DISPLAYS, self.show_display)
+        # Down the right edge of the view: the display toolbar.
+        self.displays = IconBar(self.canvas, DISPLAY_GROUPS,
+                                self.show_display, vertical=True)
         self.displays.check("shaded")
 
         # The foot of the view.
         self.figure = SelectionFigure(window, self.canvas)
         window.selection.add_listener(self.figure.refresh)
         self.command = CommandBar(window, self.canvas)
+        # Over the command line: the running command's question and the
+        # app's short news ("Autosaved."), which used to be at the top.
+        self.prompt = PromptLine(window, self.canvas)
+        self.prompt.hide()
+        self.status = self.prompt.news
         self.toggles = self._toggles(self.canvas)
         self.history = getattr(window, "history_strip", None)
         if self.history is not None:
@@ -519,6 +682,11 @@ class Stage(QWidget):
         # The view changes size without the stage doing so (Review widens
         # the column, the console opens): place the controls again then.
         window.viewport_area.installEventFilter(self)
+        # The bars follow the active pane: its view, display, layout.
+        self._sync = QTimer(self)
+        self._sync.setInterval(250)
+        self._sync.timeout.connect(self.sync_bars)
+        self._sync.start()
         QTimer.singleShot(0, self.place)
 
     def eventFilter(self, obj, event):
@@ -600,14 +768,9 @@ class Stage(QWidget):
     def _pane_menu(self, menu) -> None:
         """The active pane's title menu, built fresh."""
         menu.clear()
-        title = getattr(self, "_primary_title", None)
-        pane_menu = getattr(getattr(title, "button", None), "menu",
-                            lambda: None)()
-        if pane_menu is None:
-            return
-        pane_menu.aboutToShow.emit()
-        for action in pane_menu.actions():
-            menu.addAction(action)
+        view = self.window.active_viewport
+        if view is not None:
+            self.window._viewport_menu(view, into=menu)
 
     def _snap_menu(self, menu) -> None:
         """The snap bar's switches as checkable entries."""
@@ -683,8 +846,7 @@ class Stage(QWidget):
         message = message.strip()
         if len(message) > 48 or " · " in message:
             message = ""
-        self.status.setText(message)
-        self.file_row.fit()
+        self.prompt.say(message)
         self.place()
 
     def sync_titles(self) -> None:
@@ -711,9 +873,7 @@ class Stage(QWidget):
         self.canvas.layout().setContentsMargins(*margins)
         self.split = split
         QTimer.singleShot(0, self.place)
-        self.views.check("split" if split else
-                         getattr(window.active_viewport, "view_key", None)
-                         or "perspective")
+        self.sync_bars()
 
     def _title_changed(self, _title: str) -> None:
         self.file_label.setText(self._file_name())
@@ -721,23 +881,48 @@ class Stage(QWidget):
 
     # -- what the controls do ---------------------------------------------
     def show_view(self, key: str) -> None:
-        """One view looking from `key`, or "split" for four at once."""
+        """A button of the view toolbar: a view, a layout, zoom extents."""
         window = self.window
-        if key == "split":
+        if key in ("four", "split"):
             window.set_view_layout("quad")
+        elif key == "single":
+            window.set_view_layout("single")
+        elif key == "maximize":
+            window.toggle_maximized_viewport()
+        elif key == "zoomextents":
+            window.run_command("zoomextents")
         else:
-            if any(d.isVisibleTo(window.viewport_area)
-                   for d in getattr(window, "aux_docks", [])):
-                window.set_view_layout("single")
-            window.run_command(key)
+            view = window.active_viewport
+            if view is not None:
+                view.go_to_view(key)
         self.sync_titles()
-        self.views.check(key)
         self.place()
 
     def show_display(self, mode: str) -> None:
+        """A button of the display toolbar, for the active pane."""
         view = self.window.active_viewport
-        if view is not None and view.set_display_mode(mode):
-            self.displays.check(mode)
+        if view is None:
+            return
+        if mode == "anaglyph":
+            self.window._toggle_stereo(view)
+        else:
+            view.set_display_mode(mode)
+        self.sync_bars()
+
+    def sync_bars(self) -> None:
+        """Tick what the active pane is: its view, display and stereo."""
+        view = self.window.active_viewport
+        if view is None:
+            return
+        name = getattr(view, "_view_name", None)
+        self.views.check(name if name in self.views.buttons else None)
+        self.views.set_on("maximize",
+                          getattr(self.window, "_maximized_vp", None)
+                          is not None)
+        self.displays.check(view.display_mode)
+        self.displays.set_on("anaglyph", bool(getattr(view, "stereo", False)))
+        if self.prompt.refresh():
+            self.place()
 
     def set_console(self, shown: bool) -> None:
         """The drawer under the view: history, script and Copilot."""
@@ -775,10 +960,16 @@ class Stage(QWidget):
         """The lowest y, in `area_widget`, a floating panel may reach."""
         # Siblings of the view, not children: map through the screen.
         tops = [area_widget.mapFromGlobal(w.mapToGlobal(QPoint(0, 0))).y()
-                for w in (self.command, self.history, self.figure)
+                for w in (self.command, self.prompt, self.figure)
                 if w is not None and w.isVisible()]
         top = min(tops) if tops else area_widget.height()
         return top - 10
+
+    def ceiling(self, area_widget) -> int:
+        """The highest y, in `area_widget`, the rail may reach: under the
+        file row at the top left."""
+        point = self.file_row.mapToGlobal(QPoint(0, self.file_row.height()))
+        return area_widget.mapFromGlobal(point).y() + 24
 
     def place(self) -> None:
         r = self.view_rect()
@@ -791,13 +982,22 @@ class Stage(QWidget):
         top, bottom = r.top() + 18, r.bottom() - 18
         self.file_row.fit()
         self.file_row.move(left, top - 2)
+        # The view toolbar centres on the view, clear of the file row; the
+        # history sits right under it.
         self.views.fit()
-        self.displays.fit()
-        self.displays.move(right - self.displays.width() + 20, top)
         mid = r.left() + (r.width() - self.views.width()) // 2
-        # The views centre on the view, unless that crowds the file row.
         mid = max(mid, self.file_row.geometry().right() + 24)
-        self.views.move(mid, top)
+        self.views.move(mid, top - 4)
+        if self.history is not None:
+            hw = max(260, min(560, r.width() - 2 * 300))
+            self.history.setFixedWidth(hw)
+            centre = self.views.x() + self.views.width() // 2
+            self.history.move(centre - hw // 2,
+                              self.views.geometry().bottom() + 4)
+        # Down the right edge, a quarter of the way down the view.
+        self.displays.fit()
+        self.displays.move(right - self.displays.width() + 6,
+                           r.top() + max(96, int(r.height() * 0.26)))
         self.toggles.fit()
         self.toggles.move(right - self.toggles.width() + 20,
                           bottom - self.toggles.height() + 2)
@@ -808,16 +1008,14 @@ class Stage(QWidget):
             self.command.setFixedWidth(width)
             self.command.move(r.left() + (r.width() - width) // 2,
                               bottom - self.command.height())
-        if self.history is not None:
-            hw = max(260, min(640, r.width() - 2 * 300))
-            self.history.setFixedWidth(hw)
-            base = (self.command.y() if self.command.isVisible()
-                    else bottom)
-            self.history.move(r.left() + (r.width() - hw) // 2,
-                              base - self.history.height() - 2)
+        self.prompt.setFixedWidth(width)
+        self.prompt.fit()
+        self.prompt.setFixedWidth(width)
+        base = self.command.y() if self.command.isVisible() else bottom
+        self.prompt.move(self.command.x(), base - self.prompt.height() - 2)
         for overlay in (self.file_row, self.views, self.displays,
                         self.toggles, self.figure, self.command,
-                        self.history):
+                        self.prompt, self.history):
             if overlay is not None:
                 overlay.raise_()
 
@@ -876,5 +1074,9 @@ def build(window) -> Stage:
         dock.hide()
         dock.toggleViewAction().setVisible(False)
     window.tool_info = side.info
+    # The capsule, which floated at the foot of the view, is the left rail.
+    capsule = getattr(window, "capsule", None)
+    if capsule is not None:
+        capsule.make_rail()
     stage.sync_titles()
     return stage

@@ -293,6 +293,12 @@ class MainWindow(QMainWindow):
         # comes after both; it puts itself on the active pane.
         from .ui.capsule import Capsule
         self.capsule = Capsule(self)
+        if getattr(self, "stage", None) is not None:
+            # On the stage the capsule is the left rail (ui/stage.py).
+            self.capsule.make_rail()
+        # The number-pad view keys, when the navigation preset has them.
+        from .ui import navigation
+        self._view_keys = navigation.install(self)
         self._capsule_position_menu = self.capsule.fill_menu(
             self._capsule_menu)
         self.capsule.refresh()
@@ -694,6 +700,9 @@ class MainWindow(QMainWindow):
                      lambda: self.run_command("4view"))
         self._action(menu, "Single Viewport", None,
                      lambda: self.run_command("1view"))
+        # each entry with the icon the stage's toolbars show for it
+        from .ui import stage_icons
+        stage_icons.dress_menu(menu)
         return menu
 
     def _toggle_stereo(self, vp):
@@ -1228,6 +1237,11 @@ class MainWindow(QMainWindow):
         choice = os.environ.get("SERP3D_SHELL") or self.cfg.get(
             "window", "shell", default="stage")
         return "classic" if str(choice).lower() == "classic" else "stage"
+
+    def capsule_ceiling(self, area) -> int | None:
+        """Where the stage's left rail must start, under the file row."""
+        stage = getattr(self, "stage", None)
+        return stage.ceiling(area) if stage is not None else None
 
     def capsule_floor(self, area) -> int | None:
         """Where the capsule must stop above the stage's controls."""

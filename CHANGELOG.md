@@ -14,6 +14,15 @@ before the fork are kept as they were written, under the old name.
   families, Properties and Layers (folded until opened, Sheets beside
   Layers), and the card for the running tool with Done and Cancel. The
   console (history, script, Copilot) is a drawer under the view.
+- **Layout F.** The tools stand as icons on a rail at the left edge; **+**
+  opens the Library. The views are icons in groups at the top, with the
+  history strip under them. The display modes are icons on the right edge.
+  The prompt of the running tool stands above the command line. The pane
+  menu has icons.
+- **Navigation presets.** Settings › Navigation has Witness (Rhino style,
+  the default) and Blender: middle-button orbit, right-click menu, number-pad
+  views, Ctrl/Shift + wheel pan, orbit around the selection or the cursor,
+  and 3-button and number-pad emulation.
 - **Review mode** shows the selection's measure, analysis modes, Copilot
   and layers as cards. View › Model and View › Review switch between them.
 - **Look:** Inter Light, thin-line icons and handles, round control
