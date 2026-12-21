@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build a Serpentine3D AppImage with python-appimage.
+# Build a Witness Mini 3D AppImage with python-appimage.
 #
 #   ./packaging/appimage/build-appimage.sh
 #
-# Produces Serpentine3D-<arch>.AppImage in packaging/appimage/dist, for the
+# Produces WitnessMini3D-<arch>.AppImage in packaging/appimage/dist, for the
 # machine it runs on: x86_64 here, aarch64 on GitHub's ARM runner
 # (.github/workflows/build-linux-arm64.yml).
 # Needs network access (PyPI wheels + a relocatable CPython runtime)
@@ -25,7 +25,8 @@ case "$ARCH" in
 esac
 
 # recipe directory: its basename is the fallback app name; the .desktop
-# Name= field (Serpentine3D) names the final AppImage.
+# Name= field (Witness Mini 3D) names the AppImage python-appimage builds;
+# it is renamed to WitnessMini3D-<arch>.AppImage below, a name with no spaces.
 RECIPE="$DIST/serpentine3d"
 rm -rf "$RECIPE"
 mkdir -p "$RECIPE"
@@ -144,7 +145,12 @@ echo "Fallback X11 libraries: $(ls "$FALLBACK" | grep -vc copyright)"
 cd "$DIST"
 "${BUILDER[@]}" build app --python-version "$PYVER" -x "$FALLBACK" -- "$RECIPE"
 
-BUILT="$(ls "$DIST"/Serpentine3D-*.AppImage 2>/dev/null | head -1)"
+RAW="$(ls -t "$DIST"/*.AppImage 2>/dev/null | grep -v '/WitnessMini3D-' | head -1)"
+if [ -n "$RAW" ]; then
+    ARCHNAME="$(basename "$RAW" .AppImage)"; ARCHNAME="${ARCHNAME##*-}"
+    mv -f "$RAW" "$DIST/WitnessMini3D-$ARCHNAME.AppImage"
+fi
+BUILT="$(ls "$DIST"/WitnessMini3D-*.AppImage 2>/dev/null | head -1)"
 ls -lh "$BUILT"
 
 # Inspect the complete bundle before it can replace the desktop-installed copy.
@@ -186,7 +192,7 @@ fi
 # Keep the desktop-installed copy (what the dock/launcher runs) in sync
 # with this build, so a rebuild is immediately live and never drifts from
 # dist/. Only touches an existing install; skip with SERP3D_NO_INSTALL_REFRESH=1.
-INSTALLED="$HOME/Applications/Serpentine3D.AppImage"
+INSTALLED="$HOME/Applications/WitnessMini3D.AppImage"
 if [ -n "$BUILT" ] && [ -f "$INSTALLED" ] \
         && [ "${SERP3D_NO_INSTALL_REFRESH:-}" != "1" ]; then
     install -m 755 "$BUILT" "$INSTALLED"

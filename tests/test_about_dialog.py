@@ -72,14 +72,8 @@ def test_the_links_are_the_ones_the_rest_of_the_project_uses(dlg):
     urls = dlg.link_urls()
     assert welcome._GITHUB in urls
     assert welcome._DOCS in urls
-    assert any("github.com/chisomobanzi/Serpentine3D" in u for u in urls), (
-        "the credit to the project it is built on")
-    assert not any("ko-fi.com" in u for u in urls)
-
-
-def test_it_still_says_where_the_name_comes_from(dlg):
-    """The one thing the old box had that nothing else in the app says."""
-    assert "Shona" in dlg.summary_text()
+    assert not any("chisomobanzi" in u or "ko-fi.com" in u for u in urls), (
+        "Witness Mini 3D links to itself only")
 
 
 def test_it_names_its_licence(dlg):

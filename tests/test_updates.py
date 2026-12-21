@@ -42,12 +42,12 @@ def test_is_newer(latest, current, newer):
 
 def _assets():
     return [
-        {"name": "Serpentine3D-x86_64.AppImage",
-         "browser_download_url": "https://x/Serpentine3D-x86_64.AppImage"},
-        {"name": "Serpentine3D-Setup-x86_64.exe",
-         "browser_download_url": "https://x/Serpentine3D-Setup-x86_64.exe"},
-        {"name": "Serpentine3D-0.3.2-arm64.dmg",
-         "browser_download_url": "https://x/Serpentine3D-0.3.2-arm64.dmg"},
+        {"name": "WitnessMini3D-x86_64.AppImage",
+         "browser_download_url": "https://x/WitnessMini3D-x86_64.AppImage"},
+        {"name": "WitnessMini3D-Setup-x86_64.exe",
+         "browser_download_url": "https://x/WitnessMini3D-Setup-x86_64.exe"},
+        {"name": "WitnessMini3D-0.3.2-arm64.dmg",
+         "browser_download_url": "https://x/WitnessMini3D-0.3.2-arm64.dmg"},
     ]
 
 
@@ -130,10 +130,10 @@ def test_check_accepts_bytes_payload():
 def _two_appimages():
     # the ARM one listed first, as GitHub may list them
     return [
-        {"name": "Serpentine3D-aarch64.AppImage",
-         "browser_download_url": "https://x/Serpentine3D-aarch64.AppImage"},
-        {"name": "Serpentine3D-x86_64.AppImage",
-         "browser_download_url": "https://x/Serpentine3D-x86_64.AppImage"},
+        {"name": "WitnessMini3D-aarch64.AppImage",
+         "browser_download_url": "https://x/WitnessMini3D-aarch64.AppImage"},
+        {"name": "WitnessMini3D-x86_64.AppImage",
+         "browser_download_url": "https://x/WitnessMini3D-x86_64.AppImage"},
     ] + _assets()[1:]
 
 
@@ -143,7 +143,7 @@ def _two_appimages():
 ])
 def test_linux_gets_the_appimage_built_for_its_machine(machine, arch):
     url = u.asset_for_platform(_two_appimages(), "Linux", machine)
-    assert url == f"https://x/Serpentine3D-{arch}.AppImage"
+    assert url == f"https://x/WitnessMini3D-{arch}.AppImage"
 
 
 def test_an_arm_linux_is_not_offered_an_appimage_it_cannot_run():

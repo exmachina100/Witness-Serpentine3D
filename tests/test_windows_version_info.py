@@ -42,7 +42,7 @@ def test_resource_is_syntactically_valid_python():
 
 def test_product_name_and_version_are_set():
     text = _load().version_info(__version__)
-    assert "StringStruct('ProductName', 'Serpentine3D')" in text
+    assert "StringStruct('ProductName', 'Witness Mini 3D')" in text
     assert f"StringStruct('ProductVersion', '{__version__}')" in text
     assert f"StringStruct('FileVersion', '{__version__}')" in text
 

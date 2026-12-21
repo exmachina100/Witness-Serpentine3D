@@ -19,10 +19,10 @@
     <parameter name="version" required="true" />
   </parameters>
   <zip-file>
-    <pe-file path="Serpentine3D-Setup-x86_64.exe"
-             product-name="Serpentine3D"
+    <pe-file path="WitnessMini3D-Setup-x86_64.exe"
+             product-name="Witness Mini 3D"
              product-version="${version}"
-             company-name="Chisomo Banzi">
+             company-name="Witness Labs">
       <authenticode-sign />
     </pe-file>
   </zip-file>

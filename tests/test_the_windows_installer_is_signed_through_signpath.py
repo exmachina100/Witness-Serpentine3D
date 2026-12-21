@@ -101,7 +101,7 @@ def test_the_configuration_pins_the_installer_metadata():
     """The Foundation requires product name and version restrictions."""
     root = ET.parse(CONFIG).getroot()
     pe = root.find(f"{NS}zip-file/{NS}pe-file")
-    assert pe.get("product-name") == _iss_define("AppName") == "Serpentine3D"
+    assert pe.get("product-name") == _iss_define("AppName") == "Witness Mini 3D"
     assert pe.get("company-name") == _iss_define("AppPublisher")
     assert pe.get("product-version") == "${version}"
     params = {p.get("name"): p for p in root.find(f"{NS}parameters")}

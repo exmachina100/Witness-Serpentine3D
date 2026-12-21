@@ -1,10 +1,10 @@
-; Inno Setup script for Serpentine3D.
+; Inno Setup script for Witness Mini 3D.
 ; Compile after the PyInstaller build:
 ;   ISCC.exe installer.iss
 
-#define AppName "Serpentine3D"
-#define AppPublisher "Chisomo Banzi"
-#define AppURL "https://github.com/chisomobanzi/Serpentine3D"
+#define AppName "Witness Mini 3D"
+#define AppPublisher "Witness Labs"
+#define AppURL "https://github.com/exmachina100/Witness-Serpentine3D"
 
 ; The version is not written here. make_version_info.py puts the one in
 ; pyproject.toml into serp3d.exe, and the installer reads it back out, so
@@ -21,7 +21,8 @@
 #endif
 
 [Setup]
-AppId={{7E1D0A4C-52F3-4B7E-9C0D-2B54E6A9D311}
+; Its own AppId: Witness Mini 3D installs beside Serpentine3D, never over it.
+AppId={{71B2EB27-F039-4824-B9BC-956211C17468}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
@@ -44,7 +45,7 @@ LicenseFile=..\..\LICENSE
 InfoBeforeFile=privacy.txt
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-OutputBaseFilename=Serpentine3D-Setup-x86_64
+OutputBaseFilename=WitnessMini3D-Setup-x86_64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -82,7 +83,7 @@ Root: HKA; Subkey: "Software\Classes\.serp\OpenWithProgids"; \
   ValueType: string; ValueName: "Serpentine3D.Document"; ValueData: ""; \
   Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\Serpentine3D.Document"; \
-  ValueType: string; ValueName: ""; ValueData: "Serpentine3D model"; \
+  ValueType: string; ValueName: ""; ValueData: "Witness Mini 3D model"; \
   Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\Serpentine3D.Document\DefaultIcon"; \
   ValueType: string; ValueName: ""; ValueData: "{app}\serp3d.exe,0"

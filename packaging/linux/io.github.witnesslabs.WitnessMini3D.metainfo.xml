@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  AppStream metadata: what Linux software centres show on Serpentine3D's
+  AppStream metadata: what Linux software centres show on Witness Mini 3D's
   page (the Snap Store behind Ubuntu's App Center, Flathub, GNOME Software,
   KDE Discover). Check it with `appstreamcli validate` after editing.
 
@@ -9,23 +9,23 @@
 
   The launchable names packaging/appimage/serpentine3d.desktop. Flathub
   wants the desktop file and icon named after the component ID instead
-  (io.github.chisomobanzi.Serpentine3D.desktop), so a Flathub build renames
+  (io.github.witnesslabs.WitnessMini3D.desktop), so a Flathub build renames
   them and changes the launchable to match.
 -->
 <component type="desktop-application">
-  <id>io.github.chisomobanzi.Serpentine3D</id>
+  <id>io.github.witnesslabs.WitnessMini3D</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
 
   <name>Witness Mini 3D</name>
   <summary>NURBS modelling and drafting</summary>
-  <developer id="io.github.chisomobanzi">
-    <name>Chisomo Banzi</name>
+  <developer id="io.github.witnesslabs">
+    <name>Witness Labs</name>
   </developer>
 
   <description>
     <p>
-      Serpentine3D is an open-source NURBS modeller for things that get
+      Witness Mini 3D is an open-source NURBS modeller for things that get
       built. It models exact curves, surfaces and solids on the OpenCASCADE
       kernel, draws them on sheets a workshop can build from, and comes with
       an assistant that can drive all of it. It runs on Linux, Windows and
@@ -69,25 +69,10 @@
 
   <url type="homepage">https://github.com/exmachina100/Witness-Serpentine3D</url>
   <url type="help">https://github.com/exmachina100/Witness-Serpentine3D/tree/main/docs</url>
-  <url type="bugtracker">https://github.com/chisomobanzi/Serpentine3D/issues</url>
-  <url type="vcs-browser">https://github.com/chisomobanzi/Serpentine3D</url>
-  <url type="contribute">https://github.com/chisomobanzi/Serpentine3D/blob/main/CONTRIBUTING.md</url>
-  <url type="donation">https://ko-fi.com/chisomobanzi</url>
-
-  <screenshots>
-    <screenshot type="default">
-      <caption>Editing a lofted vase by its control points</caption>
-      <image>https://serpentine3d.com/img/ui-history.jpg</image>
-    </screenshot>
-    <screenshot>
-      <caption>An archway on a sheet, with live detail views and a title block</caption>
-      <image>https://serpentine3d.com/img/ui-sheet.jpg</image>
-    </screenshot>
-    <screenshot>
-      <caption>The assistant modelling a spiral stair</caption>
-      <image>https://serpentine3d.com/img/ui-ai.jpg</image>
-    </screenshot>
-  </screenshots>
+  <url type="bugtracker">https://github.com/exmachina100/Witness-Serpentine3D/issues</url>
+  <url type="vcs-browser">https://github.com/exmachina100/Witness-Serpentine3D</url>
+  <url type="contribute">https://github.com/exmachina100/Witness-Serpentine3D/blob/main/CONTRIBUTING.md</url>
+  <!-- Screenshots: add Witness Mini 3D's own before a store listing. -->
 
   <supports>
     <control>pointing</control>
@@ -101,37 +86,26 @@
 
   <releases>
     <release version="0.17.1" date="2026-12-17">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.17.1</url>
     </release>
     <release version="0.17.0" date="2026-12-17">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.17.0</url>
     </release>
     <release version="0.16.1" date="2026-12-14">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.16.1</url>
     </release>
     <release version="0.16.0" date="2026-12-13">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.16.0</url>
     </release>
     <release version="0.15.0" date="2026-12-11">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.15.0</url>
     </release>
     <release version="0.14.1" date="2026-12-06">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.14.1</url>
     </release>
     <release version="0.14.0" date="2026-12-03">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.14.0</url>
     </release>
     <release version="0.13.3" date="2026-12-01">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.13.3</url>
     </release>
     <release version="0.13.2" date="2026-11-30">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.13.2</url>
     </release>
     <release version="0.13.1" date="2026-11-17">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.13.1</url>
     </release>
     <release version="0.13.0" date="2026-11-15">
-      <url type="details">https://github.com/chisomobanzi/Serpentine3D/releases/tag/v0.13.0</url>
     </release>
   </releases>
 </component>

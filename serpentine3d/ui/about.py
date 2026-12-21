@@ -26,13 +26,11 @@ from .splash import mark_pixmap
 from .welcome import _DOCS, _GITHUB
 from . import theme
 
-# Witness Mini 3D is built on Serpentine3D (MIT); the credit links there.
-_ORIGIN = "https://github.com/chisomobanzi/Serpentine3D"
 
 _BLURB = ("An open-source NURBS surface modeller — freeform surfaces, solids "
           "and drafting sheets, on Linux, Windows and macOS.")
-_NAME_STORY = ("Named after the serpentine stone of Zimbabwean Shona "
-               "sculpture.")
+# The licence and its copyright notice ship in LICENSE (shown by the
+# installer); the box names the licence only.
 
 _QSS = f"""
 QDialog#about {{ background: #1b1c20; }}
@@ -97,7 +95,7 @@ class AboutDialog(QDialog):
     def summary_text(self) -> str:
         """What the box says in prose, as one string."""
         return "\n".join([f"Witness Mini 3D v{self._version} · MIT licence",
-                          _BLURB, _NAME_STORY])
+                          _BLURB])
 
     def details_text(self) -> str:
         """The table, in the shape an issue wants it pasted."""
@@ -105,7 +103,7 @@ class AboutDialog(QDialog):
         return "\n".join(f"{k.ljust(width)}  {v}" for k, v in self._rows)
 
     def link_urls(self) -> list[str]:
-        return [_DOCS, _GITHUB, _ORIGIN]
+        return [_DOCS, _GITHUB]
 
     def copy_details(self):
         QApplication.clipboard().setText(self.details_text())
@@ -125,7 +123,7 @@ class AboutDialog(QDialog):
 
         outer.addLayout(self._header())
 
-        blurb = QLabel(f"{_BLURB}\n\n{_NAME_STORY}")
+        blurb = QLabel(_BLURB)
         blurb.setObjectName("blurb")
         blurb.setWordWrap(True)
         outer.addWidget(blurb)
@@ -192,8 +190,6 @@ class AboutDialog(QDialog):
         foot.addWidget(self._link("Docs", _DOCS))
         foot.addWidget(self._dot())
         foot.addWidget(self._link("GitHub", _GITHUB))
-        foot.addWidget(self._dot())
-        foot.addWidget(self._link("Based on Serpentine3D", _ORIGIN))
         foot.addStretch(1)
         self._copy_btn = QPushButton("Copy details")
         self._copy_btn.clicked.connect(self.copy_details)

@@ -3,7 +3,7 @@
 # Run from this directory in a venv that has serpentine3d installed:
 #   ./build-dmg.sh [path/to/venv/bin/python]
 #
-# Produces:  Serpentine3D-<version>-arm64.dmg
+# Produces:  WitnessMini3D-<version>-arm64.dmg
 #
 # The .app is UNSIGNED. Gatekeeper on the user's Mac will quarantine it;
 # see the README for the right-click-Open / notarization follow-up.
@@ -17,7 +17,7 @@ DEFAULT_PY="../../.venv/bin/python"
 [ -x "$DEFAULT_PY" ] || DEFAULT_PY="python3"
 PY="${1:-$DEFAULT_PY}"
 VERSION="0.17.1"
-APPNAME="Serpentine3D"
+APPNAME="WitnessMini3D"
 ARCH="$(uname -m)"
 DMG="${APPNAME}-${VERSION}-${ARCH}.dmg"
 

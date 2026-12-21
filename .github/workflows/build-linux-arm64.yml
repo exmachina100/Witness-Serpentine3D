@@ -61,7 +61,7 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: "1"
           QT_QPA_PLATFORM: offscreen
         run: |
-          app="$GITHUB_WORKSPACE/packaging/appimage/dist/Serpentine3D-aarch64.AppImage"
+          app="$GITHUB_WORKSPACE/packaging/appimage/dist/WitnessMini3D-aarch64.AppImage"
           rm -f /tmp/serp3d-selftest.txt
           "$app" --selftest
           grep -q "SELFTEST OK" /tmp/serp3d-selftest.txt
@@ -71,8 +71,8 @@ jobs:
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Serpentine3D-aarch64.AppImage
-          path: packaging/appimage/dist/Serpentine3D-aarch64.AppImage
+          name: WitnessMini3D-aarch64.AppImage
+          path: packaging/appimage/dist/WitnessMini3D-aarch64.AppImage
           if-no-files-found: error
       - name: Attach to release
         if: github.event_name == 'release'
@@ -81,11 +81,11 @@ jobs:
         run: |
           tag="${{ github.event.release.tag_name }}"
           assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
-          if grep -Fxq "Serpentine3D-aarch64.AppImage" <<< "$assets"; then
+          if grep -Fxq "WitnessMini3D-aarch64.AppImage" <<< "$assets"; then
             echo 'Keeping the AppImage already in the release.'
           else
             gh release upload "$tag" \
-                packaging/appimage/dist/Serpentine3D-aarch64.AppImage
+                packaging/appimage/dist/WitnessMini3D-aarch64.AppImage
           fi
 
   tests:

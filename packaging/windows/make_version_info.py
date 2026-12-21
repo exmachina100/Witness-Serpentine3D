@@ -15,10 +15,10 @@ import sys
 import tomllib
 from pathlib import Path
 
-COMPANY = "Chisomo Banzi"
-PRODUCT = "Serpentine3D"
-DESCRIPTION = "Serpentine3D - NURBS surface modeller"
-COPYRIGHT = "MIT Licensed. Copyright (c) Chisomo Banzi."
+COMPANY = "Witness Labs"
+PRODUCT = "Witness Mini 3D"
+DESCRIPTION = "Witness Mini 3D - NURBS surface modeller"
+COPYRIGHT = "MIT Licensed. See LICENSE."
 OUTPUT = Path(__file__).with_name("file_version_info.txt")
 PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
 

@@ -5,7 +5,7 @@ description = "Open-source NURBS modeller and drafting tool for Linux, Windows a
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Chisomo Banzi" }]
+authors = [{ name = "Witness Labs" }]
 keywords = ["cad", "nurbs", "3d-modelling", "surface-modelling", "drafting", "opencascade", "3dm", "mcp"]
 classifiers = [
     "Environment :: X11 Applications :: Qt",

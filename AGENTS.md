@@ -42,9 +42,9 @@ no API key, $0).
 
 ## AppImage handoff
 
-After every user-facing application change, run
-`rtk packaging/appimage/build-appimage.sh` before handing the work back. The
-script refreshes `/home/chisomo-banzi/Applications/Serpentine3D.AppImage`, which
-is the build launched by the pinned `serpentine3d.desktop` dock entry. Verify
-the installed AppImage starts and contains the current change. Skip this only
-when the user explicitly opts out.
+After a user-facing change, `packaging/appimage/build-appimage.sh` builds
+`packaging/appimage/dist/WitnessMini3D-<arch>.AppImage`. If
+`~/Applications/WitnessMini3D.AppImage` exists on the machine you build on,
+the script refreshes it; set `SERP3D_NO_INSTALL_REFRESH=1` to skip that.
+Witness Mini 3D does not follow the original Serpentine3D project: do not
+pull, sync or point anything at it.

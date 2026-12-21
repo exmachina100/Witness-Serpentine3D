@@ -84,8 +84,8 @@ def test_the_windows_build_installs_over_the_last_release():
     body = step[1].split("\n      - name:", 1)[0]
     assert "gh release download" in body
     assert "/VERYSILENT" in body
-    last = body.find(r"$env:RUNNER_TEMP\last\Serpentine3D-Setup-x86_64.exe")
-    this = body.find(r"packaging\windows\Output\Serpentine3D-Setup-x86_64.exe")
+    last = body.find(r"$env:RUNNER_TEMP\last\WitnessMini3D-Setup-x86_64.exe")
+    this = body.find(r"packaging\windows\Output\WitnessMini3D-Setup-x86_64.exe")
     assert -1 < last < this, "the last release, then this one over it"
     assert "selftest.ps1" in body, "the installed copy has to be self-tested"
     assert workflow.find("- name: Install over the last release") < \

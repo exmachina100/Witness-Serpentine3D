@@ -2,7 +2,7 @@ from pathlib import Path
 # PyInstaller spec for the macOS .app bundle (Apple Silicon / arm64).
 # Build (from this directory, in a venv with serpentine3d + pyinstaller):
 #   pyinstaller --clean -y serp3d.spec
-# Produces dist/Serpentine3D.app.  See build-dmg.sh for the full flow.
+# Produces dist/WitnessMini3D.app.  See build-dmg.sh for the full flow.
 from PyInstaller.utils.hooks import collect_dynamic_libs
 
 # OCP.so links the OCCT runtime via @loader_path/.dylibs/libTK*.dylib, and
@@ -55,30 +55,30 @@ coll = COLLECT(
 )
 app = BUNDLE(
     coll,
-    name="Serpentine3D.app",
+    name="WitnessMini3D.app",
     icon="serp3d.icns",
-    bundle_identifier="com.chisomobanzi.serpentine3d",
+    bundle_identifier="com.witnesslabs.witnessmini3d",
     version="0.17.1",
     info_plist={
-        "CFBundleName": "Serpentine3D",
-        "CFBundleDisplayName": "Serpentine3D",
+        "CFBundleName": "Witness Mini 3D",
+        "CFBundleDisplayName": "Witness Mini 3D",
         "CFBundleShortVersionString": "0.17.1",
         "CFBundleVersion": "0.17.1",
         "NSHighResolutionCapable": True,
         "LSMinimumSystemVersion": "14.0",
         "LSApplicationCategoryType": "public.app-category.graphics-design",
-        "NSHumanReadableCopyright": "MIT License · Chisomo Banzi",
+        "NSHumanReadableCopyright": "MIT License",
         # Claim .serp so Finder offers (and can default to) this app.
         # The path arrives as a QFileOpenEvent — see app.FileOpenRelay.
         "CFBundleDocumentTypes": [{
-            "CFBundleTypeName": "Serpentine3D model",
+            "CFBundleTypeName": "Witness Mini 3D model",
             "CFBundleTypeRole": "Editor",
             "LSHandlerRank": "Owner",
-            "LSItemContentTypes": ["com.chisomobanzi.serpentine3d.serp"],
+            "LSItemContentTypes": ["com.witnesslabs.witnessmini3d.serp"],
         }],
         "UTExportedTypeDeclarations": [{
-            "UTTypeIdentifier": "com.chisomobanzi.serpentine3d.serp",
-            "UTTypeDescription": "Serpentine3D model",
+            "UTTypeIdentifier": "com.witnesslabs.witnessmini3d.serp",
+            "UTTypeDescription": "Witness Mini 3D model",
             "UTTypeConformsTo": ["public.data"],
             "UTTypeTagSpecification": {
                 "public.filename-extension": ["serp"],

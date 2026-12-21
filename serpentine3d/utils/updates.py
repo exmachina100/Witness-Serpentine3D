@@ -1,4 +1,4 @@
-"""Check GitHub Releases for a newer Serpentine3D and point at the download.
+"""Check GitHub Releases for a newer Witness Mini 3D and point at the download.
 
 Pure and fail-silent: the network call is injectable (``fetch=``) so the
 logic is testable without HTTP, and any failure (offline, rate-limited, bad
@@ -116,7 +116,7 @@ def _fetch() -> str:
     from urllib.request import Request, urlopen
     req = Request(RELEASES_API, headers={
         "Accept": "application/vnd.github+json",
-        "User-Agent": "Serpentine3D-update-check",
+        "User-Agent": "WitnessMini3D-update-check",
     })
     with urlopen(req, timeout=4) as resp:   # noqa: S310 (fixed HTTPS URL)
         return resp.read().decode("utf-8")

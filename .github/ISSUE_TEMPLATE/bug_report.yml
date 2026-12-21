@@ -34,7 +34,7 @@ body:
       description: >
         Serpentine3D prints tracebacks to the terminal it was started from.
         If it crashed, please relaunch from a terminal
-        (`./Serpentine3D-x86_64.AppImage` or `serp3d`), reproduce, and paste
+        (`./WitnessMini3D-x86_64.AppImage` or `serp3d`), reproduce, and paste
         everything it printed.
       render: text
 

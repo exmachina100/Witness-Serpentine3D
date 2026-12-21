@@ -40,7 +40,7 @@ DECLARED = {
     "uv.lock": rf'name = "serpentine3d"\nversion = "{V}"',
     # the download links have the version baked into the file name, so they
     # rot into 404s rather than into a stale-but-working page
-    "README.md": rf'Serpentine3D-{V}-arm64\.dmg',
+    "README.md": rf'WitnessMini3D-{V}-arm64\.dmg',
     "docs/getstarted/install.md": rf'Serpentine3D-{V}-arm64\.dmg',
     "website/index.html":
         rf'Serpentine3D-{V}-arm64\.dmg|version&nbsp;{V}',
@@ -90,7 +90,7 @@ def test_the_changelog_leads_with_the_version_being_shipped():
         f"{__version__!r} nor an Unreleased section")
 
 
-METAINFO = "packaging/linux/io.github.chisomobanzi.Serpentine3D.metainfo.xml"
+METAINFO = "packaging/linux/io.github.witnesslabs.WitnessMini3D.metainfo.xml"
 
 
 def test_the_store_listing_offers_the_version_being_shipped():

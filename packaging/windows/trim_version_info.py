@@ -12,7 +12,7 @@ matters because setup.exe finds its payload by offset. ISCC patches the same
 resource the same way, outside anything setup.exe checksums.
 
 build-installer.ps1 runs it on the installer right after ISCC:
-    python trim_version_info.py Output\\Serpentine3D-Setup-x86_64.exe
+    python trim_version_info.py Output\\WitnessMini3D-Setup-x86_64.exe
 """
 import struct
 import sys

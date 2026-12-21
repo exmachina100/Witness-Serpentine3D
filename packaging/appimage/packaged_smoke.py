@@ -1,6 +1,6 @@
 """Smoke test an AppImage from the inside, with its own Python.
 
-    ./Serpentine3D-aarch64.AppImage --appimage-extract
+    ./WitnessMini3D-aarch64.AppImage --appimage-extract
     squashfs-root/usr/bin/python3.12 -I packaging/appimage/packaged_smoke.py
 
 The self-test proves Qt, the kernel and STEP export start. This goes over
@@ -90,7 +90,7 @@ check("fillet, then STEP and glTF export",
 # the update check offers this machine's AppImage
 from serpentine3d.utils.updates import asset_for_platform  # noqa: E402
 
-assets = [{"name": f"Serpentine3D-{arch}.AppImage",
+assets = [{"name": f"WitnessMini3D-{arch}.AppImage",
            "browser_download_url": arch}
           for arch in ("x86_64", "aarch64")]
 offered = asset_for_platform(assets, "Linux", platform.machine())

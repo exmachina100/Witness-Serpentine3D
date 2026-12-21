@@ -94,11 +94,11 @@ def _pe(resource: bytes, overlay: bytes = b"") -> bytes:
 
 
 INTENDED = {
-    "CompanyName": "Chisomo Banzi",
-    "FileDescription": "Serpentine3D Setup",
+    "CompanyName": "Witness Labs",
+    "FileDescription": "Witness Mini 3D Setup",
     "FileVersion": "0.13.0",
-    "LegalCopyright": "MIT Licensed. Copyright © Chisomo Banzi.",
-    "ProductName": "Serpentine3D",
+    "LegalCopyright": "MIT Licensed. See LICENSE.",
+    "ProductName": "Witness Mini 3D",
     "OriginalFileName": "",
     "ProductVersion": "0.13.0",
 }
@@ -106,7 +106,7 @@ INTENDED = {
 
 def _as_inno_writes_it(tmp_path) -> Path:
     padded = {k: v.ljust(PLACEHOLDER) for k, v in INTENDED.items()}
-    path = tmp_path / "Serpentine3D-Setup-x86_64.exe"
+    path = tmp_path / "WitnessMini3D-Setup-x86_64.exe"
     # setup.exe carries its compressed payload after the PE image
     path.write_bytes(_pe(_version_resource(padded), overlay=b"\x5a" * 4096))
     return path
@@ -117,7 +117,7 @@ def _as_inno_writes_it(tmp_path) -> Path:
 def test_the_padding_is_read_as_inno_leaves_it(tmp_path):
     """The reader sees what SignPath saw, or the fix proves nothing."""
     strings = _load().version_strings(_as_inno_writes_it(tmp_path))
-    assert strings["ProductName"] == "Serpentine3D".ljust(PLACEHOLDER)
+    assert strings["ProductName"] == "Witness Mini 3D".ljust(PLACEHOLDER)
     assert strings["OriginalFileName"] == " " * PLACEHOLDER
 
 
@@ -178,7 +178,7 @@ def test_the_command_line_trims_and_prints_the_result(tmp_path, capsys):
     path = _as_inno_writes_it(tmp_path)
     assert _load().main([str(path)]) == 0
     out = capsys.readouterr().out
-    assert "ProductName: 'Serpentine3D'" in out
+    assert "ProductName: 'Witness Mini 3D'" in out
 
 
 # -- the build uses it ----------------------------------------------------
@@ -197,8 +197,8 @@ def test_the_build_checks_the_names_windows_reports():
     request."""
     ps1 = (WINDOWS / "build-installer.ps1").read_text(encoding="utf-8")
     assert ".VersionInfo" in ps1
-    for field, expected in (("ProductName", "Serpentine3D"),
-                            ("CompanyName", "Chisomo Banzi")):
+    for field, expected in (("ProductName", "Witness Mini 3D"),
+                            ("CompanyName", "Witness Labs")):
         assert re.search(rf"{field} -cne '{expected}'", ps1), field
     assert re.search(r"ProductVersion -cne \$version", ps1)
     assert "make_version_info.py --version" in ps1
