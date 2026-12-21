@@ -32,7 +32,7 @@ def main(argv: list[str]) -> int:
                    help="how many session seconds pass per video second "
                         "(default 10)")
     p.add_argument("--endcard", action="store_true",
-                   help="finish with the Built with Witness Classic 3D card")
+                   help="finish with the Built with Witness Mini 3D card")
     p.add_argument("--no-captions", action="store_true",
                    help="leave the command names off the frames")
     args = p.parse_args(argv)

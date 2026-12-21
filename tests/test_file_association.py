@@ -57,7 +57,7 @@ def test_desktop_entry_names_the_app_and_its_mime_type():
     assert "[Desktop Entry]" in text
     assert "Exec=/opt/Serpentine3D.AppImage %F" in text
     assert f"MimeType={file_assoc.MIME};" in text
-    assert "Name=Witness Classic 3D" in text
+    assert "Name=Witness Mini 3D" in text
 
 
 def test_mime_xml_claims_the_serp_glob():

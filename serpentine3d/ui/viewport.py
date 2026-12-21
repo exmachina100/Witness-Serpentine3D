@@ -567,7 +567,7 @@ def opengl_shortfall(version, has_shaders: bool) -> str | None:
         got = f"this system only provides {named}"
     else:
         got = "no capable OpenGL driver was found"
-    return (f"Witness Classic 3D needs OpenGL 3.3, but {got}.\n\n"
+    return (f"Witness Mini 3D needs OpenGL 3.3, but {got}.\n\n"
             "Update your GPU drivers. In a virtual machine, enable 3D "
             "acceleration. Over remote desktop, or in an Android Linux "
             "container with Virgl, switch to Mesa's software renderer "
@@ -1830,7 +1830,7 @@ class Viewport(QOpenGLWidget):
             self._cannot_draw(
                 opengl_shortfall(ver, has_shaders=True)
                 or f"The graphics driver (OpenGL {named}) could not compile "
-                   f"Witness Classic 3D's shaders:\n\n{str(exc).strip()}\n\n"
+                   f"Witness Mini 3D's shaders:\n\n{str(exc).strip()}\n\n"
                    "Update your GPU drivers.")
         self._cap_quad = _CapQuad()
         self._tex_vao = GL.glGenVertexArrays(1)

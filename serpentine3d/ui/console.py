@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from . import theme
 
 BANNER = (
-    "Witness Classic 3D Python console.\n"
+    "Witness Mini 3D Python console.\n"
     "  scene      the live scene        geo    geometry builders\n"
     "  api        programmatic api      window the main window\n"
     "e.g.  api.create_curve([[0,0,0],[10,5,0],[20,0,0]])\n"

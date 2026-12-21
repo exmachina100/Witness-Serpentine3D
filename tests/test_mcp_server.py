@@ -37,14 +37,14 @@ def test_every_tool_tells_the_client_what_it_is_for():
 
 
 def test_the_server_announces_itself_with_instructions():
-    assert "Witness Classic 3D" in (S.mcp.instructions or "")
+    assert "Witness Mini 3D" in (S.mcp.instructions or "")
 
 
 def test_a_dead_bridge_comes_back_as_text_not_an_exception(monkeypatch):
     """The app is a separate process and may simply not be running. That is
     an answer the model can act on, not a crash for the client to handle."""
     def _boom(method, **params):
-        raise RuntimeError("Witness Classic 3D is not running (no RPC port file).")
+        raise RuntimeError("Witness Mini 3D is not running (no RPC port file).")
 
     monkeypatch.setattr(S._bridge, "call", _boom)
     out = S._call("scene_info")

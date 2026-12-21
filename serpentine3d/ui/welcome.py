@@ -52,7 +52,7 @@ class WelcomeScreen(QDialog):
         super().__init__(window)
         self.win = window
         self.setObjectName("welcome")
-        self.setWindowTitle("Welcome to Witness Classic 3D")
+        self.setWindowTitle("Welcome to Witness Mini 3D")
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self.setFixedSize(660, 460)
         self.setStyleSheet(theme.css(_QSS))
@@ -75,7 +75,7 @@ class WelcomeScreen(QDialog):
         header.addWidget(logo)
         titles = QVBoxLayout()
         titles.setSpacing(0)
-        word = QLabel("Witness Classic 3D")
+        word = QLabel("Witness Mini 3D")
         word.setObjectName("word")
         wf = QFont()
         wf.setPointSizeF(21)

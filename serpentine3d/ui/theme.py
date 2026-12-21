@@ -1,4 +1,4 @@
-"""Witness Classic 3D themes: Witness graphite (dark) and Witness paper
+"""Witness Mini 3D themes: Witness graphite (dark) and Witness paper
 (light) on Witness orange, and three light themes taken from reference
 palettes: Signal lime, Sage and Halo. The active theme is read from
 Settings > Display > Theme when this module is first imported, so that every

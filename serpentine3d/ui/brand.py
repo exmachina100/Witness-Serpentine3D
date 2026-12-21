@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
 from . import theme
 
-PRODUCT = "Classic 3D"
+PRODUCT = "Mini 3D"
 
 
 def glyph_pixmap(size: int) -> QPixmap:
@@ -32,7 +32,7 @@ def glyph_pixmap(size: int) -> QPixmap:
 
 
 class BrandMark(QWidget):
-    """W · WITNESS · Classic 3D, for the menu bar's top-left corner."""
+    """W · WITNESS · Mini 3D, for the menu bar's top-left corner."""
 
     clicked = Signal()
 
@@ -40,7 +40,7 @@ class BrandMark(QWidget):
         super().__init__(parent)
         self.setObjectName("brandMark")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip("About Witness Classic 3D")
+        self.setToolTip("About Witness Mini 3D")
         row = QHBoxLayout(self)
         row.setContentsMargins(12, 0, 14, 0)
         row.setSpacing(8)

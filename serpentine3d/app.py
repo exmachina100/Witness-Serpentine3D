@@ -1,4 +1,4 @@
-"""Witness Classic 3D main application."""
+"""Witness Mini 3D main application."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def clamp_panel_width(width, window_width):
     return min(width, max(int(window_width * PANEL_SHARE), floor))
 
 
-APP_TITLE = "Witness Classic 3D"
+APP_TITLE = "Witness Mini 3D"
 
 
 
@@ -324,7 +324,7 @@ class MainWindow(QMainWindow):
         self.spacemouse = SpaceMouseNavigator(self)
 
         self._update_status()
-        self.command_line.echo("Witness Classic 3D — type a command to begin "
+        self.command_line.echo("Witness Mini 3D — type a command to begin "
                                "(line, circle, box, extrude, loft, ...)")
         self.command_line.focus()
         self.command_workspace.restore_settings()
@@ -2143,7 +2143,7 @@ class MainWindow(QMainWindow):
         the interpreter shuts down, so quitting after a copy crashed.
         """
         plural = "" if count == 1 else "s"
-        self._clipboard_words = f"{count} {noun}{plural} copied in Witness Classic 3D"
+        self._clipboard_words = f"{count} {noun}{plural} copied in Witness Mini 3D"
         QApplication.clipboard().setText(self._clipboard_words)
 
     def _copied_objects_are_on_the_clipboard(self, mime) -> bool:
@@ -2408,7 +2408,7 @@ class MainWindow(QMainWindow):
             # gives a typed bare name the chosen filter's extension.
             path = self._pick_file(
                 save=True, title="Save", name="untitled.serp",
-                filters="Witness Classic 3D (*.serp);;Rhino 8 (*.3dm);;"
+                filters="Witness Mini 3D (*.serp);;Rhino 8 (*.3dm);;"
                         "Rhino 7 (*.3dm);;Rhino 6 (*.3dm);;Rhino 5 (*.3dm)")
             if not path:
                 return
@@ -2480,7 +2480,7 @@ class MainWindow(QMainWindow):
         exts.discard("")
         spelled = ", ".join(sorted(exts)) or "those"
         self.command_line.echo(
-            f"Cannot open {names}: Witness Classic 3D does not read "
+            f"Cannot open {names}: Witness Mini 3D does not read "
             f"{spelled} files.")
         if ".dwg" in exts:
             self.command_line.echo(
@@ -2779,7 +2779,7 @@ class MainWindow(QMainWindow):
             doc = entry.get("doc_path") or "an unsaved document"
             ret = QMessageBox.question(
                 self, "Recover unsaved work?",
-                f"Witness Classic 3D did not close cleanly last time.\n\n"
+                f"Witness Mini 3D did not close cleanly last time.\n\n"
                 f"An autosave of {doc} from {when} was found. Restore it?",
                 QMessageBox.StandardButton.Yes
                 | QMessageBox.StandardButton.No)
@@ -3264,7 +3264,7 @@ class MainWindow(QMainWindow):
             self._update_button.clicked.connect(self._open_update_notice)
             self.statusBar().addPermanentWidget(self._update_button)
         self._update_button.setText(
-            f"Witness Classic 3D {rel['version']} is available")
+            f"Witness Mini 3D {rel['version']} is available")
         self._update_button.setToolTip("Download or read the release notes")
         self._update_button.show()
 
@@ -3289,12 +3289,12 @@ class MainWindow(QMainWindow):
         from . import __version__
         if not rel:
             QMessageBox.information(
-                self, "Witness Classic 3D",
+                self, "Witness Mini 3D",
                 f"You’re up to date — v{__version__} is the latest release.")
             return
         box = QMessageBox(self)
         box.setWindowTitle("Update available")
-        box.setText(f"<b>Witness Classic 3D {rel['version']}</b> is available.")
+        box.setText(f"<b>Witness Mini 3D {rel['version']}</b> is available.")
         box.setInformativeText(f"You have v{__version__}.")
         dl = box.addButton("Download", QMessageBox.ButtonRole.AcceptRole)
         notes = box.addButton("Release Notes",
@@ -3604,7 +3604,7 @@ def _offer_default_app(window):
     from .utils import file_assoc
     box = QMessageBox(window)
     box.setWindowTitle("Default application")
-    box.setText("Make Witness Classic 3D the default application "
+    box.setText("Make Witness Mini 3D the default application "
                 "for .serp files?")
     if sys.platform == "win32":
         box.setInformativeText("Windows keeps the choice in Settings — "
@@ -3633,7 +3633,7 @@ def _offer_default_app(window):
 OPENGL_CHECK_MS = 2000
 
 _OPENGL_FAILED = (
-    "Witness Classic 3D could not get OpenGL from the graphics driver, so the "
+    "Witness Mini 3D could not get OpenGL from the graphics driver, so the "
     "drawing area cannot be shown.\n\n"
     "If the graphics driver has just been updated, restart the computer: "
     "the new driver only works once the old one is no longer loaded. "
@@ -3796,7 +3796,7 @@ def restart_app(window):
         except Exception:                                     # noqa: BLE001
             window.command_line.echo(
                 "Could not keep the unsaved work for a restart, so "
-                "Witness Classic 3D was not restarted.")
+                "Witness Mini 3D was not restarted.")
             return
     _relaunch(window, handoff=handoff, origin=window.ctx.current_path)
 
@@ -3817,7 +3817,7 @@ def _relaunch(window, handoff: str | None, origin: str | None):
         if handoff:
             window.autosave.discard_handoff()   # this session keeps it
         window.command_line.echo(
-            "Could not start Witness Classic 3D again, so it was not restarted.")
+            "Could not start Witness Mini 3D again, so it was not restarted.")
         return
     window._restarting = True
     window.close()

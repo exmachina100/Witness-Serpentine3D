@@ -1,4 +1,4 @@
-"""Witness Classic 3D — an open-source NURBS modeller for Linux."""
+"""Witness Mini 3D — an open-source NURBS modeller for Linux."""
 
 __version__ = "0.17.1"
 
@@ -10,4 +10,4 @@ def version_line() -> str:
     because this module is the only thing cheap enough to import when the
     build you are questioning may not survive importing anything else.
     """
-    return f"Witness Classic 3D {__version__}"
+    return f"Witness Mini 3D {__version__}"

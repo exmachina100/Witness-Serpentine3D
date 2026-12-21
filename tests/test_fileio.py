@@ -254,7 +254,7 @@ def test_glb_export(scene, tmp_path):
         jlen, jtype = struct.unpack("<II", f.read(8))
         doc = json.loads(f.read(jlen))
     assert len(doc["meshes"]) == 2       # box + sphere (curve skipped)
-    assert doc["asset"]["generator"] == "Witness Classic 3D"
+    assert doc["asset"]["generator"] == "Witness Mini 3D"
     assert len(doc["materials"]) == 2
 
 

@@ -58,7 +58,7 @@ def test_export_does_not_lead_with_all_supported():
     output, and a bare filename under 'All supported' has no extension to
     dispatch on."""
     assert not fileio.export_filter().startswith("All supported (")
-    assert fileio.export_filter().startswith("Witness Classic 3D (*.serp)")
+    assert fileio.export_filter().startswith("Witness Mini 3D (*.serp)")
 
 
 def _export_path_for(monkeypatch, typed: str, name_filter: str,

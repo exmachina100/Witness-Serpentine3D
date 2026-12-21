@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Witness Classic 3D
+Name=Witness Mini 3D
 Comment=NURBS surface modeller
 Exec=serp3d %F
 Icon=serpentine3d

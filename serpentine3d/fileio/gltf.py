@@ -1,7 +1,7 @@
 """Binary glTF (.glb) export — hand-written, no dependencies.
 
 One mesh node per object, tessellated, with per-object base colours.
-Y-up conversion (glTF convention) from Witness Classic 3D's Z-up, and metres,
+Y-up conversion (glTF convention) from Witness Mini 3D's Z-up, and metres,
 which is all glTF measures in, from whatever units the document is in."""
 
 from __future__ import annotations
@@ -112,10 +112,10 @@ def export_glb(scene, path: str, only_ids: list | None = None):
         nodes.append(node)
 
     doc = {
-        "asset": {"version": "2.0", "generator": "Witness Classic 3D"},
+        "asset": {"version": "2.0", "generator": "Witness Mini 3D"},
         "scene": 0,
         "scenes": [{"nodes": list(range(len(nodes))),
-                    "name": "Witness Classic 3D scene"}],
+                    "name": "Witness Mini 3D scene"}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": materials,

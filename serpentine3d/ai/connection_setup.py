@@ -298,7 +298,7 @@ class ConnectionSetup(QWidget):
             "ai", "openai_api_key" if openai else "api_key", default="") or ""))
         site = "platform.openai.com/api-keys" if openai else "console.anthropic.com"
         self.cloud_note.setText(f"Get a key at {site}.\nAPI usage is billed separately from subscriptions.")
-        details = (f"Your {label} key is stored in Witness Classic 3D’s config. "
+        details = (f"Your {label} key is stored in Witness Mini 3D’s config. "
                    f"{'OPENAI' if openai else 'ANTHROPIC'}_API_KEY takes precedence and is never saved.")
         self.key_edit.setToolTip(details)
         self.cloud_note.setToolTip(details)

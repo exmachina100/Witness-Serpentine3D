@@ -30,7 +30,7 @@ trigger_native_fault()
     text = (tmp_path / "crash.log").read_text()
     assert "Fatal Python error" in text
     assert "trigger_native_fault" in text
-    assert "Witness Classic 3D" in text
+    assert "Witness Mini 3D" in text
 
 
 def test_a_caught_paint_exception_can_be_saved_without_a_terminal(tmp_path):
@@ -67,4 +67,4 @@ assert enable() is not None
 """)
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "crash.log.1").read_text() == previous
-    assert (tmp_path / "crash.log").read_text().count("Witness Classic 3D") == 1
+    assert (tmp_path / "crash.log").read_text().count("Witness Mini 3D") == 1

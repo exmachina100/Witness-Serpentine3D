@@ -1,4 +1,4 @@
-"""The card that signs a clip: Built with Witness Classic 3D.
+"""The card that signs a clip: Built with Witness Mini 3D.
 
 Kept deliberately quiet — a dark ground, the name, the address, a fade.
 It is the last thing a viewer sees, and the difference between a video
@@ -50,9 +50,9 @@ def endcard_frame(width: int, height: int, alpha: float) -> QImage:
     p.setFont(name)
     p.setPen(faded(_NAME))
     p.drawText(QRectF(0, mid - unit * 0.07, width, unit * 0.14),
-               Qt.AlignmentFlag.AlignCenter, "Witness Classic 3D")
+               Qt.AlignmentFlag.AlignCenter, "Witness Mini 3D")
     # the accent underline, drawn at the wordmark's measure
-    fm_w = p.fontMetrics().horizontalAdvance("Witness Classic 3D")
+    fm_w = p.fontMetrics().horizontalAdvance("Witness Mini 3D")
     p.fillRect(QRectF((width - fm_w) / 2, mid + unit * 0.075,
                       fm_w, max(2.0, unit * 0.006)), faded(_ACCENT))
     p.setFont(small)

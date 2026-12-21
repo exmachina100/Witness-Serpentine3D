@@ -1,4 +1,4 @@
-"""Witness Classic 3D has a dark and a light theme, both on Witness orange.
+"""Witness Mini 3D has a dark and a light theme, both on Witness orange.
 
 The choice lives in Settings > Display > Theme. Serpentine's old literal
 colours in other panels go through theme.css()/col(), which give each one

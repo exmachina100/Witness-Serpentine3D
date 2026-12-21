@@ -27,7 +27,7 @@ def test_the_launcher_reports_its_version(capsys, monkeypatch):
     from serpentine3d import launcher
     monkeypatch.setattr(sys, "argv", ["serp3d", "--version"])
     assert launcher.main() == 0
-    assert capsys.readouterr().out.strip() == f"Witness Classic 3D {__version__}"
+    assert capsys.readouterr().out.strip() == f"Witness Mini 3D {__version__}"
 
 
 def test_the_short_form_works_too(capsys, monkeypatch):
@@ -40,7 +40,7 @@ def test_the_short_form_works_too(capsys, monkeypatch):
 def test_batch_reports_its_version(capsys):
     from serpentine3d import batch
     assert batch.main(["--version"]) == 0
-    assert capsys.readouterr().out.strip() == f"Witness Classic 3D {__version__}"
+    assert capsys.readouterr().out.strip() == f"Witness Mini 3D {__version__}"
 
 
 def test_the_mcp_server_reports_its_version(capsys, monkeypatch):
@@ -49,7 +49,7 @@ def test_the_mcp_server_reports_its_version(capsys, monkeypatch):
     from serpentine3d.mcp_server import server
     monkeypatch.setattr(sys, "argv", ["serp3d-mcp", "--version"])
     assert server.main() == 0
-    assert capsys.readouterr().out.strip() == f"Witness Classic 3D {__version__}"
+    assert capsys.readouterr().out.strip() == f"Witness Mini 3D {__version__}"
 
 
 def test_every_console_script_answers_the_same_way():

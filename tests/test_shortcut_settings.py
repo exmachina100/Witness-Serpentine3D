@@ -132,7 +132,7 @@ def test_settings_rebuild_keeps_copy_and_paste_as_clipboard_actions(open_window)
     window.selection.set(_lines(window))
     QApplication.clipboard().setText("old text")
     press(window, "Ctrl+C")
-    assert QApplication.clipboard().text() == "2 objects copied in Witness Classic 3D"
+    assert QApplication.clipboard().text() == "2 objects copied in Witness Mini 3D"
     assert not window.processor.busy, "Ctrl+C started the model Copy command"
     before = len(window.scene.all())
     press(window, "Ctrl+V")

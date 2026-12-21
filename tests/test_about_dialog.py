@@ -46,7 +46,7 @@ def test_it_says_which_version_you_are_running(dlg):
 def test_it_says_what_the_program_is_standing_on(dlg):
     """The half a bug report you cannot get from the reporter."""
     text = dlg.details_text()
-    for label in ("Witness Classic 3D", "Python", "Qt", "OpenCASCADE", "Platform"):
+    for label in ("Witness Mini 3D", "Python", "Qt", "OpenCASCADE", "Platform"):
         assert label in text, f"{label} missing from:\n{text}"
     assert __version__ in text
     assert f"{sys.version_info.major}.{sys.version_info.minor}" in text

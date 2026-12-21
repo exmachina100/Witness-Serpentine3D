@@ -123,7 +123,7 @@ def _base_pixmap(version: str) -> QPixmap:
     p.setFont(lf)
     p.setPen(_MUTED)
     p.drawText(QRectF(0, 200, _W, 14), Qt.AlignmentFlag.AlignHCenter,
-               "CLASSIC 3D  //  NURBS")
+               "MINI 3D  //  NURBS")
 
     # short orange rule under the wordmark
     p.setPen(QPen(_GOLD, 2))
@@ -137,7 +137,7 @@ def _base_pixmap(version: str) -> QPixmap:
     p.setFont(ff)
     p.setPen(_MUTED)
     p.drawText(QRectF(0, _H - 40, _W, 18), Qt.AlignmentFlag.AlignHCenter,
-               f"REF. W-CLASSIC-3D  ·  v{version}  ·  MIT")
+               f"REF. W-MINI-3D  ·  v{version}  ·  MIT")
     p.end()
     return pm
 

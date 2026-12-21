@@ -121,7 +121,7 @@ class SettingsDialog(QDialog):
         super().__init__(window)
         self.window = window
         self.cfg = window.cfg
-        self.setWindowTitle("Witness Classic 3D Settings")
+        self.setWindowTitle("Witness Mini 3D Settings")
         self.resize(760, 620)
         untether(self, over=window)   # a panel you read beside the drawing
 
@@ -490,7 +490,7 @@ class SettingsDialog(QDialog):
         msg = f"Imported {len(aliases)} alias(es)."
         if unmapped:
             unknown = ", ".join(sorted(set(unmapped))[:8])
-            msg += (f"\n\n{len(unmapped)} target(s) have no Witness Classic 3D "
+            msg += (f"\n\n{len(unmapped)} target(s) have no Witness Mini 3D "
                     f"equivalent yet (kept as-is): {unknown}")
         QMessageBox.information(self, "Imported", msg)
 
@@ -769,7 +769,7 @@ class SettingsDialog(QDialog):
                 "ai", "openai_api_key" if openai else "api_key", default="") or ""))
             self.ai_note.setText(f"API usage is billed to your {provider_label} account, "
                                  "separately from subscriptions.")
-            details = ("The key is stored in your Witness Classic 3D config. "
+            details = ("The key is stored in your Witness Mini 3D config. "
                        f"{'OPENAI' if openai else 'ANTHROPIC'}_API_KEY takes precedence and is never saved.")
             self.ai_note.setToolTip(details)
             self.ed_ai_key.setToolTip(details)
@@ -946,7 +946,7 @@ class SettingsDialog(QDialog):
         self.btn_restart_now.setHidden(not waiting)
         if waiting:
             self.footer_note.setText(
-                "Interface scale changes when Witness Classic 3D restarts")
+                "Interface scale changes when Witness Mini 3D restarts")
             self.footer_note.setStyleSheet(theme.css(
                 f"color: {theme.ACCENT}; font-size: 11px;"))
         else:
@@ -988,7 +988,7 @@ class SettingsDialog(QDialog):
         if waiting is not None:
             self.window.command_line.echo(
                 f"Interface scale {round(waiting * 100)}% applies the next "
-                "time Witness Classic 3D starts.")
+                "time Witness Mini 3D starts.")
         super().done(result)
 
     def _restart_now(self):
@@ -1020,7 +1020,7 @@ class SettingsDialog(QDialog):
         for view in self.window.findChildren(Viewport):
             view.update()
         self.footer_note.setText(
-            "Some panels change to the new theme when Witness Classic 3D "
+            "Some panels change to the new theme when Witness Mini 3D "
             "restarts")
 
     def _display_changed(self, *_):
@@ -1036,7 +1036,7 @@ class SettingsDialog(QDialog):
 
     def _updates_page(self) -> QWidget:
         w, layout = _page("Updates",
-                          "Witness Classic 3D can ask GitHub for a newer release "
+                          "Witness Mini 3D can ask GitHub for a newer release "
                           "when it starts. Nothing but that one request "
                           "leaves the computer.")
         self.cb_check_updates = QCheckBox("Check for updates on startup")

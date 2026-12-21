@@ -56,7 +56,7 @@ def pointer_over_the_viewport():
     """Park the real pointer in the pane, as a modeller's would be: snapping
     looks for something under the cursor while a point is being asked for."""
     env = {"DISPLAY": os.environ.get("DISPLAY", ":2"), "PATH": "/usr/bin:/bin"}
-    wins = subprocess.run(["xdotool", "search", "--name", "Witness Classic 3D"],
+    wins = subprocess.run(["xdotool", "search", "--name", "Witness Mini 3D"],
                           env=env, capture_output=True, text=True).stdout.split()
     if wins:
         subprocess.run(["xdotool", "mousemove", "--window", wins[-1], "700", "450"],

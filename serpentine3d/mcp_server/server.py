@@ -1,4 +1,4 @@
-"""Witness Classic 3D MCP server.
+"""Witness Mini 3D MCP server.
 
 Runs as a stdio MCP process and forwards tool calls to a running Serpentine3D
 GUI via its localhost RPC bridge. Start Serpentine3D first (`serp3d`), then
@@ -34,7 +34,7 @@ register this server with your MCP client, for example:
 mcp = MCPServer(
     "serpentine3d",
     instructions=(
-        "Control the Witness Classic 3D NURBS 3D modeller. Objects are referenced "
+        "Control the Witness Mini 3D NURBS 3D modeller. Objects are referenced "
         "by name (e.g. 'Curve 01') or id. Typical flow: serp_scene_info to "
         "see what exists, create geometry, then serp_screenshot to look at "
         "the result. Units are generic model units; the construction plane "
@@ -56,7 +56,7 @@ class _Bridge:
                 port = open(PORT_FILE, encoding="utf-8").read().strip()
             except OSError as exc:
                 raise RuntimeError(
-                    "Witness Classic 3D is not running (no RPC port file). "
+                    "Witness Mini 3D is not running (no RPC port file). "
                     "Launch the app with `serp3d` first.") from exc
         self.sock = socket.create_connection(("127.0.0.1", int(port)),
                                              timeout=180)
@@ -71,7 +71,7 @@ class _Bridge:
                 self.sock = None
                 if attempt == 2:
                     raise RuntimeError(
-                        "Lost connection to Witness Classic 3D — is the app running?")
+                        "Lost connection to Witness Mini 3D — is the app running?")
 
     def _roundtrip(self, method: str, params: dict) -> Any:
         self.next_id += 1
@@ -189,7 +189,7 @@ def serp_select(names: list[str] | None = None, kind: str = "",
 
 @mcp.tool()
 def serp_command(command: str, inputs: list[str] | None = None) -> str:
-    """Run any Witness Classic 3D command exactly as if typed in the command line,
+    """Run any Witness Mini 3D command exactly as if typed in the command line,
     supplying its interactive inputs in order.
 
     Examples:
