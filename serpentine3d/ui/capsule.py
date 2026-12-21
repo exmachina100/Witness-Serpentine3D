@@ -557,6 +557,13 @@ class Capsule(QObject):
                 if pane.window() is self.window]   # not one floated out
         if tops:
             frame.setTop(max(frame.top(), min(tops)))
+        # Nor on the history strip along the bottom of the area: the panes
+        # end where it starts.
+        strip = getattr(self.window, "history_strip", None)
+        if strip is not None and strip.isVisibleTo(area):
+            top = strip.mapTo(area, QPoint(0, 0)).y()
+            if frame.top() < top <= frame.bottom():
+                frame.setBottom(top - 1)
         return frame
 
     def _attach(self):

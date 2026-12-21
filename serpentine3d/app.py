@@ -1144,6 +1144,59 @@ class MainWindow(QMainWindow):
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, bar)
         self._witness_bar = bar
 
+        # The history strip under the view: every step on one timeline.
+        from .ui.history_strip import HistoryStrip
+        self.history_strip = HistoryStrip(self)
+        strip_bar = QToolBar("History")
+        strip_bar.setObjectName("historyBar")
+        strip_bar.setMovable(False)
+        strip_bar.setStyleSheet("QToolBar#historyBar { padding: 0; border: none; }")
+        strip_bar.addWidget(self.history_strip)
+        self.viewport_area.addToolBar(Qt.ToolBarArea.BottomToolBarArea,
+                                      strip_bar)
+        self._history_bar = strip_bar
+        for top in mb.actions():
+            if top.menu() is not None and top.text().replace("&", "") == "View":
+                toggle = strip_bar.toggleViewAction()
+                toggle.setText("History strip")
+                top.menu().addAction(toggle)
+
+        # Review mode's cards, on the right, hidden until Review is chosen.
+        from PySide6.QtWidgets import QDockWidget
+        from .ui.review import ReviewPanel
+        self.review_panel = ReviewPanel(self)
+        dock = QDockWidget("Review", self)
+        dock.setObjectName("reviewDock")
+        dock.setWidget(self.review_panel)
+        dock.setFeatures(QDockWidget.DockWidgetFeature.NoDockWidgetFeatures)
+        dock.setTitleBarWidget(QWidget())
+        dock.setMinimumWidth(400)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        dock.hide()
+        self._review_dock = dock
+        self.mode = "model"
+        self._model_shown = {}
+
+    def set_mode(self, mode: str) -> None:
+        """Model (make: tools and panels) or Review (judge: the cards)."""
+        if mode == self.mode or mode not in ("model", "review"):
+            return
+        parts = {"tools": self._tools_toolbar, "props": self._prop_dock,
+                 "layers": self._layer_dock}
+        if mode == "review":
+            self._model_shown = {k: w.isVisible() for k, w in parts.items()}
+            for w in parts.values():
+                w.hide()
+            self._review_dock.show()
+        else:
+            self._review_dock.hide()
+            for k, w in parts.items():
+                if self._model_shown.get(k, True):
+                    w.show()
+        self.mode = mode
+        if getattr(self, "top_bar", None) is not None:
+            self.top_bar.mode_tabs[mode].setChecked(True)
+
     def _build_menus(self):
         mb = self.menuBar()
         self._shortcut_actions = {}
@@ -2759,6 +2812,9 @@ class MainWindow(QMainWindow):
                 self.cfg.get("window", "layout", default="single"))
 
     def _remember_window(self):
+        # Review folds the tools and panels away; the saved layout is Model's.
+        if getattr(self, "mode", "model") == "review":
+            self.set_mode("model")
         self.command_workspace.save_settings()
         from .ui.tool_palette import ToolPalette
         pal = self._tools_toolbar.findChild(ToolPalette)

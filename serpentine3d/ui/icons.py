@@ -16,7 +16,8 @@ def _accent(alpha: int):
     return c
 
 _STROKE = QColor(theme.col("#c8c9cc"))
-_FILL = QColor(200, 201, 204, 70)
+_FILL = QColor(_STROKE)
+_FILL.setAlpha(46)
 _ACCENT = QColor(theme.col("#d9a441"))
 
 SIZE = 22
@@ -26,7 +27,8 @@ _SCALE = 2  # draw at 2x for crisp hidpi
 def _painter(pix: QPixmap) -> QPainter:
     p = QPainter(pix)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    pen = QPen(_STROKE, 1.7)
+    # Witness: thin lines (about two thirds of Serpentine's strokes).
+    pen = QPen(_STROKE, 1.15)
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
     p.setPen(pen)
@@ -195,7 +197,7 @@ def _move(p):
 def _copy(p):
     p.drawRect(QRectF(7, 7, 11, 11))
     p.save()
-    pen = QPen(_STROKE, 1.4, Qt.PenStyle.DashLine)
+    pen = QPen(_STROKE, 0.98, Qt.PenStyle.DashLine)
     p.setPen(pen)
     p.drawRect(QRectF(4, 4, 11, 11))
     p.restore()
@@ -216,7 +218,7 @@ def _scale(p):
 
 def _mirror(p):
     p.save()
-    pen = QPen(_STROKE, 1.2, Qt.PenStyle.DashLine)
+    pen = QPen(_STROKE, 0.84, Qt.PenStyle.DashLine)
     p.setPen(pen)
     p.drawLine(11, 3, 11, 19)
     p.restore()
@@ -252,7 +254,7 @@ def _difference(p):
     p.fillPath(diff, _FILL)
     p.drawPath(diff)
     p.save()
-    p.setPen(QPen(_STROKE, 1.1, Qt.PenStyle.DotLine))
+    p.setPen(QPen(_STROKE, 0.77, Qt.PenStyle.DotLine))
     p.drawPath(path2)
     p.restore()
 
@@ -265,7 +267,7 @@ def _intersection(p):
     inter = path.intersected(path2)
     p.fillPath(inter, QBrush(_accent(110)))
     p.save()
-    p.setPen(QPen(_STROKE, 1.1, Qt.PenStyle.DotLine))
+    p.setPen(QPen(_STROKE, 0.77, Qt.PenStyle.DotLine))
     p.drawPath(path)
     p.drawPath(path2)
     p.restore()
@@ -318,7 +320,7 @@ def _split(p):
     p.drawLine(3, 15, 9, 13)
     p.drawLine(13, 12, 19, 10)
     p.save()
-    p.setPen(QPen(_ACCENT, 1.5))
+    p.setPen(QPen(_ACCENT, 1.05))
     p.drawLine(11, 4, 11, 19)
     p.restore()
 
@@ -328,7 +330,7 @@ def _offset(p):
     path.quadTo(11, 9, 18, 12)
     p.drawPath(path)
     p.save()
-    p.setPen(QPen(_STROKE, 1.3, Qt.PenStyle.DashLine))
+    p.setPen(QPen(_STROKE, 0.91, Qt.PenStyle.DashLine))
     path2 = QPainterPath(QPointF(4, 12))
     path2.quadTo(11, 4, 18, 7)
     p.drawPath(path2)
@@ -341,7 +343,7 @@ def _fillet(p):
     path = QPainterPath(QPointF(4, 9))
     path.quadTo(4, 4, 9, 4)
     p.save()
-    p.setPen(QPen(_ACCENT, 1.7))
+    p.setPen(QPen(_ACCENT, 1.19))
     p.drawPath(path)
     p.restore()
 
@@ -350,7 +352,7 @@ def _chamfer(p):
     p.drawLine(4, 18, 4, 9)
     p.drawLine(9, 4, 18, 4)
     p.save()
-    pen = QPen(_ACCENT, 1.7)
+    pen = QPen(_ACCENT, 1.19)
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     p.setPen(pen)
     p.drawLine(4, 9, 9, 4)
@@ -369,7 +371,7 @@ def _points(p):
     path.cubicTo(8, 8, 14, 8, 19, 15)
     p.drawPath(path)
     p.save()
-    p.setPen(QPen(_STROKE, 1.0, Qt.PenStyle.DashLine))
+    p.setPen(QPen(_STROKE, 0.7, Qt.PenStyle.DashLine))
     p.drawLine(3, 17, 8, 6)
     p.drawLine(8, 6, 15, 6)
     p.drawLine(15, 6, 19, 15)
@@ -388,7 +390,7 @@ def _text(p):
     p.drawRect(QRectF(6, 6, 10, 2.4))
     p.drawRect(QRectF(9.8, 6, 2.4, 11))
     p.setBrush(Qt.BrushStyle.NoBrush)
-    p.setPen(QPen(_ACCENT, 1.1, Qt.PenStyle.DotLine))
+    p.setPen(QPen(_ACCENT, 0.77, Qt.PenStyle.DotLine))
     p.drawRect(QRectF(3, 3.5, 16, 16))
     p.restore()
 
