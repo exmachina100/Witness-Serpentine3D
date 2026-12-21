@@ -820,8 +820,8 @@ class SettingsDialog(QDialog):
         row_theme = QHBoxLayout()
         row_theme.addWidget(QLabel("Theme"))
         self.cb_theme = QComboBox()
-        self.cb_theme.addItem("Dark", "dark")
-        self.cb_theme.addItem("Light", "light")
+        for name in theme.THEMES:
+            self.cb_theme.addItem(theme.THEME_LABELS[name], name)
         index = self.cb_theme.findData(theme.saved_theme())
         self.cb_theme.setCurrentIndex(index if index >= 0 else 0)
         self.cb_theme.currentIndexChanged.connect(self._theme_changed)

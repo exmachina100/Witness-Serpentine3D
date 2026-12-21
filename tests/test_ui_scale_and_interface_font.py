@@ -247,7 +247,7 @@ def test_a_scale_change_says_it_waits_on_a_restart(dlg):
     assert _waiting(d) and d.lbl_scale_pending.text() == "after restart"
     assert not d.btn_restart_now.isHidden()
     assert d.footer_note.text() == \
-        "Interface scale changes when Serpentine3D restarts"
+        "Interface scale changes when Witness Classic 3D restarts"
     d.sl_scale.setValue(100)                  # back to what is running
     assert not _waiting(d) and d.btn_restart_now.isHidden()
     assert d.footer_note.text() == "Changes apply immediately"
@@ -298,7 +298,7 @@ def test_later_keeps_the_scale_for_next_time_and_says_so(dlg, asked):
     assert asked == [] and cfg.get("display", "ui_scale") == 1.5
     assert d.result() == d.DialogCode.Accepted
     assert d.window.echoes == [
-        "Interface scale 150% applies the next time Serpentine3D starts."]
+        "Interface scale 150% applies the next time Witness Classic 3D starts."]
 
 
 def test_escape_and_the_title_bar_close_ask_too(dlg, asked):
@@ -476,7 +476,7 @@ def test_a_restart_that_cannot_start_keeps_this_session(restart):
     app_mod.restart_app(win)
     assert not win.closed and not win._restarting
     assert not os.path.exists(win.autosave.handoff_path)
-    assert win.echoes == ["Could not start Serpentine3D again, "
+    assert win.echoes == ["Could not start Witness Classic 3D again, "
                           "so it was not restarted."]
 
 

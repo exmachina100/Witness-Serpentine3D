@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..script_runtime import execute_script, fingerprint
+from . import theme
 from .workspace_icons import workspace_icon
 
 
@@ -28,7 +29,6 @@ print("Volume:", doc.volume("Block"))
 
 RIBS_EXAMPLE = '''# Select one guide curve in the viewport before Run.
 import numpy as np
-from . import theme
 
 if len(selected) != 1 or selected[0].kind != "curve":
     raise ValueError("Select one guide curve before Run.")

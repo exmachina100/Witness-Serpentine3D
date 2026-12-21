@@ -1,6 +1,6 @@
-"""Witness Classic 3D themes: Witness graphite (dark) and Witness paper (light).
-
-Both share the Witness orange accent. The active theme is read from
+"""Witness Classic 3D themes: Witness graphite (dark) and Witness paper
+(light) on Witness orange, and three light themes taken from reference
+palettes: Signal lime, Sage and Halo. The active theme is read from
 Settings > Display > Theme when this module is first imported, so that every
 module-level constant here (and every style sheet other modules build from
 them) already holds the right colours when the first window is made.
@@ -169,7 +169,12 @@ def mono_family() -> str:
 # behind everything, sf a panel, sf2 a field or a button, sf3 a raised or
 # hovered one; bd and bd2 are hairlines; tx, tx2 and tx3 are body, secondary
 # and quiet text; acc is the accent, acc_soft its tint behind what is on.
-THEMES = ("dark", "light")
+THEMES = ("dark", "light", "lime", "sage", "halo")
+# What Settings > Display > Theme calls each one.
+THEME_LABELS = {
+    "dark": "Witness dark", "light": "Witness light",
+    "lime": "Signal lime", "sage": "Sage", "halo": "Halo",
+}
 
 PALETTES = {
     "dark": {
@@ -185,6 +190,34 @@ PALETTES = {
         "tx": "#17171a", "tx2": "#55555d", "tx3": "#7c7c85",
         "acc": "#e03c0c", "acc_hover": "#f0521f", "acc_soft": "#fde4da",
         "acc_text": "#b8320a", "acc_dim": "#f2a184", "on_acc": "#ffffff",
+    },
+    # Signal lime: lilac-grey glass, ink text, a lime that fills and never
+    # carries small text (acc_text is a deep olive that reads on white).
+    "lime": {
+        "bg": "#e7e6ec", "sf": "#f1f0f4", "sf2": "#ffffff", "sf3": "#e2e1e8",
+        "bd": "#dad9e0", "bd2": "#c8c7cf", "hover": "#ebeaf0",
+        "tx": "#111113", "tx2": "#55555d", "tx3": "#76767f",
+        "acc": "#c6e80c", "acc_hover": "#d6f53a", "acc_soft": "#eef8bf",
+        "acc_text": "#4f5e00", "acc_dim": "#b3cf2a", "on_acc": "#111113",
+        # Other panels draw ACCENT as text too, so lime gives them a
+        # deeper olive that still reads as the accent on white.
+        "accent_const": "#5f7300",
+    },
+    # Sage: concrete white, deep and mid greens.
+    "sage": {
+        "bg": "#eceeea", "sf": "#f6f7f4", "sf2": "#ffffff", "sf3": "#e3e8e2",
+        "bd": "#dde3dc", "bd2": "#c7d0c6", "hover": "#edf1ec",
+        "tx": "#14231d", "tx2": "#4b5852", "tx3": "#727d77",
+        "acc": "#1f9e6e", "acc_hover": "#22b07b", "acc_soft": "#d8efe2",
+        "acc_text": "#146b4b", "acc_dim": "#8acdad", "on_acc": "#ffffff",
+    },
+    # Halo: paper white, soft greys and one red.
+    "halo": {
+        "bg": "#f0f0ef", "sf": "#f8f8f7", "sf2": "#ffffff", "sf3": "#e8e8e7",
+        "bd": "#e1e1df", "bd2": "#cdcdcb", "hover": "#efefee",
+        "tx": "#232325", "tx2": "#5f5f64", "tx3": "#7e7e83",
+        "acc": "#d6352b", "acc_hover": "#e4473d", "acc_soft": "#fbe3e1",
+        "acc_text": "#ad281f", "acc_dim": "#eba29d", "on_acc": "#ffffff",
     },
 }
 
@@ -204,6 +237,24 @@ _VIEW = {
         GRID_MINOR=(0.0, 0.0, 0.0, 0.07), GRID_MAJOR=(0.0, 0.0, 0.0, 0.15),
         SELECTION_COLOR=(0.95, 0.27, 0.02),
         HELD_SELECTION_COLOR=(0.72, 0.36, 0.20)),
+    "lime": dict(
+        VIEWPORT_BG_TOP=(0.70, 0.70, 0.74),
+        VIEWPORT_BG_BOTTOM=(0.55, 0.55, 0.60),
+        GRID_MINOR=(0.0, 0.0, 0.0, 0.07), GRID_MAJOR=(0.0, 0.0, 0.0, 0.15),
+        SELECTION_COLOR=(0.84, 0.97, 0.08),
+        HELD_SELECTION_COLOR=(0.62, 0.70, 0.22)),
+    "sage": dict(
+        VIEWPORT_BG_TOP=(0.66, 0.69, 0.67),
+        VIEWPORT_BG_BOTTOM=(0.50, 0.54, 0.52),
+        GRID_MINOR=(0.0, 0.0, 0.0, 0.07), GRID_MAJOR=(0.0, 0.0, 0.0, 0.15),
+        SELECTION_COLOR=(0.20, 0.88, 0.58),
+        HELD_SELECTION_COLOR=(0.24, 0.55, 0.42)),
+    "halo": dict(
+        VIEWPORT_BG_TOP=(0.72, 0.72, 0.72),
+        VIEWPORT_BG_BOTTOM=(0.57, 0.57, 0.58),
+        GRID_MINOR=(0.0, 0.0, 0.0, 0.07), GRID_MAJOR=(0.0, 0.0, 0.0, 0.15),
+        SELECTION_COLOR=(0.92, 0.22, 0.16),
+        HELD_SELECTION_COLOR=(0.68, 0.34, 0.30)),
 }
 
 # Serpentine's own colours, still written as literals in some panels, by the
@@ -390,10 +441,10 @@ QGroupBox::title {
 }
 
 QLabel { background: transparent; }
-QLabel#commandPrompt { color: $acc; font-weight: bold; }
+QLabel#commandPrompt { color: $acc_text; font-weight: bold; }
 QPushButton[link="true"] {
     background: transparent; border: none; padding: 2px 0; min-height: 0;
-    color: $acc; text-align: left;
+    color: $acc_text; text-align: left;
 }
 QPushButton[link="true"]:hover { color: $acc_hover; text-decoration: underline; }
 QPushButton[link="true"]:disabled { color: $acc_dim; }
@@ -439,7 +490,7 @@ def col(value):
 
 
 def set_theme(name: str) -> str:
-    """Make `name` ("dark" or "light") the active theme; return its QSS.
+    """Make `name` (one of THEMES) the active theme; return its QSS.
 
     Changes this module's colours. Code that reads them when it draws (the
     viewport, painted rows) follows at once; a style sheet a panel built
@@ -454,7 +505,8 @@ def set_theme(name: str) -> str:
     THEME = name
     _LOOKUP = _hex_lookup(name)
     ACCENT, ACCENT_DIM, TEXT_MUTED, SEAM = (
-        pal["acc"], pal["acc_dim"], pal["tx2"], pal["bg"])
+        pal.get("accent_const", pal["acc"]), pal["acc_dim"], pal["tx2"],
+        pal["bg"])
     VIEWPORT_BG_TOP = view["VIEWPORT_BG_TOP"]
     VIEWPORT_BG_BOTTOM = view["VIEWPORT_BG_BOTTOM"]
     TEXT_BACKGROUND = tuple((a + b) / 2 for a, b in zip(VIEWPORT_BG_TOP,
@@ -463,7 +515,7 @@ def set_theme(name: str) -> str:
     SELECTION_COLOR = view["SELECTION_COLOR"]
     HELD_SELECTION_COLOR = view["HELD_SELECTION_COLOR"]
     from string import Template
-    QSS = Template(_QSS_TEMPLATE).substitute(pal)
+    QSS = Template(_QSS_TEMPLATE).safe_substitute(pal)
     return QSS
 
 

@@ -37,6 +37,24 @@ def test_old_literal_colours_follow_the_theme():
     assert theme.col("#7fb3d8") == "#7fb3d8", "colours with a meaning stay"
 
 
+def test_the_reference_palettes_are_themes_too():
+    for name, accent in (("lime", "#c6e80c"), ("sage", "#1f9e6e"),
+                         ("halo", "#d6352b")):
+        qss = theme.set_theme(name)
+        assert theme.THEME == name and accent in qss
+        assert "$" not in qss
+        assert max(theme.VIEWPORT_BG_TOP) < 0.75, "pale curves still show"
+        assert name in theme.THEME_LABELS
+    theme.set_theme("lime")
+    assert theme.css("color: #d9a441") == "color: #c6e80c"
+    assert theme.ACCENT == "#5f7300", "accent text stays readable on white"
+
+
+def test_settings_offers_every_theme(tmp_path, monkeypatch):
+    monkeypatch.setenv("SERP3D_CONFIG", str(tmp_path / "settings.json"))
+    assert list(theme.THEMES) == ["dark", "light", "lime", "sage", "halo"]
+
+
 def test_light_keeps_a_grey_viewport_so_pale_curves_still_show():
     theme.set_theme("light")
     assert max(theme.VIEWPORT_BG_TOP) < 0.75
