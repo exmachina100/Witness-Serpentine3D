@@ -3028,6 +3028,7 @@ class MainWindow(QMainWindow):
         # the strip is built after the first refresh, so it starts itself
         add.setText("+" if self.scene.layouts else "+  New layout")
         add.setToolTip("New layout: a paper sheet to draft views on")
+        add.setProperty("spaceAdd", True)
         add.setAutoRaise(True)
         # The whole button opens the menu. It used to make an A3 on click
         # and only offer a size from the little arrow, so the size you got

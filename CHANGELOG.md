@@ -24,6 +24,15 @@ before the fork are kept as they were written, under the old name.
   news, and the history strip. Typed command names list above the line with
   the best match nearest. Copilot and Console sit at the end of the command
   line, by the drawer they open. The right column has no tools of its own.
+- **History scrolls.** Steps stand a fixed distance apart, so names never
+  overlap; as many as fit are on the line, with a count of the rest at each
+  end. The mouse wheel scrolls back and forth; a new step or an undo brings
+  the line back to the current step.
+- **The drawer fits the stage.** Its panes read at 960 px at most, centred;
+  the Command / Ask AI row is about the command line's width. The snap row
+  goes (the snaps are at the foot of the view), and the Model / layout tabs
+  show once there is a layout. The connection cards and your chat messages
+  take the theme's colours.
 - **No stray blue.** The app's palette follows the theme, so selections,
   links and dialogs no longer show Qt's or Windows' blue.
 - **Navigation presets.** Settings › Navigation has Blender (the

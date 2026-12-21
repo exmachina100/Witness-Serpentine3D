@@ -33,9 +33,13 @@ def test_selection_and_links_use_the_accent(name):
 def test_applying_a_theme_sets_the_app_palette(_qapp):
     app = QApplication.instance()
     before = theme.THEME
+    sheet, palette = app.styleSheet(), QPalette(app.palette())
     try:
         theme.apply_theme(app, "light")
         assert app.palette().color(R.Highlight).name() == \
             theme.PALETTES["light"]["acc_soft"]
     finally:
-        theme.apply_theme(app, before)
+        # Leave the app as it was found: later tests expect no sheet.
+        theme.set_theme(before)
+        app.setStyleSheet(sheet)
+        app.setPalette(palette)

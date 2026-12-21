@@ -69,7 +69,7 @@ class CommandWorkspace(QWidget):
         self.assistant_toggle.setObjectName("workspaceAssistant")
         self.script_toggle.setObjectName("workspaceScript")
         self.assistant_toggle.setIcon(workspace_icon("assistant", active_color=theme.tok("acc_text")))
-        self.script_toggle.setIcon(workspace_icon("script", active_color="#bacbdf"))
+        self.script_toggle.setIcon(workspace_icon("script", active_color=theme.tok("acc_text")))
         self.assistant_toggle.toggled.connect(
             lambda shown: self.set_pane_visible("assistant", shown))
         self.script_toggle.toggled.connect(

@@ -11,8 +11,8 @@ The view fills the window. The controls lie on it.
 | Left edge | The tool rail: the count of the selection, then the tools for it, as icons. **⋯** shows more. **+** opens the Library of all tools. |
 | Right edge | Display icons: Shaded, Wire, Ghosted; Zebra, Curvature, Draft; Technical, Rendered, Raytraced; Anaglyph. |
 | Bottom left | The selection: the count, the kind, the measure. |
-| Bottom centre | The command line. Above it, from the line up: the prompt of the running tool and its options, the latest news, earlier news (faint), the history strip. Click a step to go to it. Command names you type are listed above the line, the best match nearest. |
-| End of the command line | **Copilot** and **Console**. Each opens the drawer under the view. |
+| Bottom centre | The command line. Above it, from the line up: the prompt of the running tool and its options, the latest news, earlier news (faint), the history strip. Click a step to go to it; scroll the wheel over the strip for older or newer steps. Command names you type are listed above the line, the best match nearest. |
+| End of the command line | **Copilot** and **Console**. Each opens the drawer under the view: the history and Copilot side by side, and one input row (Command or Ask AI). |
 | Bottom right | Grid, Snap, Ortho. **···** opens each object snap. |
 
 ## The column

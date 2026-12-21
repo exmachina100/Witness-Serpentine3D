@@ -36,6 +36,8 @@ SIDE_WIDTH = 296
 EDGE = 26                 # the view's margin for the controls laid on it
 BAND_TOP = 50             # Split: the band above the panes for the controls
 BAND_BOTTOM = 104         # and the one below them
+DRAWER_MAX = 960          # the drawer's panes read at this width at most
+COMPOSER_MAX = 620        # Command / Ask AI: about the command line's width
 REVIEW_WIDTH = 392        # Review's cards want more room than the tools
 
 # The view toolbar: projection | the six sides | layout | zoom extents.
@@ -628,6 +630,14 @@ class Stage(QWidget):
         canvas.addWidget(self.drawer)
         self.drawer.hide()
         self.drawer.setMaximumHeight(300)
+        # On the stage the snaps are the toggles at the foot of the view, so
+        # the drawer drops its own snap row; its input row is no wider than
+        # the command line.
+        window.osnap_bar.hide()
+        composer = self.drawer.composer
+        composer.setMaximumWidth(COMPOSER_MAX)
+        self.drawer.layout().setAlignment(composer, Qt.AlignmentFlag.AlignHCenter)
+        self.drawer.installEventFilter(self)
         row.addWidget(self.canvas, 1)
 
         self.side = SidePanel(window, self)
@@ -702,8 +712,27 @@ class Stage(QWidget):
         self._sync.start()
         QTimer.singleShot(0, self.place)
 
+    def fit_drawer(self) -> None:
+        """The drawer's panes centred, no wider than DRAWER_MAX; the Model
+        and layout tabs only once there is a layout to go to."""
+        drawer = self.drawer
+        spare = max(0, drawer.width() - DRAWER_MAX)
+        drawer.layout().setContentsMargins(spare // 2, 0, spare - spare // 2, 0)
+        tabs = getattr(self.window, "space_tabs", None)
+        if tabs is not None:
+            layouts = bool(getattr(self.window.scene, "layouts", None))
+            row = tabs.parentWidget()
+            for child in row.findChildren(QWidget, options=
+                                          Qt.FindChildOption.FindDirectChildrenOnly):
+                if child is tabs or child.property("spaceAdd"):
+                    child.setVisible(layouts)
+
     def eventFilter(self, obj, event):
         from PySide6.QtCore import QEvent
+        if obj is self.drawer and event.type() in (QEvent.Type.Resize,
+                                                   QEvent.Type.Show):
+            self.fit_drawer()
+            return False
         if (obj is self.window.viewport_area
                 and event.type() in (QEvent.Type.Resize, QEvent.Type.Move)):
             QTimer.singleShot(0, self.place)

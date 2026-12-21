@@ -22,8 +22,10 @@ from ..ui import theme
 _CHIP_RUNNING = "color: #8fa3b8; font-family: monospace; font-size: 11px;"
 _CHIP_OK = "color: #7fb069; font-family: monospace; font-size: 11px;"
 _CHIP_FAIL = "color: #d9705f; font-family: monospace; font-size: 11px;"
-_USER_STYLE = ("background: #2b3b4d; color: #e8e9ea; padding: 6px 10px;"
-               "border-radius: 6px;")
+def _user_style() -> str:
+    """Your own message: the accent's soft tint, the theme's ink."""
+    return (f"background: {theme.tok('acc_soft')}; color: {theme.tok('tx')};"
+            " padding: 6px 10px; border-radius: 6px;")
 _ERR_STYLE = "color: #d9705f;"
 _HINT = ("Try: “a spiral staircase, 3 m tall, 14 steps” · “fillet every "
          "edge of the box 2 mm” · “what's in this scene?”")
@@ -68,7 +70,7 @@ class AiPanel(QWidget):
         header = QHBoxLayout()
         header.setSpacing(3)
         mark = QLabel()
-        mark.setPixmap(workspace_icon("assistant", color="#88b6a7").pixmap(
+        mark.setPixmap(workspace_icon("assistant", color=theme.tok("acc_text")).pixmap(
             QSize(16, 16), self.devicePixelRatioF()))
         mark.setFixedSize(20, 20)
         mark.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -77,7 +79,7 @@ class AiPanel(QWidget):
         self.recipient = QLabel()
         self.recipient.setMinimumWidth(0)
         self.recipient.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.recipient.setStyleSheet(theme.css("color: #88b6a7; font-size: 11px;"))
+        self.recipient.setStyleSheet(f"color: {theme.tok('acc_text')}; font-size: 11px;")
         self.usage = QLabel("")
         self.usage.setStyleSheet(theme.css("color: #85868a; font-size: 11px;"))
         self.btn_new = QPushButton()
@@ -454,7 +456,7 @@ class AiPanel(QWidget):
     def _add_user_bubble(self, text: str):
         lbl = QLabel(text)
         lbl.setWordWrap(True)
-        lbl.setStyleSheet(theme.css(_USER_STYLE))
+        lbl.setStyleSheet(_user_style())
         lbl.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse)
         row = QHBoxLayout()

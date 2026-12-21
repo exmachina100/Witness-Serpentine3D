@@ -397,3 +397,42 @@ def test_the_stage_style_sheet_parses():
     qss = _qss()
     assert qss.count("{") == qss.count("}")
     assert "}}" not in qss and "{{" not in qss
+
+
+def test_the_drawer_reads_at_a_width_and_its_input_row_is_short(stage_win):
+    from serpentine3d.ui.stage import COMPOSER_MAX, DRAWER_MAX
+    stage = stage_win.stage
+    stage_win.resize(1900, 900)
+    stage.open_copilot()
+    QApplication.processEvents()
+    stage.fit_drawer()
+    drawer = stage.drawer
+    margins = drawer.layout().contentsMargins()
+    assert drawer.width() - margins.left() - margins.right() <= DRAWER_MAX
+    assert abs(margins.left() - margins.right()) <= 1
+    assert drawer.composer.width() <= COMPOSER_MAX
+    centre = drawer.composer.geometry().center().x()
+    assert abs(centre - drawer.width() // 2) <= 4
+    assert not stage_win.osnap_bar.isVisible()   # the stage has its own snaps
+    stage.set_console(False)
+
+
+def test_the_space_tabs_wait_for_a_layout(stage_win):
+    stage = stage_win.stage
+    stage.open_copilot()
+    stage.fit_drawer()
+    assert not stage_win.space_tabs.isVisibleTo(stage.drawer)
+    stage.set_console(False)
+
+
+def test_the_connection_cards_take_the_theme():
+    from PySide6.QtGui import QImage
+    from serpentine3d.ui import theme
+    from serpentine3d.ui.connection_choice import ConnectionChoice
+    card = ConnectionChoice("ChatGPT", "Use your account", "account")
+    card.resize(140, 58)
+    image = QImage(card.size(), QImage.Format.Format_ARGB32)
+    image.fill(0)
+    card.render(image)
+    fill = image.pixelColor(70, 50)
+    assert fill.name() == theme.tok("sf2")
