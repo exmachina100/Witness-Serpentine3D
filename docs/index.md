@@ -1,9 +1,9 @@
-# Serpentine3D
+# Witness Mini 3D
 
 **An open-source NURBS surface modeller for Linux, Windows & macOS — a
 Rhino-style workflow with native AI (MCP) integration.**
 
-Serpentine3D (`serp3d`) is a freeform surface modeller in the spirit of
+Witness Mini 3D (`serp3d`) is a freeform surface modeller in the spirit of
 Rhinoceros 3D — exact BREP/NURBS geometry on the OpenCASCADE kernel, not
 meshes. It is built for set designers, architects and industrial designers
 who want a genuine Rhino-style workflow: a command line that prompts for
@@ -34,7 +34,8 @@ four kinds of need:
 
 - :material-school: **[Get started](getstarted/install.md)**
 
-    Learning by doing. [Install](getstarted/install.md), then build
+    Learning by doing. [Install](getstarted/install.md), read
+    [the window](getstarted/the-window.md), then build
     [your first model](getstarted/first-model.md) in five minutes, or take
     the longer [stage-flat tutorial](getstarted/stage-flat.md).
 

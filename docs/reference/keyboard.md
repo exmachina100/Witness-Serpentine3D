@@ -1,6 +1,6 @@
 # Keyboard & mouse
 
-Serpentine3D is command-line first, but the mouse and shortcuts cover
+Witness Mini 3D is command-line first, but the mouse and shortcuts cover
 navigation, selection and the common operations. Everything here is
 remappable in *Settings → Shortcuts* and *Settings → Mouse*.
 
@@ -50,7 +50,7 @@ does whatever it did before.
 
 If nothing happens, check whether your desktop uses ++alt++ and a drag to
 move windows: some Linux setups do, and the window manager takes the drag
-before Serpentine3D sees it. GNOME and current KDE use the Super key for
+before Witness Mini 3D sees it. GNOME and current KDE use the Super key for
 that, so this is mostly older or hand-configured setups.
 
 ## Views turn rather than cut
@@ -104,7 +104,7 @@ Nothing is bound out of the box.
 
 The modelling shortcuts are preset on a fresh install and are added when
 upgrading older settings. Existing custom bindings take priority. Show all
-and Unlock all use the Shift pairs requested for Serpentine3D; Rhino uses
+and Unlock all use the Shift pairs requested for Witness Mini 3D; Rhino uses
 those pairs for choosing individual hidden or locked objects instead.
 
 *Settings → Shortcuts* lists both the modelling presets and the existing

@@ -1,6 +1,6 @@
 # AI / MCP integration
 
-Serpentine3D ships an [MCP](https://modelcontextprotocol.io) server so AI
+Witness Mini 3D ships an [MCP](https://modelcontextprotocol.io) server so AI
 assistants can drive the modeller: create geometry, run any command,
 inspect and screenshot the scene.
 
@@ -26,18 +26,18 @@ a connection never sends your draft automatically.
 
 ### ChatGPT account
 
-Serpentine uses the official [Codex app-server](https://learn.chatgpt.com/docs/app-server)
+Witness Mini 3D uses the official [Codex app-server](https://learn.chatgpt.com/docs/app-server)
 to connect your ChatGPT account. Install the [Codex CLI](https://developers.openai.com/codex/cli/)
-before starting Serpentine. The app checks your PATH and common per-user
+before starting Witness Mini 3D. The app checks your PATH and common per-user
 installation locations, including NVM installations used from the desktop.
 
 1. Choose **ChatGPT** in the Assistant pane.
 2. Reuse your existing Codex account, or choose **Sign in** to open the
-   browser. Return to Serpentine after completing sign-in.
+   browser. Return to Witness Mini 3D after completing sign-in.
 3. Select an available model and choose **Connect**.
 4. Choose **Ask AI** and send a prompt, or click an example to draft one.
 
-Codex manages authentication and account access. Serpentine does not copy
+Codex manages authentication and account access. Witness Mini 3D does not copy
 your account tokens into its settings. Disconnecting the Assistant leaves
 your Codex account signed in. Account limits and model availability are
 determined by your ChatGPT plan.
@@ -63,7 +63,7 @@ error so you can correct the setup and retry.
 
 LM Studio manages model loading, context size and CPU/GPU memory allocation.
 If loading fails for lack of GPU memory, lower GPU offload or context size
-there. Serpentine does not change those settings.
+there. Witness Mini 3D does not change those settings.
 
 ### Cloud API keys
 
@@ -71,7 +71,7 @@ Choose **API key**, select **OpenAI** or **Anthropic**, supply a key, and
 select a model before choosing **Connect**. You can also set
 `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` before launching the app.
 Environment keys take precedence over keys entered in the app and are not
-copied into its configuration. Entered keys are saved in your Serpentine
+copied into its configuration. Entered keys are saved in your Witness Mini 3D
 configuration; each provider uses only its own key.
 
 Cloud requests send your conversation and requested scene information to
@@ -80,7 +80,7 @@ the provider you selected. An API key is never sent to your LM Studio server.
 API usage is billed separately from a ChatGPT or Claude subscription.
 Anthropic does not offer Claude subscription sign-in for third-party
 applications without prior approval. To use an existing signed-in Claude
-client, connect it to Serpentine through MCP below.
+client, connect it to Witness Mini 3D through MCP below.
 
 ### Working alongside a drawing command
 
@@ -96,7 +96,7 @@ Changing models during a turn applies to the next turn.
 
 Open the Assistant's connection options and choose **External assistant ·
 MCP** to copy a configuration for the build you are running. Add it to your
-external client's MCP settings and keep the Serpentine GUI open. This lets
+external client's MCP settings and keep the Witness Mini 3D GUI open. This lets
 an assistant you already use work on the scene, without configuring an
 in-app model connection.
 
@@ -106,7 +106,7 @@ For an installed Linux AppImage, the configuration looks like this:
 {
   "mcpServers": {
     "serpentine3d": {
-      "command": "/home/your-user/Applications/Serpentine3D.AppImage",
+      "command": "/home/your-user/Applications/WitnessMini3D.AppImage",
       "args": ["--mcp"]
     }
   }
@@ -153,7 +153,7 @@ MCP inspection remains available during a modelling prompt, while conflicting
 edits report an error until you finish or cancel the command. Script handoff
 preserves existing drafts and does not change the Command / Ask AI mode.
 
-MCP is the interface for an external agent to control Serpentine. The
+MCP is the interface for an external agent to control Witness Mini 3D. The
 in-app assistant uses the same application operations and connects directly
 to its selected model provider; it does not need a separate MCP client.
 

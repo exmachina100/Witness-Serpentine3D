@@ -1,11 +1,11 @@
 # How it works
 
-A short tour of the ideas behind Serpentine3D — useful for understanding why
+A short tour of the ideas behind Witness Mini 3D — useful for understanding why
 it behaves the way it does, and for extending it.
 
 ## Exact geometry, not meshes
 
-Serpentine3D models **BREP/NURBS** geometry on the
+Witness Mini 3D models **BREP/NURBS** geometry on the
 [OpenCASCADE](https://www.opencascade.com/) kernel (version 7.9, via the `OCP`
 Python bindings) — the same kind of exact boundary representation Rhino and
 STEP use. A circle is a real circle at any zoom; a fillet is a true surface,
@@ -62,7 +62,7 @@ work. The in-app assistant uses the same surface.
 ## Robustness
 
 A few kernel operations (notably hidden-line removal for drawing sheets) can
-crash on degenerate input, so Serpentine3D runs them in an **isolated worker
+crash on degenerate input, so Witness Mini 3D runs them in an **isolated worker
 subprocess** that auto-restarts — a bad projection can never take the app
 down. Autosave runs every few minutes and is offered for recovery after a
 crash.

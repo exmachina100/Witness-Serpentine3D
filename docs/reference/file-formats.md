@@ -66,7 +66,7 @@ format is chosen by extension.
   the display deflection (or STL quality preset) sets how fine.
 - **Layouts.** `exportpdf` and `exportsvg` write drawing sheets, honouring
   [linetypes](../howto/drawings.md) and hidden-line detail modes.
-- **Coordinate system.** Serpentine3D is Z-up. FBX export declares the Z-up
+- **Coordinate system.** Witness Mini 3D is Z-up. FBX export declares the Z-up
   axis system so orientation survives into Blender and others.
 - **Headless.** Every format works from a script — `doc.export("part.step")`
   or `serp3d-batch` (see [Script & automate](../howto/scripting.md)).

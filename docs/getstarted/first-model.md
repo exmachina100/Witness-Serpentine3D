@@ -11,7 +11,7 @@ window. Press ++enter++ after each entry; ++esc++ cancels a command.
 
 ## 1. Start a new model
 
-Launch Serpentine3D and pick **New model → millimetres** on the welcome
+Launch Witness Mini 3D and pick **New model → millimetres** on the welcome
 screen. You get an empty grid and a construction plane.
 
 ## 2. Make a box

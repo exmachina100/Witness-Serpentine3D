@@ -7,13 +7,13 @@ to install.
 
 | Platform | Download |
 |---|---|
-| **Linux** | [`Serpentine3D-x86_64.AppImage`](https://github.com/chisomobanzi/Serpentine3D/releases/latest/download/Serpentine3D-x86_64.AppImage) — `chmod +x` and run |
-| **Linux on ARM** (64-bit, Ubuntu 24.04, Debian 13, Fedora 40 or newer) | [`Serpentine3D-aarch64.AppImage`](https://github.com/chisomobanzi/Serpentine3D/releases/latest/download/Serpentine3D-aarch64.AppImage) — `chmod +x` and run |
-| **Windows** | [`Serpentine3D-Setup-x86_64.exe`](https://github.com/chisomobanzi/Serpentine3D/releases/latest/download/Serpentine3D-Setup-x86_64.exe) — installer ([Code signing policy](../code-signing-policy.md)) |
-| **macOS** (Apple Silicon, macOS 14 or newer) | [`Serpentine3D-arm64.dmg`](https://github.com/chisomobanzi/Serpentine3D/releases/latest/download/Serpentine3D-0.17.1-arm64.dmg) — drag to Applications |
+| **Linux** | [`WitnessMini3D-x86_64.AppImage`](https://github.com/exmachina100/Witness-Serpentine3D/releases/latest/download/WitnessMini3D-x86_64.AppImage) — `chmod +x` and run |
+| **Linux on ARM** (64-bit, Ubuntu 24.04, Debian 13, Fedora 40 or newer) | [`WitnessMini3D-aarch64.AppImage`](https://github.com/exmachina100/Witness-Serpentine3D/releases/latest/download/WitnessMini3D-aarch64.AppImage) — `chmod +x` and run |
+| **Windows** | [`WitnessMini3D-Setup-x86_64.exe`](https://github.com/exmachina100/Witness-Serpentine3D/releases/latest/download/WitnessMini3D-Setup-x86_64.exe) — installer ([Code signing policy](../code-signing-policy.md)) |
+| **macOS** (Apple Silicon, macOS 14 or newer) | [`Serpentine3D-arm64.dmg`](https://github.com/exmachina100/Witness-Serpentine3D/releases/latest/download/WitnessMini3D-0.17.1-arm64.dmg) — drag to Applications |
 
 On Windows you can also install from a terminal with
-`winget install ChisomoBanzi.Serpentine3D`. The winget package follows each
+`winget install ChisomoBanzi.Witness Mini 3D`. The winget package follows each
 release, sometimes a day or two behind.
 
 The GUI needs a GPU with OpenGL 3.3 drivers (any normal desktop). Headless
@@ -24,8 +24,8 @@ use (`serp3d-batch`, the MCP server, file conversion) works anywhere.
 Requires Python 3.10+. Works on Linux, Windows and macOS.
 
 ```bash
-git clone https://github.com/chisomobanzi/Serpentine3D
-cd Serpentine3D
+git clone https://github.com/exmachina100/Witness-Witness Mini 3D
+cd Witness Mini 3D
 python3 -m venv .venv
 .venv/bin/pip install -e .        # or: uv pip install -e .
 .venv/bin/serp3d
@@ -61,13 +61,13 @@ default to Fit and Perspective. Sensitivity and inversion live in
 on, plus a live axis readout (`Diag`).
 
 **Linux** — install [spacenavd](https://spacenav.sourceforge.net/)
-(`sudo apt install spacenavd`) and Serpentine3D speaks the daemon's
+(`sudo apt install spacenavd`) and Witness Mini 3D speaks the daemon's
 socket directly, on X11 and Wayland alike, inheriting its calibration.
 Without the daemon it falls back to reading `/dev/input` itself, which
 needs read access to the device node (usually the `input` group).
 
 **Windows** — install [3Dconnexion's 3DxWare
-driver](https://3dconnexion.com/drivers/) and Serpentine3D takes motion
+driver](https://3dconnexion.com/drivers/) and Witness Mini 3D takes motion
 from its SDK. With no vendor driver the device turns up on Windows'
 generic HID stack instead and is read directly, so either way works —
 but not both at once: 3DxWare claims the device for itself, so when it

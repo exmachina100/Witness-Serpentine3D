@@ -1,6 +1,6 @@
 # Make a clip of your work
 
-Serpentine3D can turn what you model into video three ways: a clean
+Witness Mini 3D can turn what you model into video three ways: a clean
 **turntable** of the finished thing, a portrait **UI turntable** that shows
 the app around it, and a **timelapse replayed from the session itself**.
 
@@ -30,7 +30,7 @@ started.
 
 ## The session timelapse
 
-Serpentine3D keeps a **journal** of every session: each command and every
+Witness Mini 3D keeps a **journal** of every session: each command and every
 point, number and selection it actually received, resolved through snaps
 and planes, written as it happens to
 `~/.local/share/serpentine3d/journals/`. The journal is a recipe — the
@@ -55,7 +55,7 @@ again tomorrow, taller, faster, or at a different resolution.
 ## The end card
 
 `--endcard` (or the `media.endcard` setting, for the turntable) closes
-the clip with a quiet dark card: *Built with Serpentine3D* and the
+the clip with a quiet dark card: *Built with Witness Mini 3D* and the
 address. It is off unless you ask for it.
 
 ## What the journal is for besides video

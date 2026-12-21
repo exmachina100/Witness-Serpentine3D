@@ -1,4 +1,4 @@
-# Contributing to Serpentine3D
+# Contributing to Witness Mini 3D
 
 Thanks for looking under the hood. Bug reports, commands, and file-format
 work are all welcome — this project aims to be a serious NURBS modeller
@@ -7,8 +7,8 @@ on Linux, Windows and macOS, and it gets there faster with more hands.
 ## Dev setup
 
 ```bash
-git clone https://github.com/chisomobanzi/Serpentine3D.git
-cd Serpentine3D
+git clone https://github.com/exmachina100/Witness-Serpentine3D.git
+cd Witness Mini 3D
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/serp3d                # run the app

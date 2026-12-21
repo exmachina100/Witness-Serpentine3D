@@ -16,11 +16,11 @@ only Connect saves the selected connection. Errors remain in the setup pane
 with a retry action.
 
 ChatGPT account authentication uses the official Codex app-server protocol.
-Codex owns token storage and refresh. Serpentine waits for a matching login
+Codex owns token storage and refresh. Witness Mini 3D waits for a matching login
 completion and a verified account before allowing connection. Its account
 session is separate from the saved model choice, and disconnecting does not
 sign the user out of Codex. Scene conversations use ephemeral threads with
-Serpentine dynamic tools and process-local configuration.
+Witness Mini 3D dynamic tools and process-local configuration.
 
 ## Verification
 

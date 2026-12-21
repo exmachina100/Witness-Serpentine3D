@@ -207,7 +207,7 @@ Commands that need a file open a filtered chooser by default. Append
 | `new` | New |
 | `open` | Open |
 | `save` | Save |
-| `setdefaultapp` | Make Serpentine3D the default application for .serp files. |
+| `setdefaultapp` | Make Witness Mini 3D the default application for .serp files. |
 
 ## Help
 

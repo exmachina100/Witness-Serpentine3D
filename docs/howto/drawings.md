@@ -1,6 +1,6 @@
 # Drafting & layouts
 
-Serpentine3D has two spaces, like Rhino:
+Witness Mini 3D has two spaces, like Rhino:
 
 - **Model space** — one 3D world in real units.
 - **Layouts** — paper sheets, shown as tabs, in millimetres in a metric

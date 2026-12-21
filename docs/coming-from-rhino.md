@@ -77,10 +77,10 @@ page maps your habits over and is honest about the gaps.
 ## Bring your Rhino settings over
 
 In Rhino, export your aliases (*Options → Aliases → Export*) to a text file,
-then in Serpentine3D:
+then in Witness Mini 3D:
 
 - **Settings → Aliases** → import that file. Known Rhino commands are mapped
-  to their Serpentine equivalents automatically; simple macros
+  to their Witness Mini 3D equivalents automatically; simple macros
   (`'_Zoom _Extents`, `-Osnap _Mid _Toggle`) are translated too.
 - **Settings → Keyboard** → import a keybindings list (`F5 zoomextents` per
   line, or JSON) and bind any key to any command.
@@ -89,7 +89,7 @@ then in Serpentine3D:
 
 Most Rhino command names and aliases resolve directly. A few worth knowing:
 
-| Rhino | Serpentine3D |
+| Rhino | Witness Mini 3D |
 |---|---|
 | `Line` `Polyline` `Curve` `InterpCrv` | `line` `polyline` `curve` `interpcrv` |
 | `Circle` `Arc` `Rectangle` `Polygon` | `circle` `arc` `rectangle` `polygon` |
@@ -121,7 +121,7 @@ The in-app `help` (or ++f1++) opens a searchable
 
 ## Not here yet
 
-Serpentine3D is a young, focused modeller — it does direct NURBS/BREP
+Witness Mini 3D is a young, focused modeller — it does direct NURBS/BREP
 modelling and drafting well, but it is **not** a full Rhino replacement.
 Notably absent today:
 
@@ -133,7 +133,7 @@ Notably absent today:
 
 If a command you rely on is missing, it's probably on the roadmap — the
 project tracks requests, so it's worth asking on
-[GitHub](https://github.com/chisomobanzi/Serpentine3D).
+[GitHub](https://github.com/exmachina100/Witness-Witness Mini 3D).
 
 ---
 

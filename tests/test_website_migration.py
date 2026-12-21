@@ -1,55 +1,8 @@
-"""GitHub Pages is now a compatibility layer for existing bookmarks."""
+"""Witness Mini 3D points at its own repository, never at the original."""
 
-import subprocess
-import sys
-from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-class Redirect(HTMLParser):
-    def __init__(self, page):
-        super().__init__()
-        self.targets = []
-        self.feed(page.read_text(encoding="utf-8"))
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "link" and attrs.get("rel") == "canonical":
-            self.targets.append(attrs["href"])
-        if tag == "meta" and attrs.get("http-equiv") == "refresh":
-            self.targets.append(attrs["content"].removeprefix("0;url="))
-        if tag == "a":
-            self.targets.append(attrs["href"])
-
-
-def test_pages_forwards_each_html_page_and_keeps_direct_downloads(tmp_path):
-    site = tmp_path / "_site"
-    routes = {
-        "index.html": "",
-        "docs/index.html": "docs/",
-        "docs/coming-from-rhino/index.html": "docs/coming-from-rhino/",
-        "docs/reference/file-formats/index.html": "docs/reference/file-formats/",
-        "docs/drafting-vision.html": "docs/drafting-vision.html",
-    }
-    for name in (*routes, "docs/sitemap.xml", "docs/sitemap.xml.gz",
-                 "docs/404.html", "samples/vase.serp", "img/ui-ai.jpg"):
-        path = site / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"original")
-
-    subprocess.run([sys.executable, ROOT / "packaging/website/redirect_pages.py"],
-                   cwd=tmp_path, check=True)
-    for name, path in routes.items():
-        page = site / name
-        assert Redirect(page).targets == ["https://serpentine3d.com/" + path] * 3
-        text = page.read_text(encoding="utf-8")
-        assert "location.search" in text and "location.hash" in text
-    assert not list(site.rglob("sitemap.xml*"))
-    assert not (site / "docs/404.html").exists()
-    assert (site / "samples/vase.serp").read_bytes() == b"original"
-    assert (site / "img/ui-ai.jpg").read_bytes() == b"original"
 
 
 def test_the_app_points_at_witness_mini_3d_not_the_original():
@@ -65,3 +18,17 @@ def test_the_app_points_at_witness_mini_3d_not_the_original():
         assert "serpentine3d.com" not in text, name
         assert "chisomobanzi/Serpentine3D" not in text, name
         assert fork in text or fork.split("/", 1)[1] in text, name
+
+
+def test_the_docs_and_site_point_at_witness_mini_3d_not_the_original():
+    """The pages people read and the docs build say the same: no links to
+    the original's repository, site, analytics or donation page."""
+    names = ["mkdocs.yml", "CONTRIBUTING.md", "README.md",
+             "website/index.html", "ROADMAP.md"]
+    names += [str(p.relative_to(ROOT)) for p in (ROOT / "docs").rglob("*")
+              if p.suffix in (".md", ".html")]
+    for name in names:
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for gone in ("chisomobanzi", "serpentine3d.com", "goatcounter",
+                     "ko-fi.com"):
+            assert gone not in text, (name, gone)

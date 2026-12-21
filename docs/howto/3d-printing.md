@@ -1,6 +1,6 @@
 # Export for 3D printing
 
-Serpentine3D models are exact solids, so they export as clean, watertight
+Witness Mini 3D models are exact solids, so they export as clean, watertight
 meshes. Two formats and a pre-flight check cover the whole workflow.
 
 ## Check it's printable first
@@ -29,7 +29,7 @@ Bracket — PRINT-READY
 
 ## STL
 
-`export` → **STL — 3D printing**. Serpentine writes **binary STL** (compact,
+`export` → **STL — 3D printing**. Witness Mini 3D writes **binary STL** (compact,
 what every slicer expects) and asks for a mesh quality:
 
 | Preset | Curves | File size |

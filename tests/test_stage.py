@@ -143,3 +143,92 @@ def test_the_capsule_stops_above_the_stage_controls(stage_win):
     top = area.mapFromGlobal(stage.command.mapToGlobal(
         stage.command.rect().topLeft())).y()
     assert floor is not None and floor < top
+
+
+# -- nothing the old layout had is lost ---------------------------------------
+
+def test_sheets_and_the_property_tabs_are_in_the_column(stage_win):
+    w = stage_win
+    stage = w.stage
+    tabs = w._lists_title.tabs
+    assert tabs.isVisibleTo(w) or tabs.parentWidget() is not None
+    _button, body = stage.side.sections["Layers"]
+    assert body.isAncestorOf(tabs) and body.isAncestorOf(w._lists)
+    stage.show_panel("Sheets")
+    assert w._lists.currentIndex() == 1
+    assert stage.side.open_section_name() == "Layers"
+    subject = w._prop_dock.titleBarWidget()
+    _button, body = stage.side.sections["Properties"]
+    assert body.isAncestorOf(subject.tabs)
+
+
+def test_the_view_menu_opens_panels_console_and_modes(stage_win):
+    w = stage_win
+    view = next(a.menu() for a in w.menuBar().actions()
+                if a.text().replace("&", "") == "View")
+    texts = [a.text() for a in view.actions()]
+    for name in ("Properties", "Layers", "Sheets", "Console", "Model",
+                 "Review"):
+        assert name in texts, name
+    w._mode_actions["review"].trigger()
+    assert w.mode == "review"
+    w.stage.console_action.trigger()
+    assert w.stage.drawer.isVisible()
+    w.stage.console_action.trigger()
+    assert not w.stage.drawer.isVisible()
+    w.set_mode("model")
+    assert w._mode_actions["model"].isChecked()
+
+
+def test_classic_keeps_model_and_review_in_the_view_menu(_qapp, monkeypatch):
+    monkeypatch.setenv("SERP3D_SHELL", "classic")
+    w = MainWindow()
+    try:
+        w._mode_actions["review"].trigger()
+        assert w.mode == "review" and not w._review_dock.isHidden()
+        w._mode_actions["model"].trigger()
+        assert w.mode == "model" and w._review_dock.isHidden()
+    finally:
+        w.close()
+
+
+def test_the_ai_panel_opens_the_console_on_the_stage(stage_win):
+    stage_win.show_ai_panel()
+    assert stage_win.stage.drawer.isVisible()
+
+
+def test_the_single_view_keeps_its_pane_menu(stage_win):
+    from PySide6.QtWidgets import QMenu
+    menu = QMenu()
+    stage_win.stage._pane_menu(menu)
+    assert len(menu.actions()) > 3
+
+
+def test_every_object_snap_is_in_the_snap_menu(stage_win):
+    from PySide6.QtWidgets import QMenu
+    bar = stage_win.osnap_bar
+    menu = QMenu()
+    stage_win.stage._snap_menu(menu)
+    checkable = [a for a in menu.actions() if a.isCheckable()]
+    assert len(checkable) == len(bar._buttons) + 1
+    first = next(iter(bar._buttons.values()))
+    entry = next(a for a in checkable if a.text() == (first.toolTip() or first.text()))
+    before = first.isChecked()
+    entry.setChecked(not before)
+    assert first.isChecked() is not before
+
+
+def test_an_update_notice_shows_on_the_stage(stage_win):
+    stage_win._on_update_available({"version": "9.9.9"})
+    notice = stage_win.stage.notice
+    assert "9.9.9" in notice.text() and notice.isVisibleTo(stage_win)
+
+
+def test_maximize_and_back_keeps_the_controls_right(stage_win):
+    stage = stage_win.stage
+    stage.show_view("split")
+    assert stage.split
+    stage_win.toggle_maximized_viewport()
+    assert not stage.split
+    stage_win.toggle_maximized_viewport()
+    assert stage.split

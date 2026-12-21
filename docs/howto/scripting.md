@@ -29,7 +29,7 @@ appear when a preview is ready. The editor provides these names:
 | Name | Meaning |
 |---|---|
 | `doc` | a working copy of the current document, using the Document API below |
-| `geo` | Serpentine's geometry functions; also available as `doc.geo` |
+| `geo` | Witness Mini 3D's geometry functions; also available as `doc.geo` |
 | `selected` | the selected scene objects when you start the run |
 
 For example, this script creates a box on a named layer:

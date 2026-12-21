@@ -584,6 +584,9 @@ class MainWindow(QMainWindow):
 
     def show_ai_panel(self):
         """Reveal the conversation without changing the input destination."""
+        if getattr(self, "stage", None) is not None:
+            # On the stage the conversation lives in the console drawer.
+            self.stage.set_console(True)
         return self.command_workspace.show_assistant()
 
     def _viewport_title(self, vp) -> str:
@@ -1029,6 +1032,8 @@ class MainWindow(QMainWindow):
             self._maximized_vp = None
             if state is not None:
                 self.viewport_area.restoreState(state)
+            if getattr(self, "stage", None) is not None:
+                self.stage.sync_titles()
             return False
 
         vp = vp if vp is not None else self.active_viewport
@@ -1048,6 +1053,8 @@ class MainWindow(QMainWindow):
         for other in others:
             other.hide()
         self._set_active_viewport(vp)
+        if getattr(self, "stage", None) is not None:
+            self.stage.sync_titles()
         return True
 
     def _equalize_quad(self):
@@ -1194,6 +1201,9 @@ class MainWindow(QMainWindow):
         """Model (make: tools and panels) or Review (judge: the cards)."""
         if mode == self.mode or mode not in ("model", "review"):
             return
+        action = getattr(self, "_mode_actions", {}).get(mode)
+        if action is not None and not action.isChecked():
+            action.setChecked(True)
         if getattr(self, "stage", None) is not None:
             self.stage.side.set_mode(mode)
             self.mode = mode
@@ -1211,7 +1221,6 @@ class MainWindow(QMainWindow):
                 if self._model_shown.get(k, True):
                     w.show()
         self.mode = mode
-
 
     def shell(self) -> str:
         """"stage" (the Witness layout) or "classic" (toolbars and docks)."""
@@ -1305,6 +1314,18 @@ class MainWindow(QMainWindow):
         m_view.addSeparator()
         self._action(m_view, "AI Assistant", "Ctrl+Shift+A",
                      self.show_ai_panel)
+        # Model (make) or Review (judge): the switch the layout also shows.
+        from PySide6.QtGui import QActionGroup
+        self._mode_actions = {}
+        group = QActionGroup(self)
+        for text, key in (("Model", "model"), ("Review", "review")):
+            action = m_view.addAction(text)
+            action.setCheckable(True)
+            action.setChecked(key == "model")
+            action.setActionGroup(group)
+            action.triggered.connect(
+                lambda _=False, k=key: self.set_mode(k))
+            self._mode_actions[key] = action
         tools_toolbar_action = self._tools_toolbar.toggleViewAction()
         tools_toolbar_action.setText("Tools Toolbar")
         m_view.addAction(tools_toolbar_action)
@@ -3408,6 +3429,10 @@ class MainWindow(QMainWindow):
             self.statusBar().addPermanentWidget(self._update_button)
         self._update_button.setText(
             f"Witness Mini 3D {rel['version']} is available")
+        if getattr(self, "stage", None) is not None:
+            # No status bar on the stage: the notice sits by the file name.
+            self.stage.show_notice(f"Version {rel['version']}",
+                                   self._open_update_notice)
         self._update_button.setToolTip("Download or read the release notes")
         self._update_button.show()
 

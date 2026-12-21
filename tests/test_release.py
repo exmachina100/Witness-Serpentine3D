@@ -41,9 +41,9 @@ DECLARED = {
     # the download links have the version baked into the file name, so they
     # rot into 404s rather than into a stale-but-working page
     "README.md": rf'WitnessMini3D-{V}-arm64\.dmg',
-    "docs/getstarted/install.md": rf'Serpentine3D-{V}-arm64\.dmg',
+    "docs/getstarted/install.md": rf'WitnessMini3D-{V}-arm64\.dmg',
     "website/index.html":
-        rf'Serpentine3D-{V}-arm64\.dmg|version&nbsp;{V}',
+        rf'WitnessMini3D-{V}-arm64\.dmg|version&nbsp;{V}',
 }
 
 

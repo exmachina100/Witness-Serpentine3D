@@ -264,12 +264,16 @@ def test_the_installer_shows_the_privacy_notice():
 
 # -- the published policy ---------------------------------------------------
 
-def test_the_policy_carries_the_foundation_wording():
+def test_the_policy_says_the_fork_is_not_signed_yet():
+    """The fork has no SignPath certificate of its own: the policy must not
+    claim the original project's sponsorship, and says who will approve."""
     text = POLICY.read_text(encoding="utf-8")
     assert text.startswith("# Code signing policy")
-    assert REQUIRED_LINE in text
+    assert REQUIRED_LINE not in text
+    assert "not signed yet" in text
     assert "Committers and reviewers" in text
-    assert re.search(r"Approvers.*Chisomo Banzi", text)
+    assert re.search(r"Approvers.*Witness Labs", text)
+    assert "Chisomo Banzi" not in text
     assert "## Privacy" in text
 
 

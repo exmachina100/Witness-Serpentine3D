@@ -495,6 +495,10 @@ class Stage(QWidget):
         # Top centre and top right of the view.
         self.views = _TabRow(self.canvas, VIEWS, self.show_view)
         self.views.check("perspective")
+        # The single view's own menu (view, display, lens, layout), which
+        # its pane title carries in Split.
+        self.view_menu_button = self._more_button(
+            self.views, "View options", self._pane_menu)
         self.displays = _TabRow(self.canvas, DISPLAYS, self.show_display)
         self.displays.check("shaded")
 
@@ -568,11 +572,110 @@ class Stage(QWidget):
             source.toggled.connect(tab.setChecked)
             overlay.row.addWidget(tab)
             self.toggle_tabs[text] = tab
+        # Each object snap (End, Mid, Center, ...), as the snap bar has them.
+        self.snap_menu_button = self._more_button(
+            overlay, "Object snaps", self._snap_menu)
         return overlay
+
+    def _more_button(self, overlay, tip: str, fill) -> QToolButton:
+        from PySide6.QtWidgets import QMenu
+        from .workspace_icons import workspace_icon
+        button = QToolButton(overlay)
+        button.setIcon(workspace_icon("more", color=theme.tok("tx2"),
+                                      active_color=theme.tok("acc")))
+        button.setIconSize(QSize(14, 14))
+        button.setFixedSize(24, 24)
+        button.setAutoRaise(True)
+        button.setToolTip(tip)
+        button.setAccessibleName(tip)
+        menu = QMenu(button)
+        menu.aboutToShow.connect(lambda m=menu: fill(m))
+        button.setMenu(menu)
+        button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        button.setStyleSheet("QToolButton::menu-indicator { image: none;"
+                             " width: 0; }")
+        overlay.row.addWidget(button)
+        return button
+
+    def _pane_menu(self, menu) -> None:
+        """The active pane's title menu, built fresh."""
+        menu.clear()
+        title = getattr(self, "_primary_title", None)
+        pane_menu = getattr(getattr(title, "button", None), "menu",
+                            lambda: None)()
+        if pane_menu is None:
+            return
+        pane_menu.aboutToShow.emit()
+        for action in pane_menu.actions():
+            menu.addAction(action)
+
+    def _snap_menu(self, menu) -> None:
+        """The snap bar's switches as checkable entries."""
+        menu.clear()
+        bar = self.window.osnap_bar
+        buttons = [getattr(bar, "_master", None)]
+        buttons += list(getattr(bar, "_buttons", {}).values())
+        for button in buttons:
+            if button is None:
+                continue
+            action = menu.addAction(button.toolTip() or button.text())
+            action.setCheckable(True)
+            action.setChecked(button.isChecked())
+            action.toggled.connect(
+                lambda on, b=button: b.isChecked() != on and b.click())
+            if button is buttons[0]:
+                menu.addSeparator()
 
     def _file_name(self) -> str:
         title = self.window.windowTitle()
         return title.split(" — ")[0] if " — " in title else "Untitled"
+
+    def show_notice(self, text: str, on_click) -> QPushButton:
+        """A notice by the file name that waits to be clicked (a new
+        version, for one): the status bar is not on the stage."""
+        if getattr(self, "notice", None) is None:
+            self.notice = _tab(text, checkable=False)
+            self.notice.setObjectName("stageTab")
+            self.file_row.row.addWidget(self.notice)
+            self.notice.clicked.connect(on_click)
+        self.notice.setText(text)
+        self.notice.show()
+        self.file_row.fit()
+        self.place()
+        return self.notice
+
+    def show_panel(self, name: str) -> None:
+        """Open a panel in the column: Properties, Layers or Sheets."""
+        self.window.set_mode("model")
+        if name == "Sheets":
+            self.window._lists_title.show_page(1)
+            name = "Layers"
+        elif name == "Layers":
+            self.window._lists_title.show_page(0)
+        self.side.open_section(name)
+
+    def add_view_menu(self) -> None:
+        """The View menu opens the stage's panels and the console."""
+        from PySide6.QtGui import QAction
+        view = None
+        for action in self.window.menuBar().actions():
+            if action.text().replace("&", "") == "View" and action.menu():
+                view = action.menu()
+        if view is None:
+            return
+        view.addSeparator()
+        for text, run in (("Properties", lambda: self.show_panel("Properties")),
+                          ("Layers", lambda: self.show_panel("Layers")),
+                          ("Sheets", lambda: self.show_panel("Sheets"))):
+            action = QAction(text, view)
+            action.triggered.connect(run)
+            view.addAction(action)
+        console = QAction("Console", view)
+        console.setCheckable(True)
+        console.toggled.connect(self.set_console)
+        self.side.console.toggled.connect(console.setChecked)
+        view.addAction(console)
+        self.console_action = console
 
     def _status_changed(self, message: str) -> None:
         # Short news only ("Autosaved."): the standing summary of the
@@ -651,10 +754,11 @@ class Stage(QWidget):
             workspace.hide()
             self.command.hold(line)
             self.command.show()
-        if self.side.console.isChecked() != shown:
-            self.side.console.blockSignals(True)
-            self.side.console.setChecked(shown)
-            self.side.console.blockSignals(False)
+        for switch in (self.side.console, getattr(self, "console_action", None)):
+            if switch is not None and switch.isChecked() != shown:
+                switch.blockSignals(True)
+                switch.setChecked(shown)
+                switch.blockSignals(False)
         QTimer.singleShot(0, self.place)
 
     def open_copilot(self) -> None:
@@ -726,6 +830,18 @@ class Stage(QWidget):
         QTimer.singleShot(0, self.place)
 
 
+def _with_tabs(tabs, body) -> QWidget:
+    """A panel with its row of tabs above it (None: the panel alone)."""
+    box = QWidget()
+    col = QVBoxLayout(box)
+    col.setContentsMargins(0, 0, 0, 0)
+    col.setSpacing(4)
+    if tabs is not None:
+        col.addWidget(tabs)
+    col.addWidget(body, 1)
+    return box
+
+
 def build(window) -> Stage:
     """Put the stage in `window` and move the app's widgets into it."""
     # Take the view out first: setCentralWidget deletes the old one.
@@ -739,9 +855,16 @@ def build(window) -> Stage:
     stage = Stage(window)
     window.setCentralWidget(stage)
     side = stage.side
-    side.add_section("Properties", window.properties)
-    side.add_section("Layers", window._lists)
+    # Each panel keeps the tabs its old title bar had: Properties its
+    # selection / layer tabs, Layers its Layers / Sheets tabs.
+    subject = window._prop_dock.titleBarWidget()
+    side.add_section("Properties", _with_tabs(
+        getattr(subject, "tabs", None), window.properties))
+    lists_tabs = window._lists_title.tabs
+    lists_tabs.show()
+    side.add_section("Layers", _with_tabs(lists_tabs, window._lists))
     side.finish_sections()
+    stage.add_view_menu()
     # In the column the cards sit on the column's own paper, edge to edge.
     review = window.review_panel
     review.body_layout.setContentsMargins(0, 4, 0, 4)

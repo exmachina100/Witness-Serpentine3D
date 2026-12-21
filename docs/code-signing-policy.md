@@ -1,24 +1,22 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
+Witness Mini 3D's Windows installer is not signed yet. Windows warns before
+it runs. The project has not applied for a code signing certificate; the
+SignPath step in the Windows workflow is kept but does not run. This page
+will say which release was the first one signed, and by whom.
 
-Serpentine3D was accepted into SignPath Foundation's open source programme in
-November 2026. The signing pipeline is in place and is being tested with a
-test certificate; until the first release signed with the Foundation's
-certificate, the Windows installer on the downloads page is unsigned and
-Windows will warn before running it. This page will say which release was the
-first one signed.
+The rest of this page says how signing will work when it starts.
 
 ## What gets signed
 
-One file: `Serpentine3D-Setup-x86_64.exe`, the Windows installer.
+One file: `WitnessMini3D-Setup-x86_64.exe`, the Windows installer.
 
 It is built by the
-[Build Windows installer](https://github.com/chisomobanzi/Serpentine3D/blob/main/.github/workflows/build-windows.yml)
+[Build Windows installer](https://github.com/exmachina100/Witness-Serpentine3D/blob/main/.github/workflows/build-windows.yml)
 workflow on GitHub's own runners, from this repository's source, and handed to
 SignPath by that workflow. Nothing is signed from a local machine. SignPath
 checks the installer's product name, publisher and version against the
-[artifact configuration](https://github.com/chisomobanzi/Serpentine3D/blob/main/packaging/windows/signpath/windows-installer.xml)
+[artifact configuration](https://github.com/exmachina100/Witness-Serpentine3D/blob/main/packaging/windows/signpath/windows-installer.xml)
 before signing it.
 
 The files inside the installer are not signed by this project. Most of them
@@ -28,11 +26,10 @@ binaries. The macOS and Linux downloads are not covered by this policy.
 
 ## Team roles
 
-Serpentine3D is maintained by one person, who holds every role. This list will
-change if that does.
+Witness Mini 3D is maintained by Witness Labs.
 
-- Committers and reviewers: [Chisomo Banzi](https://github.com/chisomobanzi)
-- Approvers: [Chisomo Banzi](https://github.com/chisomobanzi)
+- Committers and reviewers: Witness Labs maintainers
+- Approvers: Witness Labs maintainers
 
 Contributions from anyone else are reviewed before they are merged. Every
 signing request is approved by hand in SignPath; nothing is signed
@@ -41,14 +38,14 @@ the GitHub and SignPath accounts.
 
 ## Privacy
 
-Serpentine3D has no telemetry, analytics, crash reporting or licence check,
+Witness Mini 3D has no telemetry, analytics, crash reporting or licence check,
 and it never uploads your model files. It connects to other systems only in
 the cases below, and apart from the update check, only when you ask it to.
 
 **Update check (on by default).** Each time the app starts, it asks the GitHub
 Releases API (`api.github.com`) whether a newer version exists. The request
 carries nothing about you or your work beyond what any HTTPS request reveals:
-your IP address and the user agent `Serpentine3D-update-check`. The Windows
+your IP address and the user agent `WitnessMini3D-update-check`. The Windows
 installer explains this and lets you turn it off before anything is installed.
 To turn it off at any time:
 
@@ -76,7 +73,7 @@ when the model asks for one. It goes to the provider you picked:
   [OpenAI privacy policy](https://openai.com/policies/privacy-policy/)
 - a ChatGPT account, through the Codex command-line tool that you install and
   sign in to yourself. Codex talks to OpenAI under OpenAI's terms. Once an
-  account is connected, Serpentine3D starts Codex when it opens with the
+  account is connected, Witness Mini 3D starts Codex when it opens with the
   Assistant pane showing.
 - a local or custom server you name (LM Studio at `127.0.0.1:1234` by
   default), under whatever terms that server has.
@@ -91,7 +88,7 @@ between 5757 and 5776. Other computers cannot reach it. Set `SERP3D_NO_RPC=1`
 to turn it off.
 
 **Plugins.** Plugins you install run with your permissions and can do anything
-a program can, including using the network. This policy covers Serpentine3D
+a program can, including using the network. This policy covers Witness Mini 3D
 itself, not plugins.
 
 ## Uninstalling
@@ -107,8 +104,8 @@ your own files: models you saved, and these folders in your home folder
 
 ## Reporting a problem
 
-If you believe a signed Serpentine3D file has been tampered with, or that this
+If you believe a signed Witness Mini 3D file has been tampered with, or that this
 policy is being broken, please
-[open an issue](https://github.com/chisomobanzi/Serpentine3D/issues), or, for
+open an issue, or, for
 anything you would rather not discuss in public, write to SignPath Foundation
 at `support@signpath.io` with your evidence.

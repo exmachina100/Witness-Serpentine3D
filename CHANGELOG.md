@@ -1,15 +1,30 @@
 # Changelog
 
+Witness Mini 3D is an independent fork of Serpentine3D (MIT). Entries from
+before the fork are kept as they were written, under the old name.
+
 ## Unreleased
+
+### Witness Mini 3D
+
+- **A new window.** The view fills the window and the controls lie on it:
+  the file and menus at the top left, the views and display modes at the
+  top, the selection as a large figure, the command line and history strip
+  at the foot. One column on the right holds Model and Review, the tool
+  families, Properties and Layers (folded until opened, Sheets beside
+  Layers), and the card for the running tool with Done and Cancel. The
+  console (history, script, Copilot) is a drawer under the view.
+- **Review mode** shows the selection's measure, analysis modes, Copilot
+  and layers as cards. View › Model and View › Review switch between them.
+- **Look:** Inter Light, thin-line icons and handles, round control
+  points, neutral shading, light and dark themes and three palettes.
+- The old layout stays available: set `SERP3D_SHELL=classic`.
 
 ### Changed
 
-- **The Windows installer is signed**, with a certificate from SignPath
-  Foundation, so Windows shows a verified publisher instead of an unknown one.
-  Every signature is approved by hand; the
-  [code signing policy](docs/code-signing-policy.md) says what is signed and
-  by whom.
-
+- **The Windows installer is not signed yet.** The SignPath step is kept
+  but does not run; the [code signing policy](docs/code-signing-policy.md)
+  says how signing will work.
 ## 0.17.1 (2026-12-17)
 
 ### Fixed
@@ -453,7 +468,7 @@
   plane and on sheets. It has a button beside Rectangle. Contributed by
   LCmaster (#203).
 - **A Linux AppImage for 64-bit ARM** (#144, #177):
-  `Serpentine3D-aarch64.AppImage`, for ARM computers running Ubuntu 24.04,
+  `WitnessMini3D-aarch64.AppImage`, for ARM computers running Ubuntu 24.04,
   Debian 13, Fedora 40 or newer (Qt for Python's ARM build needs glibc
   2.39), E57 point clouds included. The update check offers the AppImage
   built for your machine, so neither kind is pointed at the other's.
@@ -4432,9 +4447,9 @@
 
 An import release, and both halves of it came from one person opening their
 own Rhino files. A 65259-object survey took about fifteen minutes to open
-([#3](https://github.com/chisomobanzi/Serpentine3D/issues/3)), and when it
+(#3), and when it
 opened it had none of its colours
-([#4](https://github.com/chisomobanzi/Serpentine3D/issues/4)). Neither was the
+(#4). Neither was the
 machine's fault: the first was rhino3dm's Python binding being read one
 attribute at a time on one core, the second was the importer reading an
 object's layer and ignoring everywhere else Rhino keeps a colour.
@@ -4516,7 +4531,7 @@ preview of the result, and the length reads out beside the cursor as you pull.
 - **Rhino files open across every core**: a 65259-object `.3dm` took about
   fifteen minutes to open on a 22-core machine, and the machine was idle for
   almost all of it
-  ([#3](https://github.com/chisomobanzi/Serpentine3D/issues/3)). The cost is
+  (#3). The cost is
   not the geometry kernel: it is rhino3dm's Python binding, where reading one
   float off a point costs 11 µs and reaching one mesh vertex costs 25 µs,
   against 0.25 µs for a plain Python attribute. A survey mesh has millions of
@@ -4551,7 +4566,7 @@ preview of the result, and the length reads out beside the cursor as you pull.
   nothing else. A drawing that colours objects individually, or by material as
   you would for anything meant to be rendered, arrived in one flat layer
   colour, which in Rendered mode looked like no colours at all
-  ([#4](https://github.com/chisomobanzi/Serpentine3D/issues/4)). Object and
+  (#4). Object and
   material colours now come across, and materials arrive with them, so a
   transparent or glossy surface in the file is transparent or glossy here.
   Saving writes an object's own colour and its material back out, so opening a
@@ -4563,7 +4578,7 @@ preview of the result, and the length reads out beside the cursor as you pull.
   colour and put the real colours on materials. Shaded mode is meant to show
   the layer and Rendered the material; we showed the layer in both, so a
   drawing whose layers were left at Rhino's default black rendered black
-  ([#4](https://github.com/chisomobanzi/Serpentine3D/issues/4)). Surfaces in
+  (#4). Surfaces in
   Rendered mode now take the material's colour where there is one, while edges
   stay on the colour the object displays. The glTF and USD exporters follow
   the same colour, since they were pairing a material's metal and roughness
@@ -4654,7 +4669,7 @@ A fix release, all of it from one real file: a 921 MB Rhino set design that
 wouldn't open. Large imports now finish, say what they are doing while they
 work, and can be cancelled — plus the dialog and shading problems that turned
 up alongside, and the file-format filters from
-[#2](https://github.com/chisomobanzi/Serpentine3D/issues/2).
+#2.
 
 - **Large Rhino files finish importing**: a 921 MB set-design `.3dm` (17802
   objects, 1900 of them polysurfaces totalling 42k faces and 78k edges) never
@@ -4702,7 +4717,7 @@ up alongside, and the file-format filters from
   function arguments ... MeshShape`). Exact faces and mesh fallbacks are now
   kept apart, so the rest of the object still comes in as real geometry.
 
-- **File dialogs list every supported format** ([#2](https://github.com/chisomobanzi/Serpentine3D/issues/2)):
+- **File dialogs list every supported format** (#2):
   Open/Import were missing **Rhino `.3dm`**, DXF and SVG — all of which import
   fine — while offering `.3mf`, which can only be exported; Export was missing
   `.3dm`, DXF, glTF and USD. One shared filter string was used for both
@@ -4788,7 +4803,7 @@ plus the rebrand.
   dirs `~/.serpentine3d` and `~/.config/serpentine3d` (pre-rename dirs
   migrate automatically on first launch), plugin entry-point group
   `serpentine3d.plugins`, drop-in hook `serpentine3d_plugin(ctx)`,
-  env vars `SERP3D_*`, AppImage `Serpentine3D-x86_64.AppImage`.
+  env vars `SERP3D_*`, AppImage `WitnessMini3D-x86_64.AppImage`.
   `.serp` files keep their extension; files saved before the rename
   still load.
 - Desktop integration (`packaging/install-desktop.sh`): launcher,
