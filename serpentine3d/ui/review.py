@@ -105,6 +105,7 @@ class ReviewPanel(QScrollArea):
         body.setObjectName("reviewBody")
         body.setStyleSheet(f"QWidget#reviewBody {{ background: {theme.tok('bg')}; }}")
         col = QVBoxLayout(body)
+        self.body_layout = col
         col.setContentsMargins(12, 12, 12, 12)
         col.setSpacing(12)
 

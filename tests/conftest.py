@@ -4,6 +4,9 @@ import os
 # windows; without this a local run opens every one of them on the desktop, as
 # CI never does because its workflows set the variable. Set QT_QPA_PLATFORM
 # (for example to "xcb") before running to watch them on a real display.
+# Most tests pin the classic window (toolbars and docks); the Witness
+# stage has its own tests, which ask for it (tests/test_stage.py).
+os.environ.setdefault("SERP3D_SHELL", "classic")
 if "QT_QPA_PLATFORM" not in os.environ:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     # Offscreen still reaches the display's GL driver through GLX. With a

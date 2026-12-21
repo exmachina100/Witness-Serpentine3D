@@ -559,6 +559,11 @@ class Capsule(QObject):
             frame.setTop(max(frame.top(), min(tops)))
         # Nor on the history strip along the bottom of the area: the panes
         # end where it starts.
+        floor = getattr(self.window, "capsule_floor", None)
+        low = floor(area) if callable(floor) else None
+        if low is not None:
+            frame.setBottom(min(frame.bottom(), low))
+            return frame
         strip = getattr(self.window, "history_strip", None)
         if strip is not None and strip.isVisibleTo(area):
             top = strip.mapTo(area, QPoint(0, 0)).y()

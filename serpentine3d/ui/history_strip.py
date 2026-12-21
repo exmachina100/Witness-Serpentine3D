@@ -30,6 +30,9 @@ def _pretty(label: str) -> str:
 class HistoryStrip(QWidget):
     """The timeline. `window` supplies .history and .run_command."""
 
+    # Laid on the view (the stage): no panel behind it, the view shows through.
+    floating = False
+
     def __init__(self, window, parent=None):
         super().__init__(parent)
         self.window = window
@@ -100,9 +103,10 @@ class HistoryStrip(QWidget):
         t = theme.tok
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.fillRect(self.rect(), QColor(t("sf")))
-        p.setPen(QPen(QColor(t("bd")), 1))
-        p.drawLine(0, 0, self.width(), 0)
+        if not self.floating:
+            p.fillRect(self.rect(), QColor(t("sf")))
+            p.setPen(QPen(QColor(t("bd")), 1))
+            p.drawLine(0, 0, self.width(), 0)
 
         label_font = theme.label_font(QFont(self.font()), 7.5)
         p.setFont(label_font)

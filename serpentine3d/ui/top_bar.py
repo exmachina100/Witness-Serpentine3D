@@ -60,13 +60,7 @@ class WitnessTopBar(QWidget):
             " margin: 0 9px; border-bottom: 1px solid transparent; }"
             f"#witnessTopBar QPushButton#topTab:hover {{ color: {t('tx')}; }}"
             f"#witnessTopBar QPushButton#topTab:checked {{ color: {t('acc_text')};"
-            f" border-bottom-color: {t('acc')}; }}"
-            f"#witnessTopBar QPushButton#modeTab {{ color: {t('tx2')};"
-            " background: transparent; border: none; border-radius: 14px;"
-            " padding: 5px 14px; }"
-            f"#witnessTopBar QPushButton#modeTab:hover {{ color: {t('tx')}; }}"
-            f"#witnessTopBar QPushButton#modeTab:checked {{ color: {t('sf')};"
-            f" background: {t('tx')}; }}")
+            f" border-bottom-color: {t('acc')}; }}")
         row = QHBoxLayout(self)
         row.setContentsMargins(4, 4, 10, 4)
         row.setSpacing(2)
@@ -101,21 +95,6 @@ class WitnessTopBar(QWidget):
             row.addWidget(button)
             self.menu_buttons[title] = button
         row.addStretch(1)
-
-        # Model (make) or Review (judge): a pill switch, Bento-style.
-        self.mode_group = QButtonGroup(self)
-        self.mode_tabs: dict[str, QPushButton] = {}
-        for text, key in (("Model", "model"), ("Review", "review")):
-            tab = QPushButton(text)
-            tab.setCheckable(True)
-            tab.setObjectName("modeTab")
-            tab.setCursor(Qt.CursorShape.PointingHandCursor)
-            tab.clicked.connect(lambda _=False, k=key: window.set_mode(k))
-            self.mode_group.addButton(tab)
-            self.mode_tabs[key] = tab
-            row.addWidget(tab)
-        self.mode_tabs["model"].setChecked(True)
-        row.addSpacing(18)
 
         # The views: one view, or Split for four.
         self.view_group = QButtonGroup(self)

@@ -24,15 +24,20 @@ KINDS = {"curve": "Curve", "surface": "Surface", "solid": "Solid",
          "pointcloud": "Point cloud", "hatch": "Hatch", "picture": "Picture"}
 
 
-def describe(window) -> tuple[str, str, str]:
-    """(label, figure, detail) for the card, from the window's state."""
+def describe(window, selection: bool = True) -> tuple[str, str, str]:
+    """(label, figure, detail) for the card, from the window's state.
+
+    With `selection` False the card leaves the selection to someone else
+    (the stage shows it on the view) and says only what a tool needs.
+    """
     line = getattr(window, "command_line", None)
     prompt = line.prompt_label.text().strip() if line is not None else ""
     active = getattr(getattr(window, "processor", None), "active", None)
     if active is not None:
         name = getattr(active, "label", "") or getattr(active, "name", "Tool")
         return ("Tool", str(name), prompt)
-    objects = window.selection.objects() if hasattr(window, "selection") else []
+    objects = (window.selection.objects()
+               if selection and hasattr(window, "selection") else [])
     if objects:
         kinds = sorted({KINDS.get(o.kind, o.kind.capitalize()) for o in objects})
         if len(objects) == 1:
@@ -51,9 +56,10 @@ def describe(window) -> tuple[str, str, str]:
 class ToolInfo(QFrame):
     """The card. Refreshes on selection changes and as prompts change."""
 
-    def __init__(self, window, parent=None):
+    def __init__(self, window, parent=None, *, selection: bool = True):
         super().__init__(parent)
         self.window = window
+        self.selection_shown = selection
         self.setObjectName("toolInfo")
         t = theme.tok
         self.setStyleSheet(
@@ -94,7 +100,8 @@ class ToolInfo(QFrame):
 
     def refresh(self, *_args) -> None:
         try:
-            label, figure, detail = describe(self.window)
+            label, figure, detail = describe(self.window,
+                                             self.selection_shown)
         except Exception:  # noqa: BLE001 - a card must never break the app
             return
         if self.label.text() != label:

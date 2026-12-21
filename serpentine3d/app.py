@@ -248,6 +248,12 @@ class MainWindow(QMainWindow):
         self._build_menus()
         self._build_top_bar()
         self._restore_window()              # last session's layout, if any
+        # The Witness layout (ui/stage.py): the view fills the window and the
+        # controls are laid on it. SERP3D_SHELL=classic keeps the old docks.
+        self.stage = None
+        if self.shell() == "stage":
+            from .ui import stage as _stage
+            self.stage = _stage.build(self)
 
         # command engine
         self.ctx = CommandContext(self.scene, self.selection, self.history,
@@ -910,6 +916,13 @@ class MainWindow(QMainWindow):
         a window left in a state you did not want came back into it on every
         launch.
         """
+        try:
+            self._set_view_layout(mode)
+        finally:
+            if getattr(self, "stage", None) is not None:
+                self.stage.sync_titles()
+
+    def _set_view_layout(self, mode: str):
         # Asking for a layout outright settles the question a maximise was
         # holding open. Keeping the old one would make the next Ctrl+M put
         # back a layout from before this call.
@@ -1181,6 +1194,10 @@ class MainWindow(QMainWindow):
         """Model (make: tools and panels) or Review (judge: the cards)."""
         if mode == self.mode or mode not in ("model", "review"):
             return
+        if getattr(self, "stage", None) is not None:
+            self.stage.side.set_mode(mode)
+            self.mode = mode
+            return
         parts = {"tools": self._tools_toolbar, "props": self._prop_dock,
                  "layers": self._layer_dock}
         if mode == "review":
@@ -1194,8 +1211,19 @@ class MainWindow(QMainWindow):
                 if self._model_shown.get(k, True):
                     w.show()
         self.mode = mode
-        if getattr(self, "top_bar", None) is not None:
-            self.top_bar.mode_tabs[mode].setChecked(True)
+
+
+    def shell(self) -> str:
+        """"stage" (the Witness layout) or "classic" (toolbars and docks)."""
+        import os
+        choice = os.environ.get("SERP3D_SHELL") or self.cfg.get(
+            "window", "shell", default="stage")
+        return "classic" if str(choice).lower() == "classic" else "stage"
+
+    def capsule_floor(self, area) -> int | None:
+        """Where the capsule must stop above the stage's controls."""
+        stage = getattr(self, "stage", None)
+        return stage.floor(area) if stage is not None else None
 
     def _build_menus(self):
         mb = self.menuBar()
