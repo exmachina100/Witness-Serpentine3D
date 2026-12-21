@@ -33,6 +33,12 @@ before the fork are kept as they were written, under the old name.
   goes (the snaps are at the foot of the view), and the Model / layout tabs
   show once there is a layout. The connection cards and your chat messages
   take the theme's colours.
+- **Cycles from our own repository.** Raytraced mode downloads its
+  renderer (serpcycles 0.2.1, the same files, checked by SHA-256) from this
+  repository's `cycles-v0.2.1` release instead of the original project's.
+  `cycles/` holds its source and `.github/workflows/cycles.yml` its release
+  workflow: re-host a published version, or build one here (see
+  `cycles/FORK.md`).
 - **No stray blue.** The app's palette follows the theme, so selections,
   links and dialogs no longer show Qt's or Windows' blue.
 - **Navigation presets.** Settings › Navigation has Blender (the

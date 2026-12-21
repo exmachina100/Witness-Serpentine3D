@@ -1,0 +1,9 @@
+{
+  "version": "0.2.1",
+  "source": "upstream",
+  "upstream": "https://github.com/chisomobanzi/serpcycles",
+  "sha256": {
+    "windows-x86_64": "b4b2438cd4c0abe31b17704ee395cf144f2cdee2261464893eb507812bd785ac",
+    "linux-x86_64": "4ec823d8e9b1ad5545b326329f54bb7bb2ba7d9c09d4fce65540ac0be95c2fb6"
+  }
+}

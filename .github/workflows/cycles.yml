@@ -1,0 +1,515 @@
+name: cycles
+
+# The Cycles renderer for Raytraced mode (serpcycles), hosted in this
+# repository: cycles/ is serpcycles' source (Apache-2.0, see cycles/FORK.md)
+# and the app downloads the release this workflow makes, tag
+# cycles-v<version>, pinned by SHA-256 in serpentine3d/raytrace/download.py.
+#
+# cycles/release.json says what to do:
+#   "source": "upstream" - fetch the published serpcycles archives of that
+#       version, check them against the SHA-256 in the file, and publish them
+#       here unchanged. Minutes.
+#   "source": "build" - build them here from cycles/, as serpcycles' own
+#       release workflow does (below, adapted to cycles/): GPU kernels, a
+#       module per Python, packaged and tested on six systems, then a DRAFT
+#       release. Hours. Publishing the draft stays a person's decision; then
+#       pin its SHA-256 in download.py.
+# It runs when cycles/release.json changes, or by hand.
+
+on:
+  push:
+    paths: [cycles/release.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Bump the -N when a cached piece must be built again.
+  SOURCES_KEY: cycles-v5.2.0-linux_x64-2
+  WINDOWS_SOURCES_KEY: cycles-v5.2.0-windows_x64-1
+  KERNELS_KEY: cycles-v5.2.0-cuda12.8-optix8.1-1
+
+jobs:
+  plan:
+    name: What to do
+    runs-on: ubuntu-24.04
+    outputs:
+      source: ${{ steps.read.outputs.source }}
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open("cycles/release.json"))
+          assert r["source"] in ("upstream", "build"), r["source"]
+          print(f"source={r['source']}")
+          print(f"version={r['version']}")
+          PY
+
+  upstream:
+    name: Host the published serpcycles ${{ needs.plan.outputs.version }}
+    needs: plan
+    if: needs.plan.outputs.source == 'upstream'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and check
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, urllib.request
+          r = json.load(open("cycles/release.json"))
+          v = r["version"]
+          lines = []
+          for platform, digest in r["sha256"].items():
+              name = f"serpcycles-{v}-{platform}.tar.xz"
+              url = f"{r['upstream']}/releases/download/v{v}/{name}"
+              print("fetch", url, flush=True)
+              urllib.request.urlretrieve(url, name)
+              got = hashlib.sha256(open(name, "rb").read()).hexdigest()
+              if got != digest:
+                  raise SystemExit(f"{name}: SHA-256 {got}, wanted {digest}")
+              lines.append(f"{got}  {name}")
+          open("SHA256SUMS", "w").write("\n".join(lines) + "\n")
+          print(open("SHA256SUMS").read())
+          PY
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          tag="cycles-v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already published here"; exit 0
+          fi
+          cat > notes.md <<EOF
+          The Cycles renderer for Witness Mini 3D's Raytraced display mode: serpcycles $VERSION (Python bindings for Cycles, Blender's path tracer) for Windows x86_64 and Linux x86_64, republished here unchanged from its upstream release and checked against the SHA-256 pinned in cycles/release.json and serpentine3d/raytrace/download.py (see SHA256SUMS). The app downloads it when Raytraced mode is first asked for.
+
+          Licences travel inside each archive: the binding and Cycles are Apache-2.0 (LICENSE.txt, NOTICE.txt); the bundled libraries' licences, NVIDIA's OptiX SDK licence for the GPU kernels among them, are in license/. Not affiliated with, or endorsed by, the Blender Foundation or NVIDIA.
+          EOF
+          gh release create "$tag" serpcycles-*.tar.xz SHA256SUMS \
+            --title "Cycles renderer (serpcycles $VERSION)" --notes-file notes.md \
+            --target "$GITHUB_SHA" --latest=false
+
+  sources:
+    name: Cycles and its libraries
+    needs: plan
+    if: needs.plan.outputs.source == 'build'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cycles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: cycles/work/cycles
+          key: ${{ env.SOURCES_KEY }}
+      - run: scripts/build.sh --fetch-only --work work
+
+  kernels:
+    name: GPU kernel ${{ matrix.kernel }}
+    needs: sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        kernel: [sm_61, sm_75, sm_86, sm_89, sm_120, compute_75, optix]
+    defaults:
+      run:
+        working-directory: cycles
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kernel from an earlier build
+        id: cached
+        uses: actions/cache@v4
+        with:
+          path: cycles/kernel-out
+          key: kernel-${{ matrix.kernel }}-${{ env.KERNELS_KEY }}
+      - if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: cycles/work/cycles
+          key: ${{ env.SOURCES_KEY }}
+      - name: CUDA 12.8
+        if: steps.cached.outputs.cache-hit != 'true'
+        run: |
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          sudo apt-get update -q
+          sudo apt-get install -y -q cuda-nvcc-12-8 cuda-cudart-dev-12-8
+      - name: Build
+        if: steps.cached.outputs.cache-hit != 'true'
+        run: >-
+          scripts/build.sh --kernel ${{ matrix.kernel }} --cuda /usr/local/cuda-12.8
+          --work work --prefix kernel-out --jobs 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ matrix.kernel }}
+          path: cycles/kernel-out/lib/kernel_*.zst
+          if-no-files-found: error
+          retention-days: 7
+
+  modules:
+    name: Module for Python ${{ matrix.python }}
+    needs: sources
+    runs-on: ubuntu-24.04
+    container: quay.io/pypa/manylinux_2_28_x86_64
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    defaults:
+      run:
+        working-directory: cycles
+    steps:
+      # Without zstd the cache action would look for a gzip copy of the
+      # sources the Ubuntu job saved with zstd, and miss. The sources come
+      # only from that cache: there is no git-lfs in here. They keep the
+      # Ubuntu job's owner, so git has to be told they are safe.
+      - name: zstd, and git trusting the restored sources
+        working-directory: .
+        run: |
+          dnf install -y -q zstd
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: cycles/work/cycles
+          key: ${{ env.SOURCES_KEY }}
+          fail-on-cache-miss: true
+      - name: Build
+        run: |
+          tag=cp$(echo "${{ matrix.python }}" | tr -d .)
+          echo "PY=/opt/python/$tag-$tag/bin/python" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          scripts/build.sh --gpu-host --work work --python "/opt/python/$tag-$tag/bin/python" --jobs 4
+      - name: Smoke test (CPU)
+        run: |
+          "$PY" -m pip install --quiet numpy
+          "$PY" tests/smoke_api.py --prefix work/install --device CPU
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp work/install/serpcycles/_serpcycles.cpython-*.so out/
+          tar -C work -cf "install-$TAG.tar" install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: module-${{ env.TAG }}
+          path: cycles/out/_serpcycles.cpython-*.so
+          if-no-files-found: error
+          retention-days: 7
+      # The libraries are the same for every Python; one copy is enough.
+      - if: matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-cp312
+          path: cycles/install-cp312.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-sources:
+    name: Cycles and its libraries, Windows
+    needs: plan
+    if: needs.plan.outputs.source == 'build'
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: bash
+        working-directory: cycles
+    steps:
+      # Before the checkout, so the scripts and the patch keep their LF.
+      - working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: cycles/work/cycles
+          key: ${{ env.WINDOWS_SOURCES_KEY }}
+      - run: scripts/build.sh --fetch-only --work work
+
+  windows-modules:
+    name: Windows module for Python ${{ matrix.python }}
+    needs: windows-sources
+    runs-on: windows-2025
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    defaults:
+      run:
+        shell: bash
+        working-directory: cycles
+    steps:
+      - working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: cycles/work/cycles
+          key: ${{ env.WINDOWS_SOURCES_KEY }}
+          fail-on-cache-miss: true
+      - name: Build
+        run: |
+          echo "TAG=cp$(echo "${{ matrix.python }}" | tr -d .)" >> "$GITHUB_ENV"
+          scripts/build.sh --gpu-host --work work --python python --jobs 4
+      - name: Smoke test (CPU)
+        run: |
+          python -m pip install --quiet numpy
+          python tests/smoke_api.py --prefix work/install --device CPU
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp work/install/serpcycles/_serpcycles.cp*-win_amd64.pyd out/
+          tar -C work -cf "install-$TAG.tar" install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-module-${{ env.TAG }}
+          path: cycles/out/_serpcycles.cp*-win_amd64.pyd
+          if-no-files-found: error
+          retention-days: 7
+      # The DLLs are the same for every Python; one copy is enough.
+      - if: matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-install-cp312
+          path: cycles/install-cp312.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-assemble:
+    name: Put the Windows download together
+    needs: [kernels, windows-modules]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cycles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-install-cp312
+          path: cycles
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: windows-module-*
+          path: cycles/modules
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kernel-*
+          path: cycles/kernels
+          merge-multiple: true
+      - name: Package
+        run: |
+          tar -xf install-cp312.tar
+          scripts/package.sh --platform windows-x86_64 --install install \
+            --modules modules --kernels kernels --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: cycles/dist/*
+          if-no-files-found: error
+
+  windows-test:
+    name: Test on ${{ matrix.name }}
+    needs: windows-assemble
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows Server 2022, Python 3.10
+            runner: windows-2022
+            python: "3.10"
+          - name: Windows Server 2025, Python 3.14
+            runner: windows-2025
+            python: "3.14"
+    defaults:
+      run:
+        shell: bash
+        working-directory: cycles
+    steps:
+      - working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-windows
+          path: cycles/dist
+      # Unpacked with Python's tarfile, as Serpentine3D does it.
+      - name: Check, unpack, run
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          python -m pip install --quiet numpy
+          python -c "import sys, tarfile; f = {'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}; tarfile.open(sys.argv[1]).extractall(sys.argv[2], **f)" dist/serpcycles-*.tar.xz pkg
+          prefix=$(echo pkg/serpcycles-*)
+          python -c "import sys; print(sys.version)"
+          python tests/smoke_api.py --prefix "$prefix" --device CPU --hdri "$prefix/sky/studio_small_09_2k.exr"
+          python examples/render_sphere.py --prefix "$prefix" --device CPU --samples 16 --hdri "$prefix/sky/studio_small_09_2k.exr" --out spheres.png
+      # A Qt program has loaded Qt's own copy of the C++ runtime before the
+      # module asks for it, and Windows then hands the module that copy.
+      - name: Render in a process that loaded Qt first
+        run: |
+          python -m pip install --quiet PySide6-Essentials
+          prefix=$(echo pkg/serpcycles-*)
+          python -c "import runpy, sys; from PySide6 import QtCore, QtGui; print('Qt', QtCore.qVersion()); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')" \
+            examples/render_sphere.py --prefix "$prefix" --device CPU --samples 16 --out spheres-qt.png
+
+  assemble:
+    name: Put it together
+    needs: [kernels, modules]
+    runs-on: ubuntu-24.04
+    container: quay.io/pypa/manylinux_2_28_x86_64
+    defaults:
+      run:
+        working-directory: cycles
+    steps:
+      # The checkout belongs to the runner's user; package.sh reads the
+      # commit and its time from git.
+      - working-directory: .
+        run: git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: install-cp312
+          path: cycles
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: module-*
+          path: cycles/modules
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kernel-*
+          path: cycles/kernels
+          merge-multiple: true
+      - name: Package
+        run: |
+          tar -xf install-cp312.tar
+          scripts/package.sh --install install --modules modules --kernels kernels --out dist
+      - name: Smoke test of the package (CPU)
+        run: |
+          mkdir -p /tmp/pkg
+          tar -xJf dist/serpcycles-*.tar.xz -C /tmp/pkg
+          PY=/opt/python/cp312-cp312/bin/python
+          "$PY" -m pip install --quiet numpy
+          "$PY" tests/smoke_api.py --prefix /tmp/pkg/serpcycles-* --device CPU \
+            --hdri /tmp/pkg/serpcycles-*/sky/studio_small_09_2k.exr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: cycles/dist/*
+          if-no-files-found: error
+
+  test:
+    name: Test on ${{ matrix.name }}
+    needs: assemble
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Ubuntu 22.04, Python 3.10
+            runner: ubuntu-22.04
+            image: ""
+            setup: python -m pip install --quiet numpy
+            python: python
+          - name: Debian 12, Python 3.11
+            runner: ubuntu-24.04
+            image: debian:12
+            # libtbb12 is oneTBB 2021.8, older than ours: the step below puts
+            # it on LD_LIBRARY_PATH, as a snap or AppImage host would
+            setup: apt-get update -q && apt-get install -y -q python3 python3-numpy xz-utils libtbb12
+            python: python3
+          - name: AlmaLinux 8, Python 3.12
+            runner: ubuntu-24.04
+            image: almalinux:8
+            setup: dnf install -y -q python3.12 python3.12-pip xz && python3.12 -m pip install --quiet numpy
+            python: python3.12
+          - name: Fedora 44, Python 3.14
+            runner: ubuntu-24.04
+            image: fedora:44
+            setup: dnf install -y -q python3 python3-numpy xz
+            python: python3
+    defaults:
+      run:
+        working-directory: cycles
+    steps:
+      - if: matrix.image == ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Python and numpy
+        working-directory: .
+        run: ${{ matrix.setup }}
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: cycles/dist
+      - name: Check, unpack, run
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          mkdir -p /tmp/pkg
+          tar -xJf dist/serpcycles-*.tar.xz -C /tmp/pkg
+          ${{ matrix.python }} -c "import sys, platform; print(sys.version); print(platform.libc_ver())"
+          sky=$(echo /tmp/pkg/serpcycles-*/sky/studio_small_09_2k.exr)
+          ${{ matrix.python }} tests/smoke_api.py --prefix /tmp/pkg/serpcycles-* --device CPU --hdri "$sky"
+          ${{ matrix.python }} examples/render_sphere.py --prefix /tmp/pkg/serpcycles-* --device CPU --samples 16 --hdri "$sky" --out /tmp/spheres.png
+      - name: Beside the host's own older TBB on LD_LIBRARY_PATH
+        run: |
+          host=/usr/lib/x86_64-linux-gnu
+          if [ ! -e "$host/libtbb.so.12" ]; then echo "no host TBB here"; exit 0; fi
+          ls -l "$host"/libtbb.so.12*
+          sky=$(echo /tmp/pkg/serpcycles-*/sky/studio_small_09_2k.exr)
+          LD_LIBRARY_PATH=$host ${{ matrix.python }} tests/smoke_api.py --prefix /tmp/pkg/serpcycles-* --device CPU --hdri "$sky"
+
+  release:
+    name: Draft release
+    needs: [plan, assemble, test, windows-assemble, windows-test]
+    if: needs.plan.outputs.source == 'build'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: cycles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist*
+          path: cycles/dist
+          merge-multiple: true
+      - name: One SHA256SUMS for both downloads
+        run: cd dist && sha256sum serpcycles-*.tar.xz > SHA256SUMS && cat SHA256SUMS
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*m\.attr("__version__") = "\([^"]*\)".*/\1/p' binding/serpcycles.cpp)
+          tag="cycles-v$version"
+          cat > notes.md <<EOF
+          Prebuilt serpcycles $version for Linux x86_64 and Windows x86_64: the module for Python 3.10 to 3.14, Cycles 5.2.0 with its libraries, and GPU kernels for NVIDIA GTX 10, GTX 16 and RTX 20 to 50 cards, with PTX for newer ones, and a CC0 studio sky to light scenes with (Poly Haven's Studio Small 09, in sky/). Use NVIDIA driver 570 or newer. Without an NVIDIA card, Cycles renders on the CPU.
+
+          The Linux download runs on glibc 2.28 or newer: Ubuntu 20.04, Debian 10, RHEL 8 and later. The Windows one runs on Windows 10 and 11 with Python from python.org, and carries the Visual C++ runtime it needs. Unpack either anywhere and see README.txt inside; \`sha256sum -c SHA256SUMS\` checks the downloads.
+
+          Built by .github/workflows/release.yml from $GITHUB_SHA, and tested on the CPU on Ubuntu 22.04, Debian 12, AlmaLinux 8, Fedora 44, Windows Server 2022 and Windows Server 2025.
+          EOF
+          gh release create "$tag" dist/* --draft --title "serpcycles $version" \
+            --notes-file notes.md --target "$GITHUB_SHA"

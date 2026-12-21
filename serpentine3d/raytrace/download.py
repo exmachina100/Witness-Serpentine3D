@@ -1,12 +1,14 @@
 """The Cycles renderer as a download: which build, whether it is here, and
 fetching it.
 
-Raytraced mode renders with serpcycles (our Cycles binding,
-github.com/chisomobanzi/serpcycles), which lives outside the wheel: about
-90 MB that only people who use the mode should have to fetch. This version
-of Serpentine works with one build of it, pinned below by version and
-SHA-256, so the only file it will ever unpack is that one, wherever it came
-from (SERP3D_CYCLES_URL fetches it from somewhere else, as QA does).
+Raytraced mode renders with serpcycles (a Cycles binding; its source is in
+cycles/ of this repository), which lives outside the installer: about 90 MB
+that only people who use the mode should have to fetch. It comes from this
+repository's own releases, tag cycles-v<version>, made by
+.github/workflows/cycles.yml. This version of Witness Mini 3D works with
+one build of it, pinned below by version and SHA-256, so the only file it
+will ever unpack is that one, wherever it came from (SERP3D_CYCLES_URL
+fetches it from somewhere else, as QA does).
 
 A download picks up where it stopped, a damaged one is thrown away, and the
 archive is unpacked into a hidden folder and moved into place only once its
@@ -32,7 +34,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-REPO = "chisomobanzi/serpcycles"
+REPO = "exmachina100/Witness-Serpentine3D"
+#: The release tag of a version here (cycles/release.json, cycles.yml).
+TAG = "cycles-v{version}"
 URL_ENV = "SERP3D_CYCLES_URL"
 #: Where downloads go, one folder per version.
 ROOT = os.path.join(os.path.expanduser("~"), ".serpentine3d", "serpcycles")
@@ -80,7 +84,7 @@ class Build(NamedTuple):
     def url(self) -> str:
         return (os.environ.get(URL_ENV)
                 or f"https://github.com/{REPO}/releases/download/"
-                   f"v{self.version}/{self.archive}")
+                   f"{TAG.format(version=self.version)}/{self.archive}")
 
 
 #: The builds this version of Serpentine works with, by platform.

@@ -126,8 +126,10 @@ def test_linux_x86_64_with_a_new_enough_glibc_has_a_download(monkeypatch):
     assert why is None
     assert build.platform == "linux-x86_64"
     assert build.archive == f"serpcycles-{build.version}-linux-x86_64.tar.xz"
-    assert build.url.startswith(
-        "https://github.com/chisomobanzi/serpcycles/releases/download/v")
+    # Our own release, not the original project's.
+    assert build.url == (
+        "https://github.com/exmachina100/Witness-Serpentine3D/releases/"
+        f"download/cycles-v{build.version}/{build.archive}")
 
 
 def windows_build(version="0.2.0"):
@@ -493,3 +495,18 @@ def test_where_there_is_no_download_nothing_is_offered(tmp_path, monkeypatch):
     monkeypatch.setattr(raytrace, "OWN_BUILD_DIR", str(tmp_path / "own"))
     assert raytrace.why_unavailable() == "No download for Windows yet."
     assert not raytrace.offers_download()
+
+
+
+def test_the_pins_match_the_release_the_workflow_hosts():
+    """download.py and cycles/release.json name the same files: the
+    workflow publishes what the app will accept, byte for byte."""
+    import json
+    import os
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(here, "cycles", "release.json")) as f:
+        release = json.load(f)
+    for name, build in dl.BUILDS.items():
+        assert build.version == release["version"], name
+        assert build.sha256 == release["sha256"][name], name
+    assert set(release["sha256"]) == set(dl.BUILDS)
