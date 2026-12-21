@@ -40,8 +40,8 @@ jobs:
           python - << 'PY'
           import os, re
           tag = os.environ["TAG"]
-          repo = "https://github.com/chisomobanzi/Serpentine3D"
-          raw = f"https://raw.githubusercontent.com/chisomobanzi/Serpentine3D/{tag}/"
+          repo = "https://github.com/exmachina100/Witness-Serpentine3D"
+          raw = f"https://raw.githubusercontent.com/exmachina100/Witness-Serpentine3D/{tag}/"
           s = open("README.md", encoding="utf-8").read()
           s = re.sub(r'src="(?!https?:)([^"]+)"', rf'src="{raw}\1"', s)
           s = re.sub(r'href="(?!https?:|#)([^"]+)"', rf'href="{repo}/blob/{tag}/\1"', s)

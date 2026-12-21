@@ -20,8 +20,9 @@ from .dialogs import untether
 from .splash import mark_pixmap
 from . import theme
 
-_GITHUB = "https://github.com/chisomobanzi/Serpentine3D"
-_DOCS = "https://serpentine3d.com/docs/"
+_GITHUB = "https://github.com/exmachina100/Witness-Serpentine3D"
+# The fork's own documentation (the docs folder of its repository).
+_DOCS = "https://github.com/exmachina100/Witness-Serpentine3D/tree/main/docs"
 
 _QSS = f"""
 QDialog#welcome {{ background: #1b1c20; }}

@@ -35,7 +35,7 @@ Related commands:
   serp3d-batch SCRIPT.py  run a script with no window (serp3d-batch --help)
   serp3d-mcp              connect an MCP client to a running Serpentine3D
 
-Documentation: https://serpentine3d.com/docs/"""
+Documentation: https://github.com/exmachina100/Witness-Serpentine3D/tree/main/docs"""
 
 
 def _apply_ui_scale() -> None:

@@ -54,12 +54,11 @@ dev = ["pytest>=8.0", "pytest-xdist>=3.5"]
 docs = ["mkdocs>=1.6", "mkdocs-material>=9.5"]
 
 [project.urls]
-Homepage = "https://serpentine3d.com/"
-Documentation = "https://serpentine3d.com/docs/"
-Source = "https://github.com/chisomobanzi/Serpentine3D"
-Changelog = "https://github.com/chisomobanzi/Serpentine3D/blob/main/CHANGELOG.md"
-Issues = "https://github.com/chisomobanzi/Serpentine3D/issues"
-Funding = "https://ko-fi.com/chisomobanzi"
+Homepage = "https://github.com/exmachina100/Witness-Serpentine3D"
+Documentation = "https://github.com/exmachina100/Witness-Serpentine3D/tree/main/docs"
+Source = "https://github.com/exmachina100/Witness-Serpentine3D"
+Changelog = "https://github.com/exmachina100/Witness-Serpentine3D/blob/main/CHANGELOG.md"
+Issues = "https://github.com/exmachina100/Witness-Serpentine3D/issues"
 
 [project.scripts]
 serp3d = "serpentine3d.launcher:main"

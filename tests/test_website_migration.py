@@ -52,10 +52,16 @@ def test_pages_forwards_each_html_page_and_keeps_direct_downloads(tmp_path):
     assert (site / "img/ui-ai.jpg").read_bytes() == b"original"
 
 
-def test_public_links_use_the_primary_domain():
-    for name in ("pyproject.toml", "README.md", "mkdocs.yml", "website/index.html",
-                 "serpentine3d/launcher.py", "serpentine3d/ui/welcome.py",
-                 "serpentine3d/media/endcard.py"):
+def test_the_app_points_at_witness_mini_3d_not_the_original():
+    """The fork stands on its own: its links, update check and package
+    pages name its repository, not Serpentine3D's site or releases. (The
+    credit in About still links to Serpentine3D, by design.)"""
+    fork = "github.com/exmachina100/Witness-Serpentine3D"
+    for name in ("pyproject.toml", "serpentine3d/launcher.py",
+                 "serpentine3d/ui/welcome.py", "serpentine3d/media/endcard.py",
+                 "serpentine3d/utils/updates.py"):
         text = (ROOT / name).read_text(encoding="utf-8")
         assert "chisomobanzi.github.io" not in text, name
-        assert "serpentine3d.com" in text, name
+        assert "serpentine3d.com" not in text, name
+        assert "chisomobanzi/Serpentine3D" not in text, name
+        assert fork in text or fork.split("/", 1)[1] in text, name

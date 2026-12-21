@@ -75,7 +75,7 @@ def test_asset_for_platform_no_matching_asset_is_none():
 def _release(tag="v0.3.2"):
     return {
         "tag_name": tag,
-        "html_url": f"https://github.com/chisomobanzi/Serpentine3D/releases/"
+        "html_url": f"https://github.com/exmachina100/Witness-Serpentine3D/releases/"
                     f"tag/{tag}",
         "assets": _assets(),
     }

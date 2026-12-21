@@ -26,10 +26,8 @@ from .splash import mark_pixmap
 from .welcome import _DOCS, _GITHUB
 from . import theme
 
-# The panel the website's own Support button opens, rather than the bare
-# profile page GitHub's sponsor button lands on.
-_KOFI = ("https://ko-fi.com/chisomobanzi/"
-         "?hidefeed=true&widget=true&embed=true&preview=true")
+# Witness Mini 3D is built on Serpentine3D (MIT); the credit links there.
+_ORIGIN = "https://github.com/chisomobanzi/Serpentine3D"
 
 _BLURB = ("An open-source NURBS surface modeller — freeform surfaces, solids "
           "and drafting sheets, on Linux, Windows and macOS.")
@@ -107,7 +105,7 @@ class AboutDialog(QDialog):
         return "\n".join(f"{k.ljust(width)}  {v}" for k, v in self._rows)
 
     def link_urls(self) -> list[str]:
-        return [_DOCS, _GITHUB, _KOFI]
+        return [_DOCS, _GITHUB, _ORIGIN]
 
     def copy_details(self):
         QApplication.clipboard().setText(self.details_text())
@@ -195,7 +193,7 @@ class AboutDialog(QDialog):
         foot.addWidget(self._dot())
         foot.addWidget(self._link("GitHub", _GITHUB))
         foot.addWidget(self._dot())
-        foot.addWidget(self._link("Support", _KOFI))
+        foot.addWidget(self._link("Based on Serpentine3D", _ORIGIN))
         foot.addStretch(1)
         self._copy_btn = QPushButton("Copy details")
         self._copy_btn.clicked.connect(self.copy_details)

@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import json
 
-REPO = "chisomobanzi/Serpentine3D"
+# Witness Mini 3D's own releases: the fork does not follow the original
+# Serpentine3D's, which would offer to replace it with that app.
+REPO = "exmachina100/Witness-Serpentine3D"
 RELEASES_API = f"https://api.github.com/repos/{REPO}/releases/latest"
 
 # platform.system() -> the installer asset suffix for that OS

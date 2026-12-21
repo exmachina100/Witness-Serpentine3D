@@ -10,7 +10,8 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QFont, QImage, QPainter
 
-SITE = "serpentine3d.com"
+# Where the end card sends people: Witness Mini 3D's own repository.
+SITE = "github.com/exmachina100/Witness-Serpentine3D"
 
 _GROUND = QColor(24, 25, 28)
 _NAME = QColor(226, 228, 232)
